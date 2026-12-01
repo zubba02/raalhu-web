@@ -42,24 +42,100 @@
 @media(max-width:560px){html:has(body.ocean-page){scroll-padding-top:105px}.site-header{padding:10px 14px;gap:8px 10px;flex-wrap:wrap;min-height:0}.site-header .site-brand{flex:1 1 100%;gap:8px}.site-header nav{display:flex;flex:1 1 100%;gap:20px;justify-content:flex-start;align-items:center}.site-header nav a:nth-child(2){display:block}.site-header nav a{font-size:12px;padding:5px 0}.site-brand .brand-name{font-size:27px}.site-brand .brand-kicker{font-size:7px;letter-spacing:.075em}.content-width{width:calc(100% - 24px)}.hero-content{width:calc(100% - 36px);padding:42px 0 70px}.ocean-page .ocean-hero{min-height:clamp(430px,67svh,620px)}.hero-content h1{font-size:clamp(44px,12vw,68px);line-height:1;max-width:10ch;margin:0 0 18px}.hero-content p{font-size:14px;line-height:1.65;max-width:100%}.hero-action{margin-top:22px;padding:12px 16px;gap:20px;font-size:13px}.hero-bottom{padding:10px 18px}.scene-credit{max-width:160px}.ocean-page .mapwrap{height:clamp(350px,58svh,480px)}.ocean-page .bar-pick{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:6px}.ocean-page .bar-pick>.sel,.ocean-page .datepick,.ocean-page .datepick>.sel{min-width:0;max-width:none}.ocean-page #atollSel,.ocean-page #dateSel{width:100%;min-width:0;max-width:none}.ocean-page .datepick>.sel{flex:1}.ocean-page .run{grid-column:1/-1;overflow-wrap:anywhere}.ocean-page .bar-end{max-width:100%;gap:7px}.ocean-page .time{gap:8px}.ocean-page .panel .tabs{gap:14px;padding-inline:12px}.ocean-page .panel .tabs button{font-size:12px}.ocean-page .panel .pane[data-tab="point"]{display:block}.ocean-page .pane>.sub:has(+.chart){margin-top:22px;flex-wrap:wrap;gap:4px}.ocean-page .pane>.chart{max-width:100%;margin-inline:0}.ocean-page .hero .big{font-size:clamp(44px,15vw,62px)}.ocean-page .facts dd{font-size:22px}.ocean-page .facts div{min-width:0}.ocean-page .pane>.acts{justify-content:flex-start}.ocean-page .pane>.note{margin:16px 0 0}.ocean-page .tbl{table-layout:fixed}.ocean-page .tbl th,.ocean-page .tbl td{overflow-wrap:anywhere}.site-footer>span{min-width:0}}
 @media(prefers-reduced-motion:reduce){html:has(body.ocean-page){scroll-behavior:auto}}
 
+
+/* Editorial refinements: existing forecast engine and ocean renderer are unchanged. */
+body.ocean-page{--page-bg:#11212f;--page-ink:#edf5f6;--page-muted:#b9cdd5;--page-line:rgba(192,225,234,.18);background:var(--page-bg);color:var(--page-ink)}
+:root[data-theme="light"] body.ocean-page{--page-bg:#eef4f4;--page-ink:#153644;--page-muted:#476773;--page-line:#c7d8dd}
+.ocean-page .site-header{min-height:70px;padding-block:10px;justify-content:flex-end;background:#101d29;border-bottom:1px solid #ffffff15}
+.ocean-page .site-header nav{display:flex;flex:0 1 auto;align-items:center;justify-content:flex-end;gap:clamp(14px,2.4vw,34px);margin-left:auto}
+.ocean-page .site-header nav a{position:relative;font:650 14px/1.4 'Libre Franklin',Arial,sans-serif;color:#f5f9fa;letter-spacing:.005em;white-space:nowrap;padding:10px 0}
+.ocean-page .site-header nav a::after{content:'';position:absolute;left:0;right:0;bottom:3px;height:1px;background:#a3dce0;transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
+.ocean-page .site-header nav a:hover::after,.ocean-page .site-header nav a:focus-visible::after{transform:scaleX(1)}
+.ocean-page .site-header #themeBtn{color:#d4e9ed;border:1px solid #ffffff26;border-radius:50%;width:38px;height:38px;background:transparent;transition:background .2s ease,transform .2s ease}
+.ocean-page .site-header #themeBtn:hover{background:#ffffff13;transform:rotate(-12deg)}
+:root[data-theme="light"] .ocean-page .site-header{background:#f8fbfb;border-color:var(--page-line)}
+:root[data-theme="light"] .ocean-page .site-header nav a{color:#173a48}
+:root[data-theme="light"] .ocean-page .site-header #themeBtn{color:#173a48;border-color:#c9dadd}
+:root[data-theme="light"] .ocean-page .site-header #themeBtn:hover{background:#dfecec}
+.ocean-page .ocean-hero{min-height:clamp(410px,66svh,680px)}
+.ocean-page .hero-content{padding-block:clamp(40px,7vw,90px)}
+.ocean-page .hero-content h1{max-width:none;margin:0;line-height:1;letter-spacing:normal}
+.hero-wordmark{display:inline-flex;align-items:baseline;white-space:nowrap;color:#f5fcfc;font:italic 600 clamp(88px,13vw,190px)/.9 Georgia,'Times New Roman',serif;letter-spacing:-.095em;padding-right:.12em;text-shadow:0 5px 26px #001b2b35}
+.hero-wordmark>span{display:inline-block;animation:wordSwell 4.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.22s);transform-origin:50% 80%}
+@keyframes wordSwell{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-.035em) rotate(1deg)}}
+.hero-title-sub{display:block;color:#e1f0f1;font:500 clamp(24px,3vw,44px)/1.15 'Barlow',Arial,sans-serif;letter-spacing:.015em;margin-top:18px}
+.ocean-page .hero-action{border-radius:5px;margin-top:26px}
+.ocean-page .editorial-heading{font:italic 400 clamp(30px,4vw,51px)/1.17 Georgia,'Times New Roman',serif;letter-spacing:-.035em;color:var(--page-ink);margin:0;text-wrap:balance}
+.ocean-page .editorial-intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;max-width:850px;padding:clamp(42px,6vw,88px) 0 34px;border:0}
+.ocean-page .editorial-intro p{font:400 clamp(14px,1.3vw,17px)/1.75 'Libre Franklin',Arial,sans-serif;max-width:68ch;color:var(--page-muted);margin:0}
+.read-more{font:600 13px/1.3 'Libre Franklin',Arial,sans-serif;color:var(--page-muted);background:transparent;border:1px solid var(--page-line);padding:10px 17px;border-radius:4px;display:inline-flex;align-items:center;gap:13px}
+.read-more:disabled{cursor:default;opacity:.85}
+.ocean-page .forecast-section{width:min(1040px,calc(100% - 64px));padding:28px 0 48px}
+.ocean-page .app{background:transparent;border:0;border-radius:0}
+.ocean-page .bar{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:13px 16px}
+.ocean-page .stage{border:1px solid var(--line);border-radius:0 0 10px 10px;overflow:visible;background:var(--panel)}
+.ocean-page .mapwrap{height:clamp(400px,53vw,570px);border-radius:0 0 9px 9px}
+.ocean-page .timeline-heading{text-align:center;padding:clamp(36px,5vw,65px) 8px 24px}
+.ocean-page .time{background:var(--panel);border:1px solid var(--line);border-radius:9px;margin:0 0 22px;padding:13px 16px;gap:12px}
+.ocean-page .time-intro{min-width:0;flex:0 0 auto}
+.ocean-page .time-intro small{font-size:10px;max-width:12ch;line-height:1.4}
+.ocean-page .panel{width:100%;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.ocean-page .panel .pane{max-width:850px;margin-inline:auto}
+.ocean-page .pane>.sub:has(+.chart){width:min(100%,500px)}
+.ocean-page .pane>.chart{width:min(100%,490px);max-width:490px;padding:5px;box-shadow:none;border:1px solid var(--line);border-radius:5px}
+.ocean-page .pane>.chart+.key{width:min(100%,490px)}
+/* Layer switcher: original scientific swatches; animated selection. */
+.ocean-page .mapwrap .layers{gap:3px;padding:4px;border:1px solid #b2d4df32;background:#102531eb;backdrop-filter:blur(5px);border-radius:9px;max-width:calc(100% - 75px);scrollbar-width:none;box-shadow:0 4px 18px #061b2840}
+.ocean-page .layers::-webkit-scrollbar{display:none}
+.ocean-page .layers button{position:relative;min-height:39px;gap:7px;border-radius:6px;padding:9px 12px;font:600 12px/1.3 'Libre Franklin',Arial,sans-serif;transition:background .22s ease,color .22s ease,box-shadow .22s ease}
+.ocean-page .layers button i{width:13px;height:13px;box-shadow:0 0 0 1px #ffffff80;transition:transform .22s ease}
+.ocean-page .layers button:hover{background:#ffffff10;color:white}
+.ocean-page .layers button[aria-pressed="true"]{background:#2e5260;color:#f8ffff;box-shadow:inset 0 -2px #a3d8dd}
+.ocean-page .layers button[aria-pressed="true"] i{transform:scale(1.08)}
+/* Map settings reveal downwards, with an independently scrollable body. */
+.ocean-page .mapwrap .tools{border-radius:8px;z-index:7}
+.ocean-page .mapwrap .pop{top:0;right:calc(100% + 8px);width:268px;max-width:calc(100vw - 95px);max-height:min(470px,calc(100% + 190px),52svh);padding:15px;gap:12px;overflow:auto;overscroll-behavior:contain;border-radius:8px;box-shadow:0 12px 32px #0004;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent;transform-origin:top right;font-size:12px;line-height:1.45}
+.ocean-page .mapwrap .pop:not([hidden]){animation:settingsDown .26s cubic-bezier(.2,.75,.25,1) both}
+@keyframes settingsDown{from{opacity:0;clip-path:inset(0 0 100% 0 round 8px);transform:translateY(-5px)}to{opacity:1;clip-path:inset(0 0 0 0 round 8px);transform:translateY(0)}}
+.ocean-page .pop fieldset{padding:0 0 10px;border-bottom:1px solid var(--line);gap:7px}
+.ocean-page .pop legend{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ocean-page .pop label{font-size:12px;gap:9px;color:var(--ink2);min-height:24px;cursor:pointer}
+.ocean-page .pop input{accent-color:var(--sea);flex-shrink:0}
+.ocean-page .pop .rng{gap:9px}
+.ocean-page .pop .btn{font-size:12px;border-radius:5px;padding:9px;background:var(--raise)}
+.ocean-page .refined-footer{width:min(1040px,calc(100% - 64px));display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:24px 0 30px;border-top:1px solid var(--page-line)}
+.ocean-page .refined-footer .research-warning{padding:0;color:var(--page-muted);font-size:11px;line-height:1.65;max-width:92ch}
+.ocean-page .refined-footer .research-warning p{margin:0 0 5px}
+.ocean-page .refined-footer .research-warning strong{font-weight:600;color:var(--page-ink)}
+.ocean-page .refined-footer .research-warning a{color:var(--page-ink);text-underline-offset:3px}
+.ocean-page .refined-footer .site-brand{color:var(--page-ink);font-size:24px}
+@media(max-width:850px){.ocean-page .forecast-section,.ocean-page .refined-footer{width:calc(100% - 32px)}.ocean-page .mapwrap{height:clamp(365px,65vw,510px)}.ocean-page .time-intro{display:none}.ocean-page .editorial-intro{width:calc(100% - 40px)}}
+@media(max-width:560px){.ocean-page .site-header{min-height:60px;padding:8px 12px;flex-wrap:nowrap}.ocean-page .site-header nav{width:100%;flex:1 1 auto;gap:clamp(8px,3vw,16px);justify-content:space-between}.ocean-page .site-header nav a{font-size:clamp(10px,2.9vw,12px);padding:8px 0}.ocean-page .site-header nav a:nth-child(2){display:block}.ocean-page .site-header #themeBtn{width:34px;height:34px;flex:none}.ocean-page .hero-content{padding:48px 0;width:calc(100% - 40px)}.hero-wordmark{font-size:clamp(82px,22vw,128px)}.hero-title-sub{font-size:29px;margin-top:13px}.ocean-page .ocean-hero{min-height:clamp(350px,54svh,490px)}.ocean-page .editorial-heading{font-size:clamp(27px,8vw,35px)}.ocean-page .editorial-intro{gap:15px;padding:38px 0 20px}.ocean-page .forecast-section,.ocean-page .refined-footer{width:calc(100% - 24px)}.ocean-page .forecast-section{padding:20px 0 30px}.ocean-page .mapwrap{height:clamp(340px,57svh,440px)}.ocean-page .bar{padding:10px}.ocean-page .mapwrap .layers{max-width:calc(100% - 58px);padding:3px;gap:2px}.ocean-page .layers button{font-size:11px;padding:8px;min-height:38px}.ocean-page .mapwrap .pop{width:245px;max-height:min(330px,48svh);max-width:calc(100vw - 87px);padding:12px}.ocean-page .time{padding:10px;gap:8px}.ocean-page .timeline-heading{padding:34px 0 18px}.ocean-page .pane>.chart{width:100%;max-width:100%;margin-inline:0}.ocean-page .panel .pane{width:100%}.ocean-page .refined-footer{padding:20px 0 24px}}
+@media(prefers-reduced-motion:reduce){.hero-wordmark>span,.ocean-page .mapwrap .pop:not([hidden]){animation:none}.ocean-page .layers button,.ocean-page .layers button i,.ocean-page .site-header nav a::after,.ocean-page .site-header #themeBtn{transition:none}}
+
 </style>
 </head>
 <body class="ocean-page">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <header class="site-header" id="top">
-  <nav aria-label="Main navigation" style="margin-left:auto"><a href="#forecast">Show the forecast</a><a href="#readings">This point</a><a href="about.html">About</a></nav>
+  <nav aria-label="Main navigation" style="margin-left:auto"><a href="#forecast">Show the forecast</a><a href="#readings">This point</a><a href="about.html">About</a>
+    <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
+  </nav>
 </header>
 <main>
 <section class="ocean-hero" aria-labelledby="hero-title">
   <canvas id="oceanSurface" aria-hidden="true"></canvas><div class="ocean-shade"></div>
-  <div class="hero-content"><h1 id="hero-title">Raalhu wave forecast</h1><p>Interactive daily wave forecast for Laamu Atoll, Maldives, from the Maldives Experimental Wave Forecast System (MEWFS). Tap the map to read wave height, period and direction at any point.</p>
+  <div class="hero-content"><h1 id="hero-title" aria-label="raalhu wave forecast"><span class="hero-wordmark" aria-hidden="true"><span style="--i:0">r</span><span style="--i:1">a</span><span style="--i:2">a</span><span style="--i:3">l</span><span style="--i:4">h</span><span style="--i:5">u</span></span><span class="hero-title-sub" aria-hidden="true">wave forecast</span></h1>
     <a class="hero-action" href="#forecast">Show the forecast <span aria-hidden="true">↓</span></a>
   </div>
 </section>
+<section class="model-section content-width editorial-intro" id="model" aria-labelledby="intro-title">
+  <h2 class="editorial-heading" id="intro-title">A wave forecast built for Maldives</h2>
+  <p>Raalhu is the public face of the Maldives Experimental Wave Forecast System (MEWFS), a research project that runs a nearshore wave model for Maldivian atolls every day and publishes the result as a map you can explore.</p>
+  <button class="read-more" type="button" disabled aria-label="Read more (not yet available)">Read more <span aria-hidden="true">↗</span></button>
+</section>
 <section class="forecast-section content-width" id="forecast" aria-label="Wave forecast">
- <div class="research-warning"><p><strong>This forecast is experimental</strong></p>
-  <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
-  <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
-  <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p></div>
+
 <div class="app" id="app">
 
   <header class="bar">
@@ -76,7 +152,6 @@
       <div class="seg" role="group" aria-label="Units">
         <button data-units="m" aria-pressed="true">m</button><button data-units="ft" aria-pressed="false">ft</button>
       </div>
-      <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
       <button class="tag" id="discBtn">Experimental</button>
       <a class="link" href="about.html">About</a>
     </div>
@@ -126,8 +201,9 @@
 
   </div>
 
-  <footer class="time">
-    <div class="time-intro"><span class="time-intro-bar"></span><span>FORECAST TIMELINE<small>Maldives time · UTC +05</small></span></div>
+  <div class="timeline-heading"><h2 class="editorial-heading" id="timeline-title">FORECAST TIMELINE</h2></div>
+  <footer class="time" aria-labelledby="timeline-title">
+    <div class="time-intro"><span><small>Maldives time · UTC +05</small></span></div>
     <div class="tctl">
       <button class="ib" id="stepBack" aria-label="One hour earlier"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
       <button class="play" id="playBtn" aria-label="Play the forecast"><svg viewBox="0 0 16 16"><path class="i-play" d="M4.5 2.5v11l9-5.5z"/><path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg></button>
@@ -144,7 +220,7 @@
   </footer>
     <aside class="panel" id="panel" data-sheet="peek" aria-label="Forecast details">
       <button class="grip" id="grip" aria-label="Show or hide details"><i></i></button>
-      <div class="panel-section-label" id="readings"><span class="signal-dot"></span> LOCATION INSIGHTS <span class="panel-section-count">01 / 03</span></div>
+      <div class="panel-section-label" id="readings"><span class="signal-dot"></span> LOCATION INSIGHTS </div>
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="point" aria-selected="true">This point</button>
         <button role="tab" data-tab="places" aria-selected="false">Places</button>
@@ -154,9 +230,15 @@
     </aside>
 </div>
 </section>
-<section class="model-section content-width" id="model"><div><h2>A wave forecast built for Maldivian reefs</h2></div><div><p>Raalhu is the public face of the Maldives Experimental Wave Forecast System (MEWFS), a research project that runs a nearshore wave model for Maldivian atolls every day and publishes the result as a map you can explore.</p><a href="about.html" class="text-link">About</a></div></section>
+
 </main>
-<footer class="site-footer content-width"><a class="site-brand" href="./"><span>raalhu<span class="word-dot">.</span></span></a></footer>
+<footer class="site-footer content-width refined-footer">
+  <div class="research-warning"><p><strong>This forecast is experimental</strong></p>
+  <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
+  <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
+  <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p></div>
+  <a class="site-brand" href="./"><span>raalhu<span class="word-dot">.</span></span></a>
+</footer>
 <dialog class="modal" id="disc">
   <h2>This forecast is experimental</h2>
   <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
@@ -174,6 +256,20 @@
   const sync=()=>{const b=tabs.querySelector('[aria-selected="true"]');if(b)pane.dataset.tab=b.dataset.tab;};
   new MutationObserver(sync).observe(tabs,{attributes:true,subtree:true,attributeFilter:['aria-selected']});sync();
 })();
+
+/* Header theme indicator follows the original forecast theme controller. */
+(function(){
+  const root=document.documentElement,button=document.getElementById('themeBtn');
+  const media=matchMedia('(prefers-color-scheme: dark)');
+  function sync(){const dark=root.dataset.theme?root.dataset.theme==='dark':media.matches;
+    button.setAttribute('aria-pressed',String(dark));
+    button.setAttribute('title',dark?'Switch to day mode':'Switch to night mode');
+    button.querySelector('svg').innerHTML=dark?'<circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4m7.2 7.2L13 13M3 13l1.4-1.4m7.2-7.2L13 3"/>':'<path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/>';
+  }
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});media.addEventListener?.('change',sync);sync();
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const pop=document.getElementById('optPop');if(!pop.hidden){pop.hidden=true;const b=document.getElementById('optBtn');b.setAttribute('aria-expanded','false');b.focus();}}});
+})();
+
 /* Continuous water shader, with a curved Canvas2D fallback. Decorative only. */
 (function(){
   let canvas=document.getElementById('oceanSurface');if(!canvas)return;
