@@ -11,7 +11,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,600;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,500;1,600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/atlas-ui.css">
 <style>
@@ -136,10 +136,45 @@ body.ocean-page{font:400 14px/1.65 var(--font);background:var(--page);color:var(
 @media(max-width:600px){.site-header{height:58px;padding:0 12px}.site-header nav{gap:9px;justify-content:space-between;width:100%}.site-header nav a{font-size:clamp(10px,2.9vw,12px)}.site-header #themeBtn{width:32px;height:32px}.ocean-hero{min-height:clamp(390px,61svh,530px)}.hero-content{width:calc(100% - 44px);padding:48px 0 100px}.hero-wordmark{font-size:clamp(90px,25vw,132px)}.hero-title-sub{font-size:12px;letter-spacing:.12em}.hero-action{margin-top:24px;padding:12px 16px}.hero-crest{height:58px}.editorial-intro{display:flex;flex-direction:column;align-items:flex-start;width:calc(100% - 44px);padding:40px 0 40px;gap:17px}.editorial-intro h2{max-width:100%;align-self:start}.editorial-heading{font-size:clamp(29px,7.8vw,38px)}.editorial-intro p{font-size:14px;line-height:1.75}.forecast-section{width:calc(100% - 24px)}#app .mapwrap{height:clamp(345px,54svh,430px)}#app .time{padding:12px}#app .panel{margin-top:24px}#app .panel .tabs{gap:16px}#app .panel .tabs button{font-size:12px}#app .pane>.chart{max-width:100%}.timeline-heading{padding:40px 0 20px}.site-footer.refined-footer{padding:20px 22px 36px}.footer-crest{height:60px}}
 @media(prefers-reduced-motion:reduce){.hero-wordmark>span{animation:none}}
 
+
+/* Reference blend: cinematic surf transition and compact marine instrument. */
+:root,:root[data-theme="dark"]{--font:'IBM Plex Sans',Arial,sans-serif;--headfont:'IBM Plex Sans',Arial,sans-serif;--editorial:'Fraunces',Georgia,serif;--mono:'IBM Plex Mono',monospace;--page:#071719;--surface:#0d2022;--raised:#142a2b;--text:#e9f1eb;--muted:#a3b9b1;--rule:#29423f;--tint:#85d6af;--warm:#e2c49d;--shadow:0 20px 65px #0004;--footer:#061213;--footer-ink:#e9f1eb;--footer-muted:#a3b9b1;--footer-line:#29423f;color-scheme:dark}
+:root[data-theme="light"]{--page:#f1f4ee;--surface:#fbfcf8;--raised:#e5ede5;--text:#18332e;--muted:#4f6b60;--rule:#cedbd1;--tint:#216e51;--warm:#875c32;--shadow:0 16px 45px #142f2212;color-scheme:light}
+body.ocean-page{background:var(--page);color:var(--text);font:400 14px/1.6 var(--font)}
+.site-header{position:fixed;left:0;right:0;top:0;height:64px;background:#061517b8;backdrop-filter:blur(12px);border-bottom:1px solid #c8e9db16;justify-content:center;padding:0 24px;transition:background .4s;z-index:40}
+.site-header nav{gap:clamp(20px,4vw,50px);justify-content:center;margin:0!important}.site-header nav a{font:500 13px var(--font);letter-spacing:.035em;color:#ecf5ef}.site-header nav a:hover{color:#9bdfbd}.site-header nav a::after{background:#9bdfbd}.site-header #themeBtn{border:1px solid #b9dfcf40;background:transparent;color:#ecf5ef;border-radius:50%;width:36px;height:36px}.site-header #themeBtn:hover{background:#24473a}
+.ocean-hero{min-height:max(600px,100svh);display:grid;place-items:center;background:linear-gradient(#486575 0%,#8ca9ad 24%,#164d56 25%,#071719 100%);isolation:isolate;position:relative;overflow:hidden}
+#oceanSurface{inset:-3%;width:106%;height:106%;transform:translate3d(0,var(--water-shift,0px),0) scale(var(--water-scale,1));transform-origin:center;will-change:transform;filter:brightness(.88) saturate(.86)}
+.ocean-shade{background:linear-gradient(180deg,#06151788 0%,transparent 24%,#06151710 48%,#071719b8 84%,#071719 100%),radial-gradient(ellipse at 50% 40%,#06151730,transparent 70%);z-index:-1}
+.hero-content{width:min(850px,calc(100% - 48px));margin:0;text-align:center;padding:100px 0 140px;position:relative;z-index:2;transform:translate3d(0,var(--title-shift,0px),0);opacity:var(--title-opacity,1)}.hero-content h1{max-width:none;margin:0}.hero-wordmark{font:italic 500 clamp(100px,15vw,220px)/.9 var(--editorial);letter-spacing:-.065em;text-shadow:0 3px 40px #06151799}.hero-title-sub{font:500 13px var(--mono);letter-spacing:.26em;margin:21px 0 0;color:#e7f5f0}.hero-action{margin-top:35px;background:#081e2080;backdrop-filter:blur(8px);border:1px solid #bce8d684;color:#f3faf6;border-radius:99px;box-shadow:none;padding:13px 24px;font:500 13px var(--font)}.hero-action:hover{background:#b1e4cb;color:#102b24;transform:translateY(-3px)}
+.hero-crest,.footer-crest{display:none}.ocean-hero::after{content:'';position:absolute;left:50%;bottom:24px;height:42px;width:1px;background:linear-gradient(transparent,#a4dcb9);animation:downPulse 2.8s ease-in-out infinite;pointer-events:none}@keyframes downPulse{0%,100%{opacity:.3;transform:translateY(-5px)}50%{opacity:.95;transform:translateY(4px)}}
+.scroll-distort{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}.ocean-hero.is-rippling #oceanSurface{filter:url(#oceanDistort) brightness(.88) saturate(.86)}
+.content-width{width:min(1160px,calc(100% - 72px))}.editorial-intro{width:min(1060px,calc(100% - 72px));display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);column-gap:clamp(30px,7vw,110px);padding:clamp(65px,9vw,120px) 0 clamp(52px,7vw,88px);align-items:center;row-gap:14px;border-bottom:1px solid var(--rule);margin-bottom:36px}.editorial-heading{font:italic 500 clamp(32px,4vw,49px)/1.12 var(--editorial);letter-spacing:-.035em;color:var(--text)}.editorial-intro h2{max-width:16ch;grid-column:1;grid-row:1/3}.editorial-intro p{font:400 15px/1.85 var(--font);color:var(--muted);max-width:58ch}.read-more{border:1px solid var(--rule);border-radius:3px;padding:8px 14px;font:500 12px var(--font);color:var(--tint)}
+/* The forecast is a compact instrument, not a full-page wall of cards. */
+.forecast-section{width:min(1160px,calc(100% - 72px));padding:0 0 70px}
+#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:12px;align-items:start;--mapbg:#07191c;--panel:var(--surface);--raise:var(--raised);--ink:var(--text);--ink2:var(--muted);--ink3:var(--muted);--line:var(--rule);--line2:var(--rule);--sea:var(--tint);--accent:var(--warm);--warn:var(--warm);--sea-soft:var(--raised);--warn-soft:var(--raised)}
+:root[data-theme="light"] #app{--mapbg:#c7dcd4}
+#app .bar{grid-column:1/-1;grid-row:1;border:1px solid var(--rule);border-radius:5px;padding:12px 14px;box-shadow:none;gap:8px 14px}#app .bar-pick{flex:1 1 380px;gap:6px 10px}#app .run{font:400 11px var(--mono)}#app .tag{font:500 11px var(--font);border-radius:3px}#app .sel select,#app .datepick,#app .seg{border-radius:3px}#app .sel select{font:500 13px var(--font)}#app .seg button[aria-pressed="true"],#app .play{background:var(--tint);color:#071719}
+#app .stage{grid-column:1;grid-row:2;border:1px solid var(--rule);border-radius:5px;background:var(--surface);box-shadow:none;min-width:0}#app .map-toolbar{padding:7px;gap:5px;border-bottom:1px solid var(--rule);background:var(--surface);border-radius:5px 5px 0 0}
+#app .layers button{font:500 12px var(--font);border-radius:3px;padding:8px;gap:6px;min-height:36px}#app .layers button[aria-pressed="true"]{background:var(--raised);color:var(--tint);box-shadow:inset 0 -2px var(--tint)}#app .layers button i{width:10px;height:10px}#app .map-toolbar .tools{gap:0;padding-left:4px}#app .tools .ib{width:29px;height:34px;border-radius:3px}#app .tools .pop{border-radius:5px;max-height:min(430px,60svh);box-shadow:0 12px 35px #0006}
+#app .mapwrap{height:clamp(430px,44vw,555px);border-radius:0 0 4px 4px;background:var(--mapbg)}#app .legend{background:#0b2326ed;border:1px solid #577d70;border-radius:3px;color:#e9f2ed;width:min(285px,calc(100% - 24px));box-shadow:none}#app .legend p,#app .legend h3 span,#app .legend .lticks{color:#c3d9cf}#app .mapwrap::after{content:'';position:absolute;inset:0;border:1px solid #79bda72e;box-shadow:inset 0 0 32px #133d3220;pointer-events:none;z-index:1}
+#app .panel{grid-column:2;grid-row:2;align-self:stretch;max-width:none;width:100%;min-width:0;margin:0;border:1px solid var(--rule);border-radius:5px;box-shadow:none;overflow:visible;background:var(--surface);display:block}
+#app .panel-section-label{padding:14px 16px 8px;font:500 10px var(--mono);letter-spacing:.09em;color:var(--tint)}#app .panel .tabs{display:flex!important;justify-content:space-between;gap:9px;padding:0 13px}#app .panel .tabs button{flex:0 1 auto;min-width:0;font:500 12px var(--font);white-space:nowrap;padding:10px 0;color:var(--muted)}#app .panel .tabs button[aria-selected="true"]{color:var(--tint);border-color:var(--tint)}
+#app .pane,#app .pane[data-tab="point"]{display:block!important;width:100%;max-width:none;padding:17px 15px;overflow:visible;min-width:0}#app .pt-head h2{font:600 20px/1.2 var(--font);letter-spacing:-.025em;color:var(--text)}#app .pt-head p{font:400 11px/1.45 var(--font);color:var(--muted)}#app .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0;margin:9px 0 4px;min-height:0;background:none;border:0;box-shadow:none}#app .hero .big{font:500 46px/1.05 var(--mono);letter-spacing:-.075em;color:var(--text)}#app .hero .big small{font:400 17px var(--font);color:var(--muted)}#app .hero .rose{width:68px;height:68px}#app .hero .cap,#app .hero .dirline,#app .hero .dirline span{font-size:11px;color:var(--muted)}#app .facts{margin:7px 0 0;gap:0 10px;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}#app .facts div{padding:9px 0;min-height:59px;gap:3px;border-bottom:1px solid var(--rule)}#app .facts dt{font:400 11px var(--font);color:var(--muted)}#app .facts dd{font:500 19px/1.1 var(--mono);color:var(--text);letter-spacing:-.045em}#app .facts dd small{font:400 10px var(--font)}#app .pane>.sub,#app .pane>.sub:has(+.chart){width:100%;max-width:none;margin:15px 0 8px;padding:0;border:0;font:600 13px var(--font);color:var(--text)}#app .sub span{font-size:10px;color:var(--muted)}
+#app .pane>.chart{width:100%;max-width:440px;padding:5px;background:var(--raised);border:1px solid var(--rule);border-radius:3px;margin:0 auto}#app .chart .hs-line{stroke:var(--tint)}#app .chart .hs-area{fill:var(--tint)}#app .chart .per-line{stroke:var(--warm)}#app .chart .cur{stroke:var(--warm)}#app .key{font-size:10px;gap:8px;margin:8px 0}#app .acts{gap:6px;flex-wrap:wrap;margin:10px 0 0}#app .acts .btn{font-size:10px;padding:7px 9px;border-radius:3px}#app .note{font-size:10px;line-height:1.6;margin-top:11px}#app .tbl{font-size:11px;table-layout:auto}#app .tbl th{font-size:9px}#app .tbl td{padding:8px 2px;white-space:normal}#app .tbl td:first-child{padding-left:12px;text-indent:-12px}#app .tbl .sw{width:7px;height:7px;margin-right:5px}
+.timeline-heading{grid-column:1/-1;grid-row:3;padding:clamp(35px,5vw,60px) 0 8px;text-align:center}.timeline-heading .editorial-heading{text-transform:none}#app .time{grid-column:1/-1;grid-row:4;width:min(100%,960px);max-width:960px;justify-self:center;border-radius:5px;margin:0;padding:13px 16px;min-height:74px;box-shadow:none}#app .tnow strong{font:500 23px var(--mono);letter-spacing:-.04em}#app .track{border-radius:3px}#app .play{width:40px;height:40px}
+.site-footer.refined-footer{width:100%;max-width:none;background:var(--footer);color:var(--footer-ink);border-top:1px solid var(--footer-line);padding:32px max(36px,calc((100vw - 1060px)/2)) 45px}.site-footer .research-warning{max-width:850px;font:400 12px/1.7 var(--font);color:var(--footer-muted)}.site-footer .site-brand{color:#e5f4e8}
+/* The ocean subtly refracts and the next section emerges while scrolling. */
+.reveal-ready .editorial-intro{opacity:0;transform:translateY(25px);transition:opacity .65s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.reveal-ready .editorial-intro.is-visible{opacity:1;transform:none}
+@media(max-width:1050px){.forecast-section,.content-width{width:calc(100% - 40px)}#app{grid-template-columns:minmax(0,1fr) minmax(260px,300px)}#app .mapwrap{height:480px}#app .layers button{padding:7px;font-size:11px}#app .map-toolbar .tools .ib{width:27px}}
+@media(max-width:800px){.site-header{height:58px;padding:0 14px}.site-header nav{gap:18px}.site-header nav a{font-size:12px}.ocean-hero{min-height:max(510px,88svh)}.hero-content{padding:90px 0 110px}.editorial-intro{width:calc(100% - 48px);padding:50px 0 40px;column-gap:26px;row-gap:15px}.editorial-heading{font-size:clamp(29px,5vw,40px)}#app{display:flex;flex-direction:column;gap:10px}#app .bar,#app .stage,#app .time,#app .panel,.timeline-heading{width:100%}#app .bar{order:0}#app .stage{order:1}#app .timeline-heading{order:2;padding:28px 0 8px}#app .time{order:3}#app .panel{order:4;margin-top:15px}#app .mapwrap{height:clamp(365px,60vw,490px)}#app .pane,#app .pane[data-tab="point"]{padding:18px}#app .pane>.chart{max-width:440px}#app .pane>.sub:has(+.chart){max-width:440px;margin-inline:auto}#app .facts{gap:0 18px}#app .panel .tabs{justify-content:flex-start;gap:24px}#app .hero .big{font-size:52px}}
+@media(max-width:520px){.site-header nav{gap:12px;justify-content:space-between;width:100%}.site-header nav a{font-size:11px;letter-spacing:0}.site-header #themeBtn{width:31px;height:31px}.hero-wordmark{font-size:clamp(92px,24vw,130px)}.hero-title-sub{font-size:11px}.hero-action{margin-top:25px}.editorial-intro{display:flex;flex-direction:column;align-items:flex-start;width:calc(100% - 42px);padding:40px 0 36px;margin-bottom:22px}.editorial-intro h2{max-width:100%}.editorial-intro p{font-size:14px}.forecast-section{width:calc(100% - 24px)}#app .bar{padding:9px;gap:8px}#app .bar-pick{flex:1 1 100%;gap:4px}#app .sel select{font-size:12px}#app .map-toolbar{display:flex;flex-wrap:wrap;gap:5px;padding:5px}#app .map-toolbar .layers{flex:1 1 100%}#app .map-toolbar .tools{margin-left:auto;border:0}#app .map-toolbar .tools .ib{width:34px}#app .mapwrap{height:clamp(345px,53svh,425px)}#app .time{padding:9px}#app .panel .tabs{gap:17px;padding-inline:12px}#app .pane,#app .pane[data-tab="point"]{padding:14px 12px}#app .panel .tabs button{font-size:12px}.site-footer.refined-footer{padding:28px 22px 38px}.ocean-hero::after{bottom:17px}}
+@media(prefers-reduced-motion:reduce){.ocean-hero::after,.hero-wordmark>span{animation:none}.reveal-ready .editorial-intro{opacity:1;transform:none;transition:none}#oceanSurface,.hero-content{transform:none;opacity:1}.ocean-hero.is-rippling #oceanSurface{filter:brightness(.88) saturate(.86)}}
+
 </style>
 </head>
 <body class="ocean-page">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <header class="site-header" id="top">
   <nav aria-label="Main navigation" style="margin-left:auto"><a href="#forecast">Show the forecast</a><a href="#panel">This point</a><a href="about.html">About</a>
     <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
@@ -147,7 +182,7 @@ body.ocean-page{font:400 14px/1.65 var(--font);background:var(--page);color:var(
 </header>
 <main>
 <section class="ocean-hero" aria-labelledby="hero-title">
-  <canvas id="oceanSurface" aria-hidden="true"></canvas><div class="ocean-shade"></div>
+  <svg class="scroll-distort" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><filter id="oceanDistort" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".009 .038" numOctaves="2" seed="7" result="waterNoise"/><feDisplacementMap id="oceanDisplacement" in="SourceGraphic" in2="waterNoise" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg><canvas id="oceanSurface" aria-hidden="true"></canvas><div class="ocean-shade"></div>
   <div class="hero-content"><h1 id="hero-title" aria-label="raalhu wave forecast"><span class="hero-wordmark" aria-hidden="true"><span style="--i:0">r</span><span style="--i:1">a</span><span style="--i:2">a</span><span style="--i:3">l</span><span style="--i:4">h</span><span style="--i:5">u</span></span><span class="hero-title-sub" aria-hidden="true">wave forecast</span></h1>
     <a class="hero-action" href="#forecast">Show the forecast <span aria-hidden="true">↓</span></a>
   </div>
@@ -348,19 +383,43 @@ body.ocean-page{font:400 14px/1.65 var(--font);background:var(--page);color:var(
     // A failed GL context cannot become a 2D context on the same canvas.
     if(gl){const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;gl=null;}
     const ctx=canvas.getContext('2d');if(!ctx)return false;
+    // Per-pixel lighting on a continuous water surface, at a bounded fallback resolution.
+    const buffer=document.createElement('canvas'),bc=buffer.getContext('2d');
+    let image=null,fw=0,fh=0,lastDraw=-100;
+    const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+    const mix=(a,b,k)=>a+(b-a)*k;
+    const smooth=(a,b,x)=>{let k=clamp((x-a)/(b-a));return k*k*(3-2*k);};
+    const waves=[[.16,.987,1.12,.18,.84],[-.61,.792,1.68,.10,1.01],[.87,.493,2.7,.055,1.34],[-.9,.436,4.3,.035,1.71],[.39,.921,7.8,.019,2.07],[-.78,.626,11.9,.012,2.49],[.96,.28,17.8,.007,3.17]];
     draw=()=>{
-      const w=canvas.width,h=canvas.height,H=h*.21;
-      let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#315b70');g.addColorStop(1,'#a3c2c5');ctx.fillStyle=g;ctx.fillRect(0,0,w,H);
-      g=ctx.createLinearGradient(0,H,0,h);g.addColorStop(0,'#6495a3');g.addColorStop(.14,'#1c6579');g.addColorStop(1,'#092c3e');ctx.fillStyle=g;ctx.fillRect(0,H,w,h-H);
-      for(let j=0;j<65;j++){
-        const z=(j+1)/65,y=H+(h-H)*z*z,amp=1+z*z*h*.019;
-        const a=.035+z*.10;ctx.beginPath();
-        for(let i=0;i<=100;i++){
-          const x=i/100, yy=y+amp*(Math.sin(x*(20-10*z)+z*36-t*.75)+.29*Math.sin(x*34-z*21+t*.47));
-          if(i===0)ctx.moveTo(x*w,yy);else ctx.lineTo(x*w,yy);
+      const w=canvas.width,h=canvas.height,W=Math.min(w,620),H=Math.max(1,Math.round(h*W/Math.max(1,w)));
+      if(W!==fw||H!==fh){fw=W;fh=H;buffer.width=W;buffer.height=H;image=bc.createImageData(W,H);lastDraw=-100;}
+      if(t-lastDraw<.075&&lastDraw>=0)return;lastDraw=t;
+      const px=image.data,aspect=W/H, horizon=.21;
+      for(let j=0;j<H;j++){
+        const y=j/H, vertical=(horizon-y)*1.18;
+        for(let i=0;i<W;i++){
+          const x=(i/W-.5)*aspect, inv=1/Math.sqrt(x*x+vertical*vertical+1), rx=x*inv,ry=vertical*inv,rz=inv;
+          let R,G,B;
+          if(y<=horizon){
+            const k=Math.pow(clamp(ry),.53),halo=Math.pow(Math.max(0,rx*.418+ry*.261+rz*.87),12);
+            R=mix(.53,.12,k)+.13*halo;G=mix(.67,.28,k)+.15*halo;B=mix(.70,.40,k)+.17*halo;
+          }else{
+            const dist=1.8/Math.max(-ry,.001), wx=rx*dist,wz=rz*dist, fade=1-smooth(15,100,dist),detail=1-smooth(8,42,dist);
+            let nx=0,nz=0;
+            for(let k=0;k<waves.length;k++){const q=waves[k],a=Math.cos((wx*q[0]+wz*q[1])*q[2]-t*q[4])*q[3]*q[2]*(k<4?1:k===4?fade:detail);nx+=q[0]*a;nz+=q[1]*a;}
+            const ni=1/Math.sqrt(1+nx*nx+nz*nz);nx=-nx*ni;nz=-nz*ni;const ny=ni;
+            const dot=rx*nx+ry*ny+rz*nz, sx=rx-2*dot*nx,sy=ry-2*dot*ny,sz=rz-2*dot*nz;
+            const fresnel=(.025+.975*Math.pow(1-clamp(-dot),5))*.9, diffuse=clamp(nx*.412+ny*.824+nz*.361),skyK=Math.pow(clamp(sy),.53);
+            const halo=Math.pow(Math.max(0,sx*.418+sy*.261+sz*.87),12),spec=Math.pow(Math.max(0,sx*.418+sy*.261+sz*.87),54)*.45;
+            R=mix(mix(.015,.035,diffuse),mix(.53,.12,skyK)+.13*halo,fresnel)+.75*spec;
+            G=mix(mix(.09,.28,diffuse),mix(.67,.28,skyK)+.15*halo,fresnel)+.85*spec;
+            B=mix(mix(.15,.36,diffuse),mix(.70,.40,skyK)+.17*halo,fresnel)+.92*spec;
+            const haze=smooth(26,180,dist)*.94;R=mix(R,.53,haze);G=mix(G,.67,haze);B=mix(B,.70,haze);
+          }
+          const k=(j*W+i)*4;px[k]=clamp(R)*255;px[k+1]=clamp(G)*255;px[k+2]=clamp(B)*255;px[k+3]=255;
         }
-        ctx.strokeStyle='rgba(152,192,220,'+a+')';ctx.lineWidth=.55+z*2.1;ctx.stroke();
       }
+      bc.putImageData(image,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(buffer,0,0,w,h);
     };viewport=()=>{};return true;
   }
   function setup(){
@@ -391,6 +450,23 @@ body.ocean-page{font:400 14px/1.65 var(--font);background:var(--page);color:var(
   resize();start();
 })();
 
+</script>
+
+
+<script>
+/* Scroll-driven refraction: only the decorative hero is affected. */
+(function(){
+ const hero=document.querySelector('.ocean-hero'), intro=document.querySelector('.editorial-intro'), displacement=document.getElementById('oceanDisplacement');
+ if(!hero||!intro||!displacement)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');let raf=0;
+ function update(){raf=0;const y=Math.max(0,-hero.getBoundingClientRect().top),p=Math.min(1,y/Math.max(1,hero.offsetHeight));
+  if(reduced.matches){hero.classList.remove('is-rippling');hero.style.setProperty('--water-shift','0px');hero.style.setProperty('--title-shift','0px');hero.style.setProperty('--title-opacity','1');hero.style.setProperty('--water-scale','1');displacement.setAttribute('scale','0');return;}
+  const ripple=Math.sin(Math.PI*p)*23;hero.classList.toggle('is-rippling',p>.025&&p<.96);displacement.setAttribute('scale',ripple.toFixed(2));hero.style.setProperty('--water-shift',(p*35).toFixed(1)+'px');hero.style.setProperty('--water-scale',(1+p*.04).toFixed(3));hero.style.setProperty('--title-shift',(p*72).toFixed(1)+'px');hero.style.setProperty('--title-opacity',String(Math.max(0,1-p*1.55)));
+ }
+ function queue(){if(!raf)raf=requestAnimationFrame(update);}
+ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});reduced.addEventListener?.('change',queue);queue();
+ if('IntersectionObserver'in window&&!reduced.matches){document.body.classList.add('reveal-ready');const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){intro.classList.add('is-visible');io.disconnect();}},{threshold:.08});io.observe(intro);}
+})();
 </script>
 
 </body>
