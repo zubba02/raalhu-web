@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,139 +16,656 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/atlas-ui.css">
 <link rel="stylesheet" href="css/ocean.css">
+
+<style>
+.ocean-page .ocean-hero {
+  background-image: linear-gradient(
+    180deg,#416f7c,#83b2b6 34%,#175363 35%,#052936
+  );
+  min-height: 76svh;
+}
+#oceanSurface {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+}
+.ocean-shade {
+  z-index: -1;
+  background: linear-gradient(
+    90deg,rgba(2,20,29,.84),
+    rgba(2,25,36,.35) 65%,transparent
+  );
+}
+.hero-content h1 {
+  font-size: clamp(56px,8vw,118px);
+  max-width: 10ch;
+  line-height: .95;
+}
+.hero-content p {
+  max-width: 570px;
+  font-size: clamp(15px,1.25vw,19px);
+}
+.site-brand {
+  gap: 12px;
+}
+.site-brand .brand-lockup {
+  display: flex;
+  flex-direction: column;
+}
+.site-brand .brand-name {
+  font: 700 35px/1 'Barlow',sans-serif;
+  color: #fff;
+}
+.site-brand .brand-kicker {
+  font: 500 8px/1.5 'Libre Franklin',sans-serif;
+  color: #b8d8dd;
+  letter-spacing: .12em;
+}
+.content-width {
+  width: min(1440px,calc(100% - 72px));
+}
+.ocean-page .chart {
+  width: 100%;
+  max-width: 840px;
+  margin-inline: auto;
+}
+.ocean-page .chart svg {
+  display: block;
+  width: 100%;
+}
+.ocean-page .panel-section-count {
+  display: inline !important;
+}
+.ocean-page .panel .pane {
+  overflow: visible;
+}
+.ocean-page .time-intro {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.research-warning p {
+  margin: 4px 0;
+}
+@media(max-width:560px) {
+  .content-width {
+    width: calc(100% - 24px);
+  }
+  .hero-content h1 {
+    font-size: clamp(52px,13vw,76px);
+  }
+  .hero-content p {
+    max-width: 100%;
+  }
+  .site-brand .brand-name {
+    font-size: 28px;
+  }
+  .site-brand .brand-kicker {
+    font-size: 6px;
+  }
+  .ocean-page .mapwrap {
+    height: 460px;
+  }
+}
+</style>
 </head>
+
 <body class="ocean-page">
+
 <header class="site-header" id="top">
-  <a class="site-brand" href="#top" aria-label="Raalhu home"><svg viewBox="0 0 38 25" aria-hidden="true"><path d="M2 8 Q10 -2 19 8 T36 8 M2 16 Q10 6 19 16 T36 16"/></svg><span>raalhu<span class="word-dot">.</span></span></a>
-  <nav aria-label="Main navigation"><a href="#forecast">Forecast</a><a href="#readings">Wave conditions</a><a href="about.html">About</a></nav>
-  <a class="header-action" href="#forecast">Explore map <span aria-hidden="true">↗</span></a>
+  <a class="site-brand" href="./"
+     aria-label="Raalhu wave forecast, home">
+    <svg viewBox="0 0 34 24" width="34" height="24"
+         aria-hidden="true">
+      <path d="M1 8c4-5 7-5 11 0s7 5 11 0 7-5 10-1"/>
+      <path d="M1 15c4-5 7-5 11 0s7 5 11 0 7-5 10-1"
+            opacity=".55"/>
+      <path d="M1 22c4-5 7-5 11 0s7 5 11 0 7-5 10-1"
+            opacity=".25"/>
+    </svg>
+    <span class="brand-lockup">
+      <span class="brand-name">raalhu<span class="word-dot">.</span></span>
+      <span class="brand-kicker">OCEAN FORECAST / MALDIVES</span>
+    </span>
+  </a>
+
+  <nav aria-label="Main navigation">
+    <a href="#forecast">Show the forecast</a>
+    <a href="#readings">This point</a>
+    <a href="about.html">About</a>
+  </nav>
 </header>
+
 <main>
+
 <section class="ocean-hero" aria-labelledby="hero-title">
-  <video id="oceanVideo" autoplay muted loop playsinline preload="metadata" poster="media/ocean-poster.jpg" aria-hidden="true"><source src="media/ocean.mp4" type="video/mp4"></video><canvas id="oceanSurface" aria-hidden="true"></canvas><div class="ocean-shade"></div>
-  <div class="hero-content"><div class="hero-location"><span></span> MALDIVES / LAAMU ATOLL</div>
-    <h1 id="hero-title">Closer to<br>the ocean.</h1><p>Explore the waves around Laamu. Hour by hour, reef by reef.</p>
-    <a class="hero-action" href="#forecast">Explore the forecast <span aria-hidden="true">↓</span></a>
+  <canvas id="oceanSurface" aria-hidden="true"></canvas>
+  <div class="ocean-shade"></div>
+
+  <div class="hero-content">
+    <h1 id="hero-title">Raalhu wave forecast</h1>
+    <p>Interactive daily wave forecast for Laamu Atoll, Maldives, from the Maldives Experimental Wave Forecast System (MEWFS). Tap the map to read wave height, period and direction at any point.</p>
+    <a class="hero-action" href="#forecast">
+      Show the forecast <span aria-hidden="true">↓</span>
+    </a>
   </div>
-  <div class="hero-bottom"><span>MEWFS · Experimental wave model</span><span class="scene-credit">Animated ocean illustration · not live footage</span></div>
+
+  <div class="hero-bottom">
+    <span>Experimental</span>
+    <span class="scene-credit">
+      Animated ocean illustration · not live footage
+    </span>
+  </div>
 </section>
-<section class="forecast-summary content-width" aria-label="Selected wave forecast">
-  <div class="summary-location"><span class="section-kicker">SELECTED FORECAST</span><h2 id="summaryPlace">Laamu Atoll</h2><p id="summaryTime">Loading model data…</p></div>
-  <div class="summary-metric"><span>Wave height</span><strong id="summaryHeight">—</strong></div>
-  <div class="summary-metric"><span>Mean period</span><strong id="summaryPeriod">—</strong></div>
-  <div class="summary-metric"><span>Wave direction</span><strong id="summaryDirection">—</strong></div>
-</section>
-<section class="forecast-section content-width" id="forecast" aria-labelledby="forecast-title">
- <div class="section-heading"><div><span class="section-kicker">01 / EXPLORE</span><h2 id="forecast-title">Wave forecast</h2></div><p>Choose a day and select a point on the map.</p></div>
- <div class="research-warning"><strong>Experimental forecast.</strong> Not validated against measurements; not for navigation or safety-critical decisions. <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Official marine warnings ↗</a></div>
-<div class="app" id="app">
 
-  <header class="bar">
-<div class="bar-pick">
-      <label class="sel"><span class="vh">Atoll</span><select id="atollSel"></select></label>
-      <div class="datepick">
-        <button class="ib" id="prevDay" aria-label="Earlier forecast day"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
-        <label class="sel"><span class="vh">Forecast day</span><select id="dateSel"></select></label>
-        <button class="ib" id="nextDay" aria-label="Later forecast day"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
-      </div>
-      <p class="run" id="runInfo"></p>
+<section class="forecast-section content-width" id="forecast">
+
+  <div class="section-heading">
+    <div>
+      <h2>Wave forecast</h2>
     </div>
-    <div class="bar-end">
-      <div class="seg" role="group" aria-label="Units">
-        <button data-units="m" aria-pressed="true">m</button><button data-units="ft" aria-pressed="false">ft</button>
-      </div>
-      <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
-      <button class="tag" id="discBtn">Model info</button>
-      <a class="link" href="about.html">About</a>
-    </div>
-  </header>
+  </div>
 
-  <div class="stage">
-    <section class="mapwrap" id="map" aria-label="Forecast map">
-      <canvas class="base"></canvas><canvas class="gl"></canvas><canvas class="fx"></canvas><canvas class="ov" tabindex="0" aria-label="Wave forecast map. Drag to move, scroll or pinch to zoom, tap to read the forecast at a point."></canvas>
+  <div class="research-warning">
+    <p><strong>This forecast is experimental</strong></p>
+    <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
+    <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
+    <p>For official marine forecasts and warnings, use the
+      <a href="https://www.meteorology.gov.mv/"
+         target="_blank" rel="noopener">
+        Maldives Meteorological Service
+      </a>.
+    </p>
+  </div>
 
-      <div class="atlas-map-index" aria-hidden="true"><span class="status-ping"></span> Laamu · Nearshore model</div>
-      <nav class="layers" id="layers" aria-label="Map layer"></nav>
+  <div class="app" id="app">
 
-      <div class="tools">
-        <button class="ib" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
-        <button class="ib" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button>
-        <button class="ib" id="zoomFit" aria-label="Show the whole atoll"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
-        <button class="ib" id="optBtn" aria-label="Map options" aria-expanded="false"><svg viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h8M13 12h1"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="11.5" cy="12" r="1.5"/></svg></button>
-        <div class="pop" id="optPop" hidden>
-          <fieldset><legend>Arrows show</legend>
-            <label><input type="radio" name="arrows" value="wind" checked> Wind</label>
-            <label><input type="radio" name="arrows" value="waves"> Wave direction</label>
-          </fieldset>
-          <fieldset><legend>Draw them as</legend>
-            <label><input type="radio" name="motion" value="streaks" checked> Moving streaks</label>
-            <label><input type="radio" name="motion" value="arrows"> Arrows</label>
-            <label><input type="radio" name="motion" value="off"> Nothing</label>
-          </fieldset>
-          <label><input type="checkbox" id="optContours" checked> Depth contours (2, 5, 10 m)</label>
-          <label><input type="checkbox" id="optLabels" checked> Island names</label>
-          <fieldset><legend>Background map</legend>
-            <label><input type="radio" name="basemap" value="satellite" checked> Satellite</label>
-            <label><input type="radio" name="basemap" value="street"> Street map</label>
-            <label><input type="radio" name="basemap" value="none"> None</label>
-          </fieldset>
-          <label class="rng">Wave layer strength <input type="range" id="optAlpha" min="35" max="100" step="5" value="80"></label>
-          <button class="btn" id="saveImg">Save map as picture</button>
+    <header class="bar">
+
+      <div class="bar-pick">
+        <label class="sel">
+          <span class="vh">Atoll</span>
+          <select id="atollSel"></select>
+        </label>
+
+        <div class="datepick">
+          <button class="ib" id="prevDay"
+                  aria-label="Earlier forecast day">
+            <svg viewBox="0 0 16 16">
+              <path d="M10 3 5 8l5 5"/>
+            </svg>
+          </button>
+
+          <label class="sel">
+            <span class="vh">Forecast day</span>
+            <select id="dateSel"></select>
+          </label>
+
+          <button class="ib" id="nextDay"
+                  aria-label="Later forecast day">
+            <svg viewBox="0 0 16 16">
+              <path d="m6 3 5 5-5 5"/>
+            </svg>
+          </button>
         </div>
+
+        <p class="run" id="runInfo"></p>
       </div>
 
-      <div class="map-helper" aria-hidden="true"><small>Select a point in the water</small></div>
-      <div class="legend" id="legend"></div>
-      <div class="attr" id="attr"></div>
-      <div class="tip" id="tip" hidden></div>
-      <div class="mapmsg" id="mapMsg" hidden></div>
-    </section>
+      <div class="bar-end">
+        <div class="seg" role="group" aria-label="Units">
+          <button data-units="m" aria-pressed="true">m</button>
+          <button data-units="ft" aria-pressed="false">ft</button>
+        </div>
 
+        <button class="ib" id="themeBtn"
+                aria-label="Switch between light and dark">
+          <svg viewBox="0 0 16 16">
+            <path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/>
+          </svg>
+        </button>
+
+        <button class="tag" id="discBtn">Experimental</button>
+        <a class="link" href="about.html">About</a>
+      </div>
+
+    </header>
+
+    <div class="stage">
+
+      <section class="mapwrap" id="map"
+               aria-label="Forecast map">
+
+        <canvas class="base"></canvas>
+        <canvas class="gl"></canvas>
+        <canvas class="fx"></canvas>
+        <canvas class="ov" tabindex="0"
+          aria-label="Wave forecast map. Drag to move, scroll or pinch to zoom, tap to read the forecast at a point.">
+        </canvas>
+
+        <div class="atlas-map-index" aria-hidden="true">
+          <span class="status-ping"></span>
+          NEARSHORE WAVE MODEL
+          <span class="map-index-slash">/</span> MALDIVES
+        </div>
+
+        <nav class="layers" id="layers"
+             aria-label="Map layer"></nav>
+
+        <div class="tools">
+          <button class="ib" id="zoomIn" aria-label="Zoom in">
+            <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+          </button>
+
+          <button class="ib" id="zoomOut" aria-label="Zoom out">
+            <svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg>
+          </button>
+
+          <button class="ib" id="zoomFit"
+                  aria-label="Show the whole atoll">
+            <svg viewBox="0 0 16 16">
+              <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
+            </svg>
+          </button>
+
+          <button class="ib" id="optBtn"
+                  aria-label="Map options" aria-expanded="false">
+            <svg viewBox="0 0 16 16">
+              <path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h8M13 12h1"/>
+              <circle cx="10.5" cy="4" r="1.5"/>
+              <circle cx="5.5" cy="8" r="1.5"/>
+              <circle cx="11.5" cy="12" r="1.5"/>
+            </svg>
+          </button>
+
+          <div class="pop" id="optPop" hidden>
+
+            <fieldset>
+              <legend>Arrows show</legend>
+              <label><input type="radio" name="arrows"
+                value="wind" checked> Wind</label>
+              <label><input type="radio" name="arrows"
+                value="waves"> Wave direction</label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Draw them as</legend>
+              <label><input type="radio" name="motion"
+                value="streaks" checked> Moving streaks</label>
+              <label><input type="radio" name="motion"
+                value="arrows"> Arrows</label>
+              <label><input type="radio" name="motion"
+                value="off"> Nothing</label>
+            </fieldset>
+
+            <label>
+              <input type="checkbox" id="optContours" checked>
+              Depth contours (2, 5, 10 m)
+            </label>
+
+            <label>
+              <input type="checkbox" id="optLabels" checked>
+              Island names
+            </label>
+
+            <fieldset>
+              <legend>Background map</legend>
+              <label><input type="radio" name="basemap"
+                value="satellite" checked> Satellite</label>
+              <label><input type="radio" name="basemap"
+                value="street"> Street map</label>
+              <label><input type="radio" name="basemap"
+                value="none"> None</label>
+            </fieldset>
+
+            <label class="rng">
+              Wave layer strength
+              <input type="range" id="optAlpha" min="35"
+                     max="100" step="5" value="80">
+            </label>
+
+            <button class="btn" id="saveImg">
+              Save map as picture
+            </button>
+
+          </div>
+        </div>
+
+        <div class="map-helper" aria-hidden="true">
+          <span class="map-helper-icon">+</span>
+          <span>
+            <strong>Explore the water</strong>
+            <small>Click or tap a point to see its forecast</small>
+          </span>
+        </div>
+
+        <div class="legend" id="legend"></div>
+        <div class="attr" id="attr"></div>
+        <div class="tip" id="tip" hidden></div>
+        <div class="mapmsg" id="mapMsg" hidden></div>
+
+      </section>
+
+    </div>
+
+    <footer class="time">
+      <div class="time-intro">
+        <span class="time-intro-bar"></span>
+        <span>FORECAST TIMELINE
+          <small>Maldives time · UTC +05</small>
+        </span>
+      </div>
+
+      <div class="tctl">
+        <button class="ib" id="stepBack"
+                aria-label="One hour earlier">
+          <svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>
+        </button>
+
+        <button class="play" id="playBtn"
+                aria-label="Play the forecast">
+          <svg viewBox="0 0 16 16">
+            <path class="i-play" d="M4.5 2.5v11l9-5.5z"/>
+            <path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>
+          </svg>
+        </button>
+
+        <button class="ib" id="stepFwd"
+                aria-label="One hour later">
+          <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>
+        </button>
+      </div>
+
+      <div class="tnow">
+        <strong id="tClock">--:--</strong>
+        <span id="tDay"></span>
+      </div>
+
+      <div class="track" id="track" role="slider" tabindex="0"
+           aria-label="Forecast time"
+           aria-valuemin="0" aria-valuemax="23" aria-valuenow="0">
+        <svg class="spark" id="spark"
+             preserveAspectRatio="none"></svg>
+        <div class="ticks" id="ticks"></div>
+        <div class="nowmark" id="nowMark" hidden>
+          <span>now</span>
+        </div>
+        <div class="thumb" id="thumb"></div>
+      </div>
+
+      <button class="btn ghost" id="nowBtn" hidden>
+        Jump to now
+      </button>
+    </footer>
+
+    <aside class="panel" id="panel" data-sheet="peek"
+           aria-label="Forecast details">
+
+      <button class="grip" id="grip"
+              aria-label="Show or hide details"><i></i></button>
+
+      <div class="panel-section-label" id="readings">
+        <span class="signal-dot"></span>
+        LOCATION INSIGHTS
+        <span class="panel-section-count">01 / 03</span>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="point"
+                aria-selected="true">This point</button>
+        <button role="tab" data-tab="places"
+                aria-selected="false">Places</button>
+        <button role="tab" data-tab="offshore"
+                aria-selected="false">Wind and swell</button>
+      </div>
+
+      <div class="pane" id="pane" data-tab="point"></div>
+    </aside>
 
   </div>
-
-  <footer class="time">
-    <div class="time-intro"><span class="time-intro-bar"></span><span>Forecast time<small>Maldives time · UTC +05</small></span></div>
-    <div class="tctl">
-      <button class="ib" id="stepBack" aria-label="One hour earlier"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
-      <button class="play" id="playBtn" aria-label="Play the forecast"><svg viewBox="0 0 16 16"><path class="i-play" d="M4.5 2.5v11l9-5.5z"/><path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg></button>
-      <button class="ib" id="stepFwd" aria-label="One hour later"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
-    </div>
-    <div class="tnow"><strong id="tClock">--:--</strong><span id="tDay"></span></div>
-    <div class="track" id="track" role="slider" tabindex="0" aria-label="Forecast time" aria-valuemin="0" aria-valuemax="23" aria-valuenow="0">
-      <svg class="spark" id="spark" preserveAspectRatio="none"></svg>
-      <div class="ticks" id="ticks"></div>
-      <div class="nowmark" id="nowMark" hidden><span>now</span></div>
-      <div class="thumb" id="thumb"></div>
-    </div>
-    <button class="btn ghost" id="nowBtn" hidden>Jump to now</button>
-  </footer>
-    <aside class="panel" id="panel" data-sheet="peek" aria-label="Forecast details">
-      <button class="grip" id="grip" aria-label="Show or hide details"><i></i></button>
-      <div class="panel-section-label" id="readings"><span class="signal-dot"></span> Selected location</div>
-      <div class="tabs" role="tablist">
-        <button role="tab" data-tab="point" aria-selected="true">Overview</button>
-        <button role="tab" data-tab="places" aria-selected="false">Places</button>
-        <button role="tab" data-tab="offshore" aria-selected="false">Wind and swell</button>
-      </div>
-      <div class="pane" id="pane"></div>
-    </aside>
-</div>
 </section>
-<section class="model-section content-width" id="model"><div><span class="section-kicker">02 / THE SCIENCE</span><h2>Built for Maldivian reefs.</h2></div><div><p>Raalhu is the public face of the Maldives Experimental Wave Forecast System (MEWFS). It uses the SWAN nearshore model to show how waves travel across reefs and into lagoons.</p><a href="about.html" class="text-link">About the model and its limitations ↗</a></div></section>
+
+<section class="model-section content-width">
+  <div>
+    <h2>A wave forecast built for Maldivian reefs</h2>
+  </div>
+  <div>
+    <p>Raalhu is the public face of the Maldives Experimental Wave Forecast System (MEWFS), a research project that runs a nearshore wave model for Maldivian atolls every day and publishes the result as a map you can explore.</p>
+    <a href="about.html" class="text-link">About</a>
+  </div>
+</section>
+
 </main>
-<footer class="site-footer content-width"><a class="site-brand" href="#top"><span>raalhu<span class="word-dot">.</span></span></a><span>Maldives Experimental Wave Forecast System</span><a href="about.html">About</a><a href="#top">Back to top ↑</a></footer>
+
+<footer class="site-footer content-width">
+  <a class="site-brand" href="./">
+    <span>raalhu<span class="word-dot">.</span></span>
+  </a>
+  <span>Maldives Experimental Wave Forecast System</span>
+  <a href="about.html">About</a>
+</footer>
+
 <dialog class="modal" id="disc">
   <h2>This forecast is experimental</h2>
   <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
   <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
-  <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p>
-  <form method="dialog"><button class="btn primary" autofocus>Show the forecast</button></form>
+  <p>For official marine forecasts and warnings, use the
+    <a href="https://www.meteorology.gov.mv/"
+       target="_blank" rel="noopener">
+      Maldives Meteorological Service
+    </a>.
+  </p>
+  <form method="dialog">
+    <button class="btn primary" autofocus>Show the forecast</button>
+  </form>
 </dialog>
 
-<noscript><p style="padding:2rem">This forecast map needs JavaScript.</p></noscript>
+<noscript>
+  <p style="padding:2rem">This forecast map needs JavaScript.</p>
+</noscript>
+
 <script src="js/raalhu.js"></script>
-<script src="js/ocean.js"></script>
+
+<script>
+/* Layout synchronization only.
+   The forecast engine remains unchanged. */
+(function () {
+  const pane = document.getElementById('pane');
+  const tabs = document.querySelector('.tabs');
+
+  function syncTab() {
+    const selected = tabs.querySelector('[aria-selected="true"]');
+    if (selected) pane.dataset.tab = selected.dataset.tab;
+  }
+
+  new MutationObserver(syncTab).observe(tabs, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['aria-selected']
+  });
+
+  syncTab();
+})();
+
+/* Decorative animated ocean.
+   Independent of all scientific forecast calculations.
+   Does not require WebGL, video, or external media files. */
+(function () {
+  const canvas = document.getElementById('oceanSurface');
+  const ctx = canvas.getContext('2d');
+
+  if (!ctx) return;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let W = 1, H = 1;
+  let raf = 0, last = 0, visible = true;
+
+  function render(ms) {
+    const t = ms * 0.00038;
+    const horizon = H * 0.34;
+
+    const sky = ctx.createLinearGradient(0,0,0,horizon);
+    sky.addColorStop(0,'#396779');
+    sky.addColorStop(.6,'#7da5ad');
+    sky.addColorStop(1,'#b7ceca');
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,W,H);
+
+    const glow = ctx.createRadialGradient(
+      W*.79,horizon*.48,0,
+      W*.79,horizon*.48,W*.42
+    );
+
+    glow.addColorStop(0,'rgba(238,231,195,.27)');
+    glow.addColorStop(1,'rgba(238,231,195,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,W,horizon);
+
+    const sea = ctx.createLinearGradient(0,horizon,0,H);
+    sea.addColorStop(0,'#54858e');
+    sea.addColorStop(.25,'#246c78');
+    sea.addColorStop(.65,'#124957');
+    sea.addColorStop(1,'#062936');
+
+    ctx.fillStyle = sea;
+    ctx.fillRect(0,horizon,W,H-horizon);
+
+    const rows = 76;
+    const cols = Math.min(100,Math.max(40,Math.ceil(W/12)));
+    const points = [];
+
+    for (let j=0;j<=rows;j++) {
+      const z = j/rows;
+      const depth = z*z;
+      const y = horizon+(H-horizon)*depth;
+      const amplitude = .5+Math.pow(z,2.5)*H*.043;
+      const row = [];
+
+      for (let i=0;i<=cols;i++) {
+        const x = i/cols;
+        const wx = x*(5+13*(1-z));
+
+        const wave =
+          Math.sin(wx*1.3+z*23-t*4.2)
+          +.48*Math.sin(wx*2.8-z*33+t*2.7)
+          +.22*Math.sin(wx*5.4+z*48-t*3.1);
+
+        row.push({
+          x:x*W,
+          y:y+wave*amplitude,
+          wave
+        });
+      }
+
+      points.push(row);
+    }
+
+    for (let j=1;j<=rows;j++) {
+      const z=j/rows;
+      const a=points[j-1];
+      const b=points[j];
+
+      for (let i=1;i<=cols;i++) {
+        const slope=Math.max(-1,Math.min(
+          1,(b[i].wave-a[i].wave)*1.6
+        ));
+
+        const shine=Math.pow(Math.max(0,slope),3)
+          *(.25+z*.75);
+
+        const light=Math.exp(
+          -Math.pow((i/cols-.77)*4,2)
+        )*.6;
+
+        const base=1-z*.68;
+
+        const r=Math.round(7+35*base+shine*44+light*15);
+        const g=Math.round(34+70*base+shine*72+light*19);
+        const blue=Math.round(47+66*base+shine*72+light*15);
+
+        ctx.fillStyle=`rgb(${r},${g},${blue})`;
+        ctx.beginPath();
+        ctx.moveTo(a[i-1].x,a[i-1].y);
+        ctx.lineTo(a[i].x,a[i].y);
+        ctx.lineTo(b[i].x,b[i].y);
+        ctx.lineTo(b[i-1].x,b[i-1].y);
+        ctx.closePath();
+        ctx.fill();
+
+        if (j%3===0 && slope>.57) {
+          ctx.strokeStyle=`rgba(211,241,238,${
+            (slope-.57)*(.16+z*.24)
+          })`;
+
+          ctx.lineWidth=.4+z*1.1;
+          ctx.beginPath();
+          ctx.moveTo(b[i-1].x,b[i-1].y);
+          ctx.lineTo(b[i].x,b[i].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function tick(ms) {
+    raf=0;
+
+    if (!visible || document.hidden || reduced.matches) return;
+
+    if (ms-last>42) {
+      render(ms);
+      last=ms;
+    }
+
+    raf=requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (!raf && visible && !document.hidden && !reduced.matches) {
+      raf=requestAnimationFrame(tick);
+    }
+  }
+
+  function resize() {
+    const box=canvas.getBoundingClientRect();
+    W=Math.max(1,Math.min(1100,Math.round(box.width)));
+    H=Math.max(1,Math.round(box.height*W/Math.max(1,box.width)));
+
+    canvas.width=W;
+    canvas.height=H;
+
+    render(0);
+    start();
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+
+      if (visible) start();
+      else if (raf) {
+        cancelAnimationFrame(raf);
+        raf=0;
+      }
+    },{rootMargin:'80px'}).observe(canvas);
+  }
+
+  document.addEventListener('visibilitychange',start);
+
+  reduced.addEventListener?.('change',()=>{
+    if (reduced.matches) render(0);
+    else start();
+  });
+
+  resize();
+})();
+</script>
 
 </body>
 </html>
