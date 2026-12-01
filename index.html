@@ -7,11 +7,11 @@
 <meta name="description" content="Interactive daily wave forecast for Laamu Atoll, Maldives, from the Maldives Experimental Wave Forecast System (MEWFS). Tap the map to read wave height, period and direction at any point.">
 <meta property="og:title" content="Raalhu: Maldives experimental wave forecast">
 <meta property="og:description" content="Hourly wave height, period and direction for Laamu Atoll. Tap the map to read the forecast at any point.">
-<meta name="theme-color" content="#081226">
+<meta name="theme-color" content="#071f2e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,600;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/atlas-ui.css">
 <style>
@@ -90,10 +90,56 @@ body.ocean-page{height:auto;min-height:100vh;background:var(--page);color:var(--
 #app .play:hover,#app .layers button[aria-pressed="true"]:hover{filter:brightness(1.08)}
 :root[data-theme="light"] .ocean-page .modal .btn.primary{color:#fff}
 #app select option{background:var(--surface);color:var(--text)}
+
+/* Coastal surf editorial — reference-inspired, presentation only. */
+:root{--font:'DM Sans',Arial,sans-serif;--headfont:'DM Sans',Arial,sans-serif;--editorial:'Lora',Georgia,serif;--page:#f7f6ef;--surface:#fffefa;--raised:#e9eeea;--text:#102d3b;--muted:#52676a;--rule:#d6dfd8;--tint:#087c81;--warm:#895827;--shadow:0 14px 38px #12323d12;color-scheme:light;--navy:#071f2e;--crest:#8fbec3;--foam:#e1edeb;--band:#e9f0eb;--footer:#071f2e;--footer-ink:#e9f3f2;--footer-muted:#b8d0d2;--footer-line:#335361}
+:root[data-theme="light"]{--page:#f7f6ef;--surface:#fffefa;--raised:#e9eeea;--text:#102d3b;--muted:#52676a;--rule:#d6dfd8;--tint:#087c81;--warm:#895827;--shadow:0 14px 38px #12323d12;color-scheme:light;--band:#e9f0eb;--foam:#e1edeb;--crest:#8fbec3}
+:root[data-theme="dark"]{--page:#0b202b;--surface:#112d3a;--raised:#1c3a45;--text:#f2f5f0;--muted:#b6c9ca;--rule:#31505a;--tint:#8ed9d2;--warm:#e6c49b;--shadow:0 16px 45px #0003;color-scheme:dark;--band:#102a35;--foam:#234550;--crest:#5f919c}
+body.ocean-page{font:400 14px/1.65 var(--font);background:var(--page);color:var(--text)}
+.content-width{width:min(1050px,calc(100% - 80px))}
+/* Narrow dark masthead, with no reintroduced logo. */
+.site-header{height:64px;justify-content:flex-end;padding:0 max(40px,calc((100vw - 1050px)/2));background:var(--navy);border:0;color:#f0f6f3;box-shadow:none}
+.site-header nav{gap:34px;justify-content:flex-end}.site-header nav a{font:600 12px/1.35 var(--font);color:#f0f6f3;letter-spacing:.015em}.site-header nav a:hover{color:#91d6d2}.site-header nav a::after{background:#91d6d2}
+.site-header #themeBtn{color:#e5f5f3;border-color:#53717e;width:34px;height:34px;border-radius:5px}.site-header #themeBtn:hover{background:#254553}
+/* Full-bleed moving water, with a real vector crest at the section edge. */
+.ocean-hero{display:flex;align-items:center;justify-content:center;min-height:clamp(490px,69svh,720px);background:linear-gradient(180deg,#4b7683,#9db9bd 20%,#1a586c 23%,#0b354b 72%,#092b3f);overflow:hidden}
+.ocean-shade{background:linear-gradient(90deg,#041a2bcc 0%,#041a2b83 33%,#041a2b12 75%),linear-gradient(0deg,#061d2e30,transparent 35%);}
+.hero-content{width:min(1050px,calc(100% - 80px));text-align:left;padding:52px 0 133px;margin:auto;position:relative;z-index:1}
+.hero-content h1{max-width:570px}.hero-wordmark{font:italic 700 clamp(90px,12.5vw,174px)/.90 var(--editorial);letter-spacing:-.035em;text-shadow:0 4px 30px #001b3559;}
+.hero-title-sub{font:600 clamp(14px,1.6vw,20px)/1.35 var(--font);letter-spacing:.13em;margin:17px 0 0;text-transform:uppercase;color:#f4faf7}
+.hero-action{margin-top:30px;border-radius:5px;padding:13px 19px;background:#087e83;color:#fff;box-shadow:0 7px 26px #002a3c40;border:1px solid #6bc4c3;gap:24px}.hero-action:hover{background:#09696e;color:white}
+.wave-divider{display:block;width:100%;height:clamp(55px,9vw,128px);stroke:none;fill:none;pointer-events:none;overflow:hidden}
+.hero-crest{position:absolute;bottom:-1px;left:0;right:0;z-index:2}.hero-crest .wave-back{fill:var(--crest)}.hero-crest .wave-foam{fill:var(--foam)}.hero-crest .wave-front{fill:var(--page)}
+/* Offset editorial introduction, without extra content or promotional headings. */
+.editorial-intro{width:min(880px,calc(100% - 80px));max-width:none;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);column-gap:clamp(35px,6vw,92px);row-gap:16px;text-align:left;align-items:start;padding:clamp(48px,6vw,85px) 0 clamp(50px,6.5vw,95px);position:relative}
+.editorial-heading{font:italic 600 clamp(32px,3.4vw,45px)/1.18 var(--editorial);letter-spacing:-.045em;color:var(--text);text-wrap:balance}
+.editorial-intro h2{grid-column:1;grid-row:1/3;max-width:18ch;align-self:center}.editorial-intro p{grid-column:2;font:400 15px/1.85 var(--font);max-width:58ch;color:var(--muted)}.read-more{grid-column:2;justify-self:start;font:650 13px var(--font);color:var(--tint);border-color:var(--tint);padding:0 0 4px;gap:9px}
+/* Forecast map is a framed ocean exhibit; no oversized dashboard. */
+.forecast-section{width:min(1050px,calc(100% - 80px));padding-bottom:clamp(58px,7vw,100px)}
+#app .bar{padding:14px 16px;border-radius:6px 6px 0 0;box-shadow:none}#app .stage{border-radius:0 0 6px 6px;box-shadow:0 15px 38px #102f3a15}
+#app .mapwrap{height:clamp(360px,44vw,510px);border-radius:0 0 5px 5px}
+#app .map-toolbar{padding:7px 11px;background:var(--surface);border-bottom:1px solid var(--rule)}#app .layers button{border-radius:4px;font-size:12px}#app .layers button[aria-pressed="true"]{background:var(--raised);color:var(--tint);box-shadow:inset 0 -2px var(--tint)}
+#app .tools .pop{border-radius:5px;box-shadow:0 12px 30px #092c3b22}#app .legend{background:#082b3ded;border-color:#739ea77a;border-radius:5px}
+#app .sel select,#app .datepick,#app .seg,#app .tag{border-radius:4px}#app .seg button[aria-pressed="true"],#app .play{background:var(--tint);color:var(--page)}:root[data-theme="light"] #app .seg button[aria-pressed="true"],:root[data-theme="light"] #app .play{color:#fff}
+.timeline-heading{padding:clamp(52px,7vw,86px) 0 25px}.timeline-heading .editorial-heading{text-transform:uppercase}
+#app .time{max-width:890px;margin-inline:auto;border-radius:5px;padding:15px 18px;box-shadow:none}#app .track{border-radius:3px}
+/* A restrained, narrower reading section with real forecast values. */
+#app .panel{max-width:890px;margin:36px auto 0;border-radius:5px;box-shadow:none;background:var(--surface)}
+#app .panel .tabs{gap:27px}#app .panel .tabs button{font:600 13px/1.3 var(--font)}#app .pt-head h2{font:600 27px/1.2 var(--editorial);letter-spacing:-.03em}#app .panel-section-label{letter-spacing:.06em;font-size:10px}
+#app .hero .big{font:600 clamp(48px,6vw,72px)/1 var(--font);letter-spacing:-.055em}#app .facts dd{font:600 25px/1.1 var(--font)}
+#app .pane>.chart{width:min(100%,490px);max-width:490px;border-radius:4px;background:var(--raised)}#app .pane>.sub:has(+.chart){width:min(100%,490px)}
+/* The bottom is a dark nautical footer with a curved top, not a flat block. */
+.footer-crest{margin-top:-1px;height:clamp(55px,9vw,120px)}.footer-crest .wave-back{fill:var(--foam)}.footer-crest .wave-foam{fill:var(--crest)}.footer-crest .wave-front{fill:var(--footer)}
+.site-footer.refined-footer{width:100%;max-width:none;margin:0;background:var(--footer);color:var(--footer-muted);border:0;padding:30px max(40px,calc((100vw - 1050px)/2)) 58px;font:400 12px/1.8 var(--font)}.refined-footer .research-warning{max-width:85ch;color:var(--footer-muted)}.refined-footer strong{color:var(--footer-ink)}.refined-footer a{color:#91d6d2}.refined-footer .research-warning p:first-child{font-size:13px;margin-bottom:8px}
+.ocean-page .modal h2{font-family:var(--editorial)}
+@media(max-width:850px){.content-width,.forecast-section{width:calc(100% - 40px)}.hero-content{width:calc(100% - 48px)}.site-header{padding:0 24px}.editorial-intro{width:calc(100% - 56px);column-gap:30px}.editorial-heading{font-size:clamp(30px,4.5vw,42px)}#app .mapwrap{height:clamp(380px,58vw,510px)}}
+@media(max-width:600px){.site-header{height:58px;padding:0 12px}.site-header nav{gap:9px;justify-content:space-between;width:100%}.site-header nav a{font-size:clamp(10px,2.9vw,12px)}.site-header #themeBtn{width:32px;height:32px}.ocean-hero{min-height:clamp(390px,61svh,530px)}.hero-content{width:calc(100% - 44px);padding:48px 0 100px}.hero-wordmark{font-size:clamp(90px,25vw,132px)}.hero-title-sub{font-size:12px;letter-spacing:.12em}.hero-action{margin-top:24px;padding:12px 16px}.hero-crest{height:58px}.editorial-intro{display:flex;flex-direction:column;align-items:flex-start;width:calc(100% - 44px);padding:40px 0 40px;gap:17px}.editorial-intro h2{max-width:100%;align-self:start}.editorial-heading{font-size:clamp(29px,7.8vw,38px)}.editorial-intro p{font-size:14px;line-height:1.75}.forecast-section{width:calc(100% - 24px)}#app .mapwrap{height:clamp(345px,54svh,430px)}#app .time{padding:12px}#app .panel{margin-top:24px}#app .panel .tabs{gap:16px}#app .panel .tabs button{font-size:12px}#app .pane>.chart{max-width:100%}.timeline-heading{padding:40px 0 20px}.site-footer.refined-footer{padding:20px 22px 36px}.footer-crest{height:60px}}
+@media(prefers-reduced-motion:reduce){.hero-wordmark>span{animation:none}}
+
 </style>
 </head>
 <body class="ocean-page">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 <header class="site-header" id="top">
   <nav aria-label="Main navigation" style="margin-left:auto"><a href="#forecast">Show the forecast</a><a href="#panel">This point</a><a href="about.html">About</a>
     <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
@@ -105,6 +151,7 @@ body.ocean-page{height:auto;min-height:100vh;background:var(--page);color:var(--
   <div class="hero-content"><h1 id="hero-title" aria-label="raalhu wave forecast"><span class="hero-wordmark" aria-hidden="true"><span style="--i:0">r</span><span style="--i:1">a</span><span style="--i:2">a</span><span style="--i:3">l</span><span style="--i:4">h</span><span style="--i:5">u</span></span><span class="hero-title-sub" aria-hidden="true">wave forecast</span></h1>
     <a class="hero-action" href="#forecast">Show the forecast <span aria-hidden="true">↓</span></a>
   </div>
+  <svg class="wave-divider hero-crest" viewBox="0 0 1440 126" preserveAspectRatio="none" aria-hidden="true"><path class="wave-back" d="M0 52 C230 128 392 122 598 54 S990 -8 1190 41 S1370 85 1440 80 V126 H0Z"/><path class="wave-foam" d="M0 62 C230 136 392 130 598 62 S990 0 1190 49 S1370 93 1440 88 V126 H0Z"/><path class="wave-front" d="M0 74 C230 144 392 140 598 74 S990 12 1190 61 S1370 105 1440 100 V126 H0Z"/></svg>
 </section>
 <section class="model-section content-width editorial-intro" id="model" aria-labelledby="intro-title">
   <h2 class="editorial-heading" id="intro-title">A wave forecast built for Maldives</h2>
@@ -210,6 +257,7 @@ body.ocean-page{height:auto;min-height:100vh;background:var(--page);color:var(--
 </section>
 
 </main>
+<svg class="wave-divider footer-crest" viewBox="0 0 1440 126" preserveAspectRatio="none" aria-hidden="true"><path class="wave-back" d="M0 53 C250 127 408 128 641 53 S1014 -9 1193 40 S1370 80 1440 78 V126 H0Z"/><path class="wave-foam" d="M0 61 C250 135 408 136 641 61 S1014 -1 1193 48 S1370 88 1440 86 V126 H0Z"/><path class="wave-front" d="M0 72 C250 143 408 143 641 72 S1014 10 1193 59 S1370 99 1440 97 V126 H0Z"/></svg>
 <footer class="site-footer content-width refined-footer">
   <div class="research-warning"><p><strong>This forecast is experimental</strong></p>
   <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
@@ -264,7 +312,7 @@ body.ocean-page{height:auto;min-height:100vh;background:var(--page);color:var(--
   }
   vec2 slope(vec2 p,vec2 d,float f,float a,float speed){return d*(cos(dot(p,d)*f-time*speed)*a*f);}
   vec3 skyColor(vec3 r){
-    float h=clamp(r.y,0.,1.);vec3 c=mix(vec3(.40,.56,.67),vec3(.075,.17,.31),pow(h,.53));
+    float h=clamp(r.y,0.,1.);vec3 c=mix(vec3(.53,.67,.70),vec3(.12,.28,.40),pow(h,.53));
     vec3 sun=normalize(vec3(.48,.30,1.));float halo=pow(max(dot(r,sun),0.),12.);
     return c+vec3(.13,.15,.17)*halo;
   }
@@ -289,7 +337,7 @@ body.ocean-page{height:auto;min-height:100vh;background:var(--page);color:var(--
     float fresnel=.025+.975*pow(1.-max(dot(normal,-ray),0.),5.);
     vec3 sun=normalize(vec3(.48,.30,1.));
     float diffuse=max(dot(normal,normalize(vec3(.4,.8,.35))),0.);
-    vec3 water=mix(vec3(.012,.045,.105),vec3(.045,.18,.27),diffuse);
+    vec3 water=mix(vec3(.015,.09,.15),vec3(.035,.28,.36),diffuse);
     water=mix(water,skyColor(reflected),fresnel*.90);
     float spec=pow(max(dot(reflected,sun),0.),54.);
     water+=vec3(.75,.85,.92)*spec*.45;
@@ -302,8 +350,8 @@ body.ocean-page{height:auto;min-height:100vh;background:var(--page);color:var(--
     const ctx=canvas.getContext('2d');if(!ctx)return false;
     draw=()=>{
       const w=canvas.width,h=canvas.height,H=h*.21;
-      let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#243c60');g.addColorStop(1,'#7898b0');ctx.fillStyle=g;ctx.fillRect(0,0,w,H);
-      g=ctx.createLinearGradient(0,H,0,h);g.addColorStop(0,'#587890');g.addColorStop(.14,'#234765');g.addColorStop(1,'#091b35');ctx.fillStyle=g;ctx.fillRect(0,H,w,h-H);
+      let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#315b70');g.addColorStop(1,'#a3c2c5');ctx.fillStyle=g;ctx.fillRect(0,0,w,H);
+      g=ctx.createLinearGradient(0,H,0,h);g.addColorStop(0,'#6495a3');g.addColorStop(.14,'#1c6579');g.addColorStop(1,'#092c3e');ctx.fillStyle=g;ctx.fillRect(0,H,w,h-H);
       for(let j=0;j<65;j++){
         const z=(j+1)/65,y=H+(h-H)*z*z,amp=1+z*z*h*.019;
         const a=.035+z*.10;ctx.beginPath();
