@@ -111,6 +111,283 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 @media(max-width:350px){.site-header nav{gap:7px}.site-header nav a{font-size:11px}#app #atollSel{max-width:100px}#app #dateSel{max-width:calc(100vw - 190px)}#app .panel .tabs{gap:12px}#app .pane{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.hero-content,#oceanSurface{transform:none!important;opacity:1!important;}}
 
+
+/* Forecast workspace only: map + live insights + shared timeline. */
+#app {
+  --workspace-bg: var(--surface);
+  --workspace-card: var(--surface);
+  --workspace-line: var(--line);
+  --map-height: clamp(460px, 48vw, 580px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+  grid-template-areas: "header header" "map insights" "timeline timeline";
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--workspace-line);
+  border-radius: 16px;
+  background: var(--workspace-bg);
+  box-shadow: 0 12px 32px #00000012;
+}
+:root[data-theme="light"] #app {
+  --workspace-bg: #f8f6ef;
+  --workspace-card: #fffcf6;
+  --workspace-line: #e2ded3;
+}
+#app > .bar {
+  grid-area: header;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 6px 4px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+#app .forecast-heading { min-width: 0; }
+#app .forecast-kicker, #app .control-caption {
+  display: block;
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0 0 5px;
+  color: var(--ink2);
+  font: 600 10px/1.4 var(--font);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+#app .forecast-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 500 clamp(29px, 3.6vw, 44px)/1.05 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+#app .forecast-heading p:last-child {
+  margin: 5px 0 0;
+  color: var(--ink2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+#app .bar-pick {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.3fr);
+  align-items: end;
+  gap: 5px 10px;
+  min-width: 0;
+  margin: 0;
+}
+#app .bar-pick > .sel, #app .date-control { min-width: 0; }
+#app .bar-pick .sel { display: block; min-width: 0; }
+#app #atollSel, #app #dateSel { width: 100%; max-width: none; min-width: 0; }
+#app .datepick { display: flex; align-items: center; }
+#app .datepick .sel { flex: 1 1 auto; }
+#app .datepick .ib { flex: 0 0 28px; }
+#app .bar-pick .run { grid-column: 1/-1; margin: 2px 0 0; overflow-wrap: anywhere; }
+#app .bar-end { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; margin: 0; }
+#app .bar-end .tag { padding: 5px 8px; font-size: 10px; white-space: nowrap; }
+#app > .stage {
+  grid-area: map;
+  box-sizing: border-box;
+  position: relative;
+  min-width: 0;
+  height: var(--map-height);
+  border: 1px solid var(--workspace-line);
+  border-radius: 12px;
+  background: var(--mapbg);
+  overflow: visible;
+}
+#app .stage .mapwrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 11px;
+  overflow: hidden;
+}
+#app .stage .map-toolbar {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 7;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0;
+  gap: 10px;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+#app .layer-picker { position: relative; min-width: 0; max-width: calc(100% - 54px); pointer-events: auto; }
+#app .layer-picker summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 8px;
+  background: var(--workspace-card);
+  color: var(--ink);
+  font: 600 12px/1.4 var(--font);
+  cursor: pointer;
+  box-shadow: 0 3px 12px #0002;
+}
+#app .layer-picker summary::-webkit-details-marker { display: none; }
+#app .layer-picker summary::before { content: '≈'; color: var(--sea); font-size: 18px; }
+#app .layer-picker summary::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); margin: -3px 0 0 4px; }
+#app .layer-picker[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+#app #layerLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .map-toolbar .layers {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  min-width: 170px;
+  max-width: min(280px, 72vw);
+  max-height: 240px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 9px;
+  background: var(--workspace-card);
+  box-shadow: 0 8px 24px #0003;
+}
+#app .layer-picker:not([open]) .layers { display: none; }
+#app .layers button { width: 100%; min-width: 0; white-space: normal; text-align: left; }
+#app .map-toolbar .tools {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 0 auto;
+  border: 1px solid var(--workspace-line);
+  border-radius: 9px;
+  background: var(--workspace-card);
+  color: var(--ink);
+  box-shadow: 0 3px 12px #0002;
+  pointer-events: auto;
+}
+#app .tools .ib { width: 36px; height: 39px; flex: none; color: var(--ink); }
+#app .tools .pop { top: 0; right: 54px; max-width: calc(100% - 58px); max-height: min(440px, calc(var(--map-height) - 26px)); }
+#app .stage .legend {
+  width: min(218px, calc(100% - 24px));
+  left: 12px;
+  bottom: 18px;
+  padding: 10px;
+  background: var(--workspace-card);
+  color: var(--ink);
+  border: 1px solid var(--workspace-line);
+  box-shadow: 0 3px 12px #0002;
+}
+#app .stage .legend h3 span, #app .stage .legend p, #app .stage .legend .lticks { color: var(--ink2); }
+#app > .panel {
+  grid-area: insights;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--map-height) !important;
+  max-height: var(--map-height);
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  background: var(--workspace-card);
+  border: 1px solid var(--workspace-line);
+  border-radius: 12px;
+}
+#app .panel .panel-section-label { padding: 16px 16px 6px; font-size: 10px; letter-spacing: .12em; }
+#app .panel .tabs { gap: 5px 12px; padding: 0 16px; flex-wrap: wrap; }
+#app .panel .tabs button { min-height: 36px; padding: 6px 0; font-size: 12px; white-space: normal; }
+#app .panel .pane, #app .panel .pane[data-tab="point"] { display: block; width: 100%; box-sizing: border-box; min-width: 0; padding: 15px 16px; overflow-wrap: anywhere; }
+#app .panel .pt-head h2 { font: 500 23px/1.15 Georgia, 'Times New Roman', serif; }
+#app .panel .pt-head p { font-size: 11px; }
+#app .panel .hero { padding: 16px 0; margin: 0; }
+#app .panel .hero .big { font: 500 clamp(46px, 4.5vw, 66px)/1 Georgia, 'Times New Roman', serif; letter-spacing: -.055em; }
+#app .panel .hero .big small { font: 400 17px/1 var(--font); }
+#app .panel #rose { width: 58px; height: 58px; max-width: 100%; }
+#app .panel .facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 12px; margin: 0; }
+#app .panel .facts div { min-width: 0; min-height: 0; padding: 10px 0; }
+#app .panel .facts dd { font: 500 24px/1.1 Georgia, 'Times New Roman', serif; }
+#app .panel .sub { margin: 20px 0 8px; }
+#app .panel .chart { box-sizing: border-box; width: 100%; max-width: 100%; margin: 0; padding: 7px; }
+#app .panel .chart svg { width: 100%; height: auto; display: block; }
+#app .panel .key { margin: 8px 0; flex-wrap: wrap; }
+#app .panel .acts { margin: 12px 0 0; flex-wrap: wrap; }
+#app .panel .note { margin: 12px 0 0; }
+#app .panel .tbl { font-size: 12px; width: 100%; }
+#app .timeline-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; margin: -1px; }
+#app > .time {
+  grid-area: timeline;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 10px 12px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--workspace-line);
+  border-radius: 10px;
+  background: var(--workspace-card);
+}
+#app .time .tctl { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 2px; }
+#app .time .track { grid-column: 2; grid-row: 1; width: 100%; min-width: 0; height: 52px; order: 0; box-sizing: border-box; }
+#app .time .track .spark { width: 100%; max-width: 100%; }
+#app .time .tctl, #app .time .tnow { min-width: 0; }
+#app .time .tnow { grid-column: 3; grid-row: 1; width: auto; min-width: 66px; text-align: right; }
+#app .time .tnow strong { font: 600 21px/1.1 var(--headfont); }
+#app .time .tnow span { font-size: 10px; }
+#app .time #nowBtn { grid-column: 4; grid-row: 1; }
+#app .time #nowBtn[hidden] { display: none; }
+@media (max-width: 1050px) {
+  #app > .bar { grid-template-columns: minmax(0,1fr) auto; }
+  #app .forecast-heading { grid-column: 1/-1; }
+  #app .bar-end { flex-direction: row; align-items: center; }
+}
+/* Portrait iPad and smaller tablets: map, timeline, then all insights. */
+@media (max-width: 880px) {
+  #app { --map-height: clamp(420px, 68vw, 560px); grid-template-columns: minmax(0,1fr); grid-template-areas: "header" "map" "timeline" "insights"; }
+  #app > .panel { height: auto !important; max-height: none; overflow: visible; }
+  #app .panel .pane[data-tab="point"] { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px 24px; }
+  #app .panel .pane[data-tab="point"] > .sub { margin: 0 0 5px; }
+  #app .panel .pane[data-tab="point"] > .key, #app .panel .pane[data-tab="point"] > .acts { margin: 0; }
+}
+/* Phones: full-width map, touch-friendly controls, no horizontal overflow. */
+@media (max-width: 600px) {
+  #app { --map-height: clamp(350px, 56svh, 460px); gap: 10px; padding: 8px; border-radius: 12px; }
+  #app > .bar { grid-template-columns: minmax(0,1fr); gap: 10px; padding: 6px 3px; }
+  #app .bar-pick { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 6px; }
+  #app .bar-end { justify-content: space-between; }
+  #app .bar-pick .sel select { font-size: 12px; min-height: 42px; }
+  #app .datepick .ib { flex-basis: 25px; width: 25px; }
+  #app .stage .map-toolbar { inset: 8px 8px auto; }
+  #app .tools .ib { width: 37px; height: 40px; }
+  #app .tools .pop { right: 51px; max-width: calc(100% - 55px); }
+  #app .stage .legend { left: 8px; bottom: 15px; width: min(190px, calc(100% - 16px)); padding: 8px; }
+  #app > .time { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 8px; }
+  #app .time .tctl { grid-column: 1; grid-row: 1; }
+  #app .time .tnow { grid-column: 2; grid-row: 1; }
+  #app .time .track { grid-column: 1/-1; grid-row: 2; }
+  #app .time #nowBtn { grid-column: 1/-1; grid-row: 3; justify-self: end; }
+  #app .panel .pane[data-tab="point"] { display: block; }
+  #app .panel .pane[data-tab="point"] > .sub { margin: 18px 0 8px; }
+  #app .panel .pane[data-tab="point"] > .key, #app .panel .pane[data-tab="point"] > .acts { margin: 10px 0; }
+  #app .panel .tabs button { min-height: 44px; }
+}
+@media (max-width: 350px) {
+  #app .time .tctl .ib { width: 28px; }
+  #app .time .play { width: 38px; height: 38px; }
+  #app .datepick .ib { flex-basis: 22px; width: 22px; }
+}
+
 </style>
 </head>
 <body class="ocean-page">
@@ -151,12 +428,20 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 <div class="app" id="app">
 
   <header class="bar">
-<div class="bar-pick">
-      <label class="sel"><span class="vh">Atoll</span><select id="atollSel"></select></label>
+    <div class="forecast-heading">
+      <p class="forecast-kicker">01 / Wave forecast</p>
+      <h2 id="forecastAtollTitle">Wave forecast</h2>
+      <p>Nearshore wave forecast · Maldives</p>
+    </div>
+    <div class="bar-pick">
+      <label class="sel"><span class="control-caption">Atoll</span><select id="atollSel"></select></label>
+      <div class="date-control">
+      <span class="control-caption">Forecast day</span>
       <div class="datepick">
         <button class="ib" id="prevDay" aria-label="Earlier forecast day"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
         <label class="sel"><span class="vh">Forecast day</span><select id="dateSel"></select></label>
         <button class="ib" id="nextDay" aria-label="Later forecast day"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
       </div>
       <p class="run" id="runInfo"></p>
     </div>
@@ -171,7 +456,10 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 
   <div class="stage">
     <div class="map-toolbar">
-      <nav class="layers" id="layers" aria-label="Map layer"></nav>
+      <details class="layer-picker" id="layerPicker">
+        <summary><span id="layerLabel">Map layer</span></summary>
+        <nav class="layers" id="layers" aria-label="Map layer"></nav>
+      </details>
 
       <div class="tools">
         <button class="ib" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
@@ -264,6 +552,31 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 <noscript><p style="padding:2rem">This forecast map needs JavaScript.</p></noscript>
 <script src="js/raalhu.js"></script>
 <script>
+/* Layout labels only; the forecast engine remains the source of truth. */
+(function(){
+  const atoll=document.getElementById('atollSel');
+  const title=document.getElementById('forecastAtollTitle');
+  const layers=document.getElementById('layers');
+  const picker=document.getElementById('layerPicker');
+  const label=document.getElementById('layerLabel');
+  function syncAtoll(){
+    const option=atoll.options[atoll.selectedIndex];
+    const name=option ? option.textContent.trim() : '';
+    title.textContent=/^laamu$/i.test(name) ? name+' Atoll' : (name || 'Wave forecast');
+  }
+  function syncLayer(){
+    const active=layers.querySelector('button[aria-pressed="true"]');
+    label.textContent=active ? active.textContent.trim() || 'Map layer' : 'Map layer';
+  }
+  atoll.addEventListener('change',syncAtoll);
+  new MutationObserver(syncAtoll).observe(atoll,{childList:true,subtree:true,characterData:true,attributes:true});
+  new MutationObserver(syncLayer).observe(layers,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-pressed']});
+  layers.addEventListener('click',e=>{if(e.target.closest('button'))picker.open=false;});
+  document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))picker.open=false;});
+  picker.addEventListener('keydown',e=>{if(e.key==='Escape'){picker.open=false;picker.querySelector('summary').focus();}});
+  syncAtoll();syncLayer();
+})();
+
 /* Layout synchronization only. Forecast engine stays unchanged. */
 (function(){
   const pane=document.getElementById('pane'),tabs=document.querySelector('.tabs');
