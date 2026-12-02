@@ -144,3 +144,161 @@
     transition: none !important;
   }
 }
+
+
+
+/* ==========================================
+   MAP CONTROLS OUTSIDE THE MAP
+========================================== */
+
+#app > .stage {
+    height: auto !important;
+    overflow: visible;
+}
+
+/* Separate horizontal toolbar */
+
+#app .stage .map-toolbar {
+    position: relative !important;
+    inset: auto !important;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(4, auto);
+    align-items: start;
+
+    gap: 7px;
+    padding: 12px;
+
+    background: var(--workspace-card);
+    border-bottom: 1px solid var(--workspace-line);
+    border-radius: 11px 11px 0 0;
+
+    pointer-events: auto;
+    z-index: 7;
+}
+
+/* Layer dropdown */
+
+#app .stage .layer-picker {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+}
+
+#app .stage .layer-picker summary {
+    width: fit-content;
+    max-width: 100%;
+    min-height: 42px;
+    box-shadow: none;
+}
+
+/* Dropdown expands above the map instead
+   of covering the map */
+
+#app .stage .map-toolbar .layers {
+    position: static !important;
+    inset: auto !important;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    margin-top: 8px;
+    box-shadow: none;
+}
+
+/* Horizontal zoom and settings buttons */
+
+#app .stage .map-toolbar .tools {
+    display: contents;
+}
+
+#app .stage .map-toolbar .tools > .ib {
+    width: 40px;
+    height: 42px;
+
+    border: 1px solid var(--workspace-line);
+    border-radius: 8px;
+    background: var(--workspace-card);
+    color: var(--ink);
+
+    transition:
+        background .25s ease,
+        transform .25s ease;
+}
+
+#app .stage .map-toolbar .tools > .ib:hover {
+    background: var(--sea-soft);
+    transform: translateY(-2px);
+}
+
+#app .stage .map-toolbar .tools > .ib:active {
+    transform: scale(.94);
+}
+
+/* Settings menu outside the map */
+
+#app .stage .tools .pop {
+    position: static !important;
+    inset: auto !important;
+
+    grid-column: 1 / -1;
+    justify-self: end;
+
+    width: min(340px, 100%);
+    max-width: 100%;
+    max-height: 360px;
+
+    margin: 4px 0 0;
+    overflow-y: auto;
+
+    box-sizing: border-box;
+    background: var(--workspace-card);
+}
+
+/* Keep the map clean */
+
+#app .stage .mapwrap {
+    height: var(--map-height);
+    width: 100%;
+    border-radius: 0 !important;
+}
+
+#app .mapwrap .atlas-map-index,
+#app .mapwrap .map-helper {
+    display: none !important;
+}
+
+/* Mobile layout */
+
+@media (max-width: 420px) {
+
+    #app .stage .map-toolbar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 9px;
+        gap: 6px;
+    }
+
+    #app .stage .layer-picker {
+        grid-column: 1 / -1;
+    }
+
+    #app .stage .layer-picker summary {
+        width: 100%;
+    }
+
+    #app .stage .map-toolbar .tools > .ib {
+        width: 100%;
+        height: 42px;
+    }
+
+    #app .stage .tools .pop {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #app .stage .map-toolbar * {
+        transition: none !important;
+    }
+}
