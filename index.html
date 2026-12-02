@@ -388,6 +388,116 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
   #app .datepick .ib { flex-basis: 22px; width: 22px; }
 }
 
+
+/* Quiet forecast UI — original data and controls, refined presentation. */
+.site-footer.refined-footer {box-sizing:border-box;}
+:root[data-theme="dark"] {
+  --page:#191c1b; --surface:#222725; --raise:#2c322f;
+  --ink:#f0f1eb; --ink2:#b7c0b8; --ink3:#99a59e;
+  --line:#3c4540; --line2:#343d38; --sea:#a9cbbb;
+  --sea-soft:#34453d; --accent:#a9cbbb; --accent-soft:#34453d;
+  --warn:#e4c593; --warn-soft:#3b342a; --mapbg:#263a35;
+  --footer:#171b19; --panel:var(--surface); --paper:var(--page);
+}
+:root[data-theme="dark"] .site-footer.refined-footer {border-color:var(--line);}
+:root[data-theme="dark"] .site-footer .research-warning {color:var(--ink2);}
+#app {
+  --workspace-bg:var(--surface); --workspace-card:var(--surface); --workspace-line:var(--line);
+  --menu-bg:var(--workspace-card); --menu-shadow:0 12px 30px #0003;
+  --map-height:clamp(420px,47vw,550px);
+  font-family:var(--font); gap:16px; padding:16px;
+  grid-template-columns:minmax(0,1fr) minmax(250px,28%);
+  align-items:start;
+}
+:root[data-theme="light"] #app {--workspace-bg:#f5f5ef;--workspace-card:#fcfcf8;--workspace-line:#dfe4dc;--menu-shadow:0 12px 28px #27392d20;}
+:root[data-theme="dark"] #app {--workspace-bg:#222725;--workspace-card:#292f2c;--workspace-line:#3c4540;--menu-shadow:0 14px 32px #0006;}
+#app > .bar {gap:12px 18px; padding:2px 0 6px; z-index:12;}
+#app .forecast-heading h2 {font:600 clamp(28px,3.5vw,40px)/1.1 var(--headfont);letter-spacing:-.035em;}
+#app .forecast-heading .forecast-kicker {display:none;}
+#app .forecast-heading p:last-child {font-size:12px; margin-top:4px;}
+#app .control-caption {font:500 11px/1.4 var(--font);letter-spacing:0;text-transform:none;margin-bottom:6px;}
+#app .bar-pick .run {font-size:11px;line-height:1.35;margin:2px 0 0;}
+#app .bar-pick .run:empty {display:none;}
+#app .bar-end .tag {font-size:10px; border:0; padding:5px 7px;}
+#app .bar-end .seg {padding:3px;}
+#app > .stage {height:auto;display:block; background:var(--workspace-card); border-radius:12px;}
+#app .stage .mapwrap {height:var(--map-height);border-radius:11px 11px 0 0;}
+#app .stage .map-toolbar {inset:12px 12px auto;}
+#app .layer-picker summary,#app .map-toolbar .tools {border-radius:10px;}
+#app .tools .ib {height:37px;width:35px;}
+/* Legend is outside the canvas, so it never obscures the map. */
+#app .legend-strip {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px;min-width:0;padding:10px 12px;border-top:1px solid var(--workspace-line);}
+#app .stage .legend {position:static!important;inset:auto!important;transform:none!important;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;color:var(--ink);}
+#app .stage .legend h3 {margin:0 0 5px;font:600 11px/1.3 var(--font);}
+#app .stage .legend .rampbar {height:6px;}
+#app .stage .legend .lticks {font-size:10px;line-height:1.25;}
+#app .stage .legend p {display:none!important;}
+#app .legend-strip.is-expanded .legend p {display:block!important;font-size:12px;line-height:1.55;margin:7px 0 0;}
+#app .legend-help {display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--workspace-line);border-radius:8px;background:transparent;color:var(--ink2);font:500 11px/1.2 var(--font);padding:7px 9px;min-height:34px;cursor:pointer;white-space:nowrap;}
+#app .legend-help:hover,#app .legend-help[aria-expanded="true"] {background:var(--sea-soft);color:var(--ink);}
+#app .legend-help svg {width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;}
+#app .legend-strip.is-expanded .legend p {animation:quietReveal .28s ease both;}
+/* Compact insights: original Outfit headings and DM Sans labels. */
+#app > .panel {height:auto!important;max-height:calc(var(--map-height) + 82px);min-height:0;}
+#app .panel .panel-section-label {font:500 11px/1.4 var(--font);letter-spacing:.04em;padding:17px 17px 9px;}
+#app .panel .pt-head h2 {font:500 21px/1.2 var(--headfont);letter-spacing:-.025em;}
+#app .panel .pt-head p {font:400 11px/1.45 var(--font);}
+#app .panel .hero {padding:14px 0;}
+#app .panel .hero .big {font:500 clamp(43px,4.2vw,60px)/1 var(--headfont);letter-spacing:-.045em;}
+#app .panel .facts dd {font:500 23px/1.1 var(--headfont);letter-spacing:-.025em;}
+#app .panel .facts dt {font-size:11px;}
+#app .panel .facts div {padding:9px 0;}
+#app .panel .pane,#app .panel .pane[data-tab="point"] {padding:15px 17px;}
+#app .panel .sub {margin:16px 0 7px;font:600 13px/1.4 var(--font);}
+#app .panel .chart {background:transparent;border:0;padding:0;}
+#app .panel .key {font-size:10px;}
+#app .panel .note {font-size:11px;line-height:1.55;}
+#app .insights-picker {margin:0 17px;position:relative;z-index:4;}
+#app .insights-picker summary {display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;min-height:40px;padding:9px 12px;border-radius:9px;border:1px solid var(--workspace-line);background:var(--raise);color:var(--ink);font:500 12px/1.3 var(--font);box-sizing:border-box;}
+#app .insights-picker summary::-webkit-details-marker {display:none;}
+#app .insights-picker .tabs {position:absolute;inset:calc(100% + 6px) 0 auto;display:grid!important;gap:3px;padding:5px;background:var(--menu-bg);border:1px solid var(--workspace-line);border-radius:10px;box-shadow:var(--menu-shadow);z-index:6;}
+#app .insights-picker:not([open]) .tabs {display:none!important;}
+#app .insights-picker .tabs button {width:100%;text-align:left;padding:10px 11px;min-height:40px;border:0;border-radius:6px;}
+#app .insights-picker .tabs button[aria-selected="true"] {background:var(--sea-soft);color:var(--ink);}
+/* Shared dropdown effects: soft reveal, chevron rotation, staggered rows. */
+#app .select-shell {display:block;position:relative;min-width:0;width:100%;}
+#app .sel:has(>.select-shell) {position:relative;}
+#app .sel:has(>.select-shell)::after {display:none;}
+#app select.enhanced-select {position:absolute!important;inset:0 auto auto 0!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;opacity:0!important;pointer-events:none!important;padding:0!important;margin:0!important;clip-path:inset(50%);}
+#app .select-trigger {display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;min-width:0;min-height:42px;padding:9px 11px;border-radius:8px;border:1px solid var(--workspace-line);background:var(--raise);color:var(--ink);font:500 13px/1.35 var(--font);cursor:pointer;box-sizing:border-box;text-align:left;transition:background .2s,border-color .2s,box-shadow .2s;}
+#app .datepick .select-trigger {border:0;background:transparent;padding-inline:5px;}
+#app .select-trigger .select-value {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+#app .select-trigger:disabled {opacity:.55;cursor:default;}
+#app .select-trigger:hover:not(:disabled),#app .select-trigger[aria-expanded="true"] {border-color:var(--sea);background:var(--sea-soft);}
+#app .select-trigger[aria-expanded="true"] {box-shadow:0 0 0 3px var(--sea-soft);}
+#app .quiet-chevron {display:inline-block;flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .3s cubic-bezier(.2,.8,.2,1);}
+#app [aria-expanded="true"]>.quiet-chevron,#app .insights-picker[open] summary .quiet-chevron {transform:translateY(2px) rotate(225deg);}
+#app .layer-picker summary::after {transition:transform .3s ease;}
+#app .select-menu {position:absolute;z-index:25;top:calc(100% + 7px);left:0;min-width:100%;width:max-content;max-width:min(280px,calc(100vw - 52px));max-height:min(260px,45svh);overflow:auto;overscroll-behavior:contain;padding:5px;border:1px solid var(--workspace-line);border-radius:10px;background:var(--menu-bg);box-shadow:var(--menu-shadow);box-sizing:border-box;transform-origin:top;opacity:0;visibility:hidden;transform:translateY(-7px) scale(.98);clip-path:inset(0 0 100% 0 round 10px);transition:opacity .18s,transform .25s cubic-bezier(.2,.75,.2,1),clip-path .25s cubic-bezier(.2,.75,.2,1),visibility 0s linear .25s;}
+#app .datepick .select-menu {left:auto;right:0;}
+#app .select-shell.is-open .select-menu {opacity:1;visibility:visible;transform:translateY(0) scale(1);clip-path:inset(0 round 10px);transition-delay:0s;}
+#app .select-option {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:500 12px/1.4 var(--font);padding:9px 10px;text-align:left;white-space:normal;cursor:pointer;}
+#app .select-option[aria-selected="true"] {background:var(--sea-soft);color:var(--ink);}
+#app .select-option[aria-selected="true"]::after {content:'✓';color:var(--sea);font-weight:700;}
+#app .select-option:disabled {opacity:.45;cursor:default;}
+#app .select-option:hover:not(:disabled),#app .select-option:focus-visible {background:var(--raise);}
+#app .select-group {font:600 10px/1.4 var(--font);color:var(--ink3);padding:8px 10px 3px;}
+#app .select-shell.is-open .select-option,#app .layer-picker[open] .layers button,#app .insights-picker[open] .tabs button {animation:quietRow .3s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(min(var(--row,0),7)*23ms);}
+#app .layer-picker[open] .layers,#app .insights-picker[open] .tabs {animation:quietDrop .28s cubic-bezier(.2,.75,.2,1) both;transform-origin:top;}
+#app .tools .pop:not([hidden]) {animation:quietDrop .28s cubic-bezier(.2,.75,.2,1) both;transform-origin:top right;}
+#app .tools .pop:not([hidden]) fieldset {animation:quietRow .3s ease both;}
+#app .tools .pop:not([hidden]) fieldset:nth-of-type(2) {animation-delay:35ms;}
+#app .tools .pop:not([hidden]) fieldset:nth-of-type(3) {animation-delay:70ms;}
+@keyframes quietDrop {from{opacity:0;transform:translateY(-7px) scale(.98);clip-path:inset(0 0 100% 0 round 10px);}to{opacity:1;transform:none;clip-path:inset(0 round 10px);}}
+@keyframes quietRow {from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:none;}}
+@keyframes quietReveal {from{opacity:0;transform:translateY(-3px);}to{opacity:1;transform:none;}}
+#app .time {background:var(--workspace-card);}
+#app .time .track {background:transparent;}
+@media(max-width:1050px){#app{grid-template-columns:minmax(0,1fr) minmax(240px,30%);gap:12px;padding:12px;}}
+@media(max-width:880px){#app{grid-template-columns:minmax(0,1fr);--map-height:clamp(390px,65vw,520px);}#app > .panel {max-height:none;overflow:visible;}#app .insights-picker {max-width:300px;}#app .panel .pane[data-tab="point"] {gap:12px 24px;}}
+@media(max-width:600px){#app{--map-height:clamp(330px,52svh,430px);padding:9px;gap:12px;}#app > .bar {gap:10px;padding:4px 2px;}#app .bar-pick {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);}#app .select-trigger {font-size:12px;min-height:44px;padding:8px;}#app .datepick .select-trigger{padding-inline:3px;}#app .stage .map-toolbar {inset:8px 8px auto;}#app .legend-strip {padding:9px;gap:7px;}#app .legend-help {font-size:10px;padding:6px;min-width:36px;min-height:36px;}#app .legend-help span {display:none;}#app .panel .pane,#app .panel .pane[data-tab="point"] {padding:14px;}#app .panel .panel-section-label {padding-inline:14px;}#app .insights-picker {margin-inline:14px;max-width:none;}#app .tools .ib {width:37px;height:42px;}#app .time .track {height:46px;}}
+@media(prefers-reduced-motion:reduce){#app *,#app *::before,#app *::after {animation:none!important;transition:none!important;}}
+
 </style>
 </head>
 <body class="ocean-page">
@@ -434,12 +544,12 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
       <p>Nearshore wave forecast · Maldives</p>
     </div>
     <div class="bar-pick">
-      <label class="sel"><span class="control-caption">Atoll</span><select id="atollSel"></select></label>
+      <div class="sel"><span class="control-caption">Atoll</span><select id="atollSel" aria-label="Atoll"></select></div>
       <div class="date-control">
       <span class="control-caption">Forecast day</span>
       <div class="datepick">
         <button class="ib" id="prevDay" aria-label="Earlier forecast day"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
-        <label class="sel"><span class="vh">Forecast day</span><select id="dateSel"></select></label>
+        <div class="sel"><span class="vh">Forecast day</span><select id="dateSel" aria-label="Forecast day"></select></div>
         <button class="ib" id="nextDay" aria-label="Later forecast day"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
       </div>
       </div>
@@ -493,13 +603,14 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 
       <div class="atlas-map-index" aria-hidden="true"><span class="status-ping"></span> NEARSHORE WAVE MODEL <span class="map-index-slash">/</span> MALDIVES</div>
       <div class="map-helper" aria-hidden="true"><span class="map-helper-icon">+</span><span><strong>Explore the water</strong><small>Click or tap a point to see its forecast</small></span></div>
-      <div class="legend" id="legend"></div>
       <div class="attr" id="attr"></div>
       <div class="tip" id="tip" hidden></div>
       <div class="mapmsg" id="mapMsg" hidden></div>
     </section>
-
-
+    <div class="legend-strip" id="legendStrip">
+      <div class="legend" id="legend"></div>
+      <button class="legend-help" id="legendHelp" type="button" aria-controls="legend" aria-expanded="false" aria-label="Show map legend explanation"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.5v.5"/></svg><span>About scale</span></button>
+    </div>
   </div>
 
   <div class="timeline-heading"><h2 class="editorial-heading" id="timeline-title">Forecast timeline</h2></div>
@@ -522,11 +633,14 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
     <aside class="panel" id="panel" data-sheet="peek" aria-label="Forecast details">
       <button class="grip" id="grip" aria-label="Show or hide details"><i></i></button>
       <div class="panel-section-label" id="readings"><span class="signal-dot"></span> LOCATION INSIGHTS </div>
+      <details class="insights-picker" id="insightsPicker">
+        <summary><span id="insightsLabel">This point</span><i class="quiet-chevron" aria-hidden="true"></i></summary>
       <div class="tabs" role="tablist">
         <button role="tab" data-tab="point" aria-selected="true">This point</button>
         <button role="tab" data-tab="places" aria-selected="false">Places</button>
         <button role="tab" data-tab="offshore" aria-selected="false">Wind and swell</button>
       </div>
+      </details>
       <div class="pane" id="pane" data-tab="point"></div>
     </aside>
 </div>
@@ -736,5 +850,84 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 })();
 </script>
 
+<script>
+
+/* Progressive enhancement: native selects and original forecast events stay intact. */
+(function(){
+  const app=document.getElementById('app');
+  if(!app)return;
+  const enhanced=new Map();let sequence=0,active=null;
+  const closeActive=(restore=false)=>{if(active)active.close(restore);};
+  function enhance(select){
+    if(enhanced.has(select)||select.multiple||select.size>1)return;
+    const shell=document.createElement('span');shell.className='select-shell';
+    const trigger=document.createElement('button');trigger.type='button';trigger.className='select-trigger';
+    const value=document.createElement('span');value.className='select-value';
+    const chevron=document.createElement('i');chevron.className='quiet-chevron';chevron.setAttribute('aria-hidden','true');
+    trigger.append(value,chevron);
+    const menu=document.createElement('div');menu.className='select-menu';menu.id='forecast-select-menu-'+(++sequence);menu.setAttribute('role','listbox');
+    trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',menu.id);
+    menu.inert=true;shell.append(trigger,menu);select.after(shell);
+    const oldTab=select.getAttribute('tabindex');select.tabIndex=-1;select.classList.add('enhanced-select');
+    let fingerprint='',open=false;
+    const label=select.getAttribute('aria-label')||select.labels?.[0]?.querySelector('.control-caption,.vh')?.textContent?.trim()||({atollSel:'Atoll',dateSel:'Forecast day'}[select.id])||'Select option';
+    menu.setAttribute('aria-label',label);
+    const enabled=()=>Array.from(menu.querySelectorAll('button:not(:disabled)'));
+    function sync(){
+      const opts=Array.from(select.options),selected=opts[select.selectedIndex];
+      const nextValue=selected?.label||'Select';if(value.textContent!==nextValue)value.textContent=nextValue;const nextLabel=label+': '+nextValue;if(trigger.getAttribute('aria-label')!==nextLabel)trigger.setAttribute('aria-label',nextLabel);
+      trigger.disabled=select.disabled||!opts.length;
+      const signature=JSON.stringify(opts.map(o=>[o.value,o.label,o.disabled,o.hidden,o.parentElement?.tagName==='OPTGROUP'?o.parentElement.label:null,o.parentElement?.disabled]));
+      if(signature!==fingerprint){
+        fingerprint=signature;menu.replaceChildren();let group=null;
+        opts.forEach((o,index)=>{
+          if(o.hidden||o.parentElement?.hidden)return;
+          if(o.parentElement?.tagName==='OPTGROUP'&&o.parentElement!==group){group=o.parentElement;const heading=document.createElement('div');heading.className='select-group';heading.textContent=group.label;menu.append(heading);}
+          const item=document.createElement('button');item.type='button';item.className='select-option';item.setAttribute('role','option');item.dataset.index=String(index);item.tabIndex=-1;item.disabled=o.disabled||!!o.parentElement?.disabled;item.textContent=o.label;item.style.setProperty('--row',index);menu.append(item);
+        });
+      }
+      menu.querySelectorAll('.select-option').forEach(item=>{const state=String(Number(item.dataset.index)===select.selectedIndex);if(item.getAttribute('aria-selected')!==state)item.setAttribute('aria-selected',state);});
+      if(trigger.disabled&&open)close();
+    }
+    function show(last=false){
+      sync();if(trigger.disabled)return;closeActive();
+      document.getElementById('layerPicker').open=false;document.getElementById('insightsPicker').open=false;
+      const pop=document.getElementById('optPop');if(!pop.hidden)document.getElementById('optBtn').click();
+      active=api;open=true;menu.inert=false;shell.classList.add('is-open');trigger.setAttribute('aria-expanded','true');
+      const items=enabled();const chosen=menu.querySelector('[aria-selected="true"]:not(:disabled)');(last?items.at(-1):chosen||items[0])?.focus({preventScroll:true});
+    }
+    function close(restore=false){open=false;menu.inert=true;shell.classList.remove('is-open');trigger.setAttribute('aria-expanded','false');if(active===api)active=null;if(restore)trigger.focus({preventScroll:true});}
+    function choose(item){const index=Number(item.dataset.index);if(index!==select.selectedIndex){select.selectedIndex=index;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}sync();close(true);}
+    trigger.addEventListener('click',()=>open?close(true):show());
+    trigger.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();show(e.key==='ArrowUp');}else if(e.key==='Escape'&&open){e.preventDefault();close(true);}});
+    menu.addEventListener('click',e=>{const item=e.target.closest('.select-option');if(item&&!item.disabled)choose(item);});
+    menu.addEventListener('keydown',e=>{const items=enabled(),i=items.indexOf(document.activeElement);let next=null;
+      if(e.key==='ArrowDown')next=items[(i+1)%items.length];else if(e.key==='ArrowUp')next=items[(i-1+items.length)%items.length];else if(e.key==='Home')next=items[0];else if(e.key==='End')next=items.at(-1);else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return;}else if(e.key==='Tab'){close(true);return;}else if(e.key.length===1&&e.key!==' '&&!e.ctrlKey&&!e.metaKey){next=items.slice(i+1).concat(items.slice(0,i+1)).find(el=>el.textContent.toLowerCase().startsWith(e.key.toLowerCase()));}
+      if(next){e.preventDefault();next.focus();}
+    });
+    select.addEventListener('change',sync);select.addEventListener('input',sync);
+    const observer=new MutationObserver(sync);observer.observe(select,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','selected','label','hidden','value']});
+    const api={shell,close,sync,destroy(){observer.disconnect();select.removeEventListener('change',sync);select.removeEventListener('input',sync);close();shell.remove();select.classList.remove('enhanced-select');if(oldTab===null)select.removeAttribute('tabindex');else select.setAttribute('tabindex',oldTab);}};
+    enhanced.set(select,api);sync();
+  }
+  function scan(){for(const [select,api] of enhanced){if(!app.contains(select)){api.destroy();enhanced.delete(select);}}app.querySelectorAll('select').forEach(enhance);}
+  scan();new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches?.('select')||n.querySelector?.('select')))))scan();}).observe(app,{childList:true,subtree:true});
+  // The engine may change a select.value directly (e.g. previous/next day).
+  // Refresh only while the document is visible; never change forecast values here.
+  setInterval(()=>{if(!document.hidden)for(const api of enhanced.values())api.sync();},300);
+  document.addEventListener('pointerdown',e=>{if(active&&!active.shell.contains(e.target))closeActive();});
+  document.addEventListener('focusin',e=>{if(active&&!active.shell.contains(e.target))closeActive();});
+  const picker=document.getElementById('insightsPicker'),tabs=picker.querySelector('.tabs'),label=document.getElementById('insightsLabel');
+  function syncTabs(){const selected=tabs.querySelector('[aria-selected="true"]');if(selected)label.textContent=selected.textContent.trim();tabs.querySelectorAll('button').forEach((b,i)=>b.style.setProperty('--row',i));}
+  new MutationObserver(syncTabs).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});syncTabs();
+  tabs.addEventListener('click',e=>{if(e.target.closest('button')){picker.open=false;picker.querySelector('summary').focus({preventScroll:true});}});
+  document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))picker.open=false;});
+  picker.addEventListener('keydown',e=>{if(e.key==='Escape'){picker.open=false;picker.querySelector('summary').focus();}});
+  const layers=document.getElementById('layers');function stagger(){layers.querySelectorAll('button').forEach((b,i)=>b.style.setProperty('--row',i));}new MutationObserver(stagger).observe(layers,{childList:true,subtree:true});stagger();
+  const strip=document.getElementById('legendStrip'),help=document.getElementById('legendHelp');
+  help.addEventListener('click',()=>{const expanded=strip.classList.toggle('is-expanded');help.setAttribute('aria-expanded',String(expanded));help.setAttribute('aria-label',expanded?'Hide map legend explanation':'Show map legend explanation');help.querySelector('span').textContent=expanded?'Less info':'About scale';});
+})();
+
+</script>
 </body>
 </html>
