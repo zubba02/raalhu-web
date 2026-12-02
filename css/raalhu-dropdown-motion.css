@@ -1,0 +1,146 @@
+/* Raalhu — dropdown motion only. Load after all existing styles. */
+#app {
+  --menu-open-time: 620ms;
+  --menu-close-time: 340ms;
+  --menu-open-ease: cubic-bezier(.16, 1, .3, 1);
+  --menu-close-ease: cubic-bezier(.4, 0, .6, 1);
+}
+
+/* Atoll and forecast day: animate the existing custom select menus. */
+#app .select-shell > .select-menu {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-9px) scale(.97, .88);
+  transform-origin: top center;
+  clip-path: inset(0 0 100% 0 round 10px);
+  transition: opacity 240ms ease,
+    transform var(--menu-close-time) var(--menu-close-ease),
+    clip-path var(--menu-close-time) var(--menu-close-ease),
+    visibility 0s linear var(--menu-close-time);
+}
+#app .datepick .select-shell > .select-menu { transform-origin: top right; }
+#app .select-shell.is-open > .select-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  clip-path: inset(-30px -40px -45px -40px round 10px);
+  transition: opacity 300ms ease,
+    transform var(--menu-open-time) var(--menu-open-ease),
+    clip-path var(--menu-open-time) var(--menu-open-ease),
+    visibility 0s;
+}
+
+/* Layer, location insights, and map options: animated reveal fallback. */
+#app #layerPicker[open] > #layers,
+#app #insightsPicker[open] > .tabs,
+#app #optPop:not([hidden]) {
+  transform-origin: top left;
+  animation: raalhuMenuUnfold var(--menu-open-time) var(--menu-open-ease) both;
+}
+#app #optPop:not([hidden]) { transform-origin: top right; }
+@keyframes raalhuMenuUnfold {
+  from { opacity: 0; transform: translateY(-9px) scale(.97,.88); clip-path: inset(0 0 100% 0 round 10px); }
+  to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(-30px -40px -45px -40px round 10px); }
+}
+
+/* Modern Chrome, Edge, Safari and Firefox: animate native menus in BOTH
+   directions, keeping the original open/hidden state and event handlers. */
+@supports (transition-behavior: allow-discrete) and selector(details::details-content) {
+  #app #layerPicker::details-content,
+  #app #insightsPicker::details-content { content-visibility: visible; }
+
+  #app #layerPicker > #layers,
+  #app #insightsPicker > .tabs,
+  #app #optPop {
+    display: grid !important;
+    animation: none !important;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    clip-path: inset(-30px -40px -45px -40px round 10px);
+    transform-origin: top left;
+    transition: opacity 300ms ease,
+      transform var(--menu-open-time) var(--menu-open-ease),
+      clip-path var(--menu-open-time) var(--menu-open-ease),
+      display var(--menu-open-time) allow-discrete;
+  }
+  #app #optPop { transform-origin: top right; }
+  #app #layerPicker:not([open]) > #layers,
+  #app #insightsPicker:not([open]) > .tabs,
+  #app #optPop[hidden] {
+    display: none !important;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-9px) scale(.97,.88);
+    clip-path: inset(0 0 100% 0 round 10px);
+    transition: opacity 240ms ease,
+      transform var(--menu-close-time) var(--menu-close-ease),
+      clip-path var(--menu-close-time) var(--menu-close-ease),
+      display var(--menu-close-time) allow-discrete;
+  }
+  @starting-style {
+    #app #layerPicker[open] > #layers,
+    #app #insightsPicker[open] > .tabs,
+    #app #optPop:not([hidden]) {
+      opacity: 0;
+      transform: translateY(-9px) scale(.97,.88);
+      clip-path: inset(0 0 100% 0 round 10px);
+    }
+  }
+}
+
+/* Stagger the real menu items, without changing their data or order. */
+#app .select-shell.is-open .select-option,
+#app #layerPicker[open] #layers > button,
+#app #insightsPicker[open] .tabs > button,
+#app #optPop:not([hidden]) > * {
+  animation: raalhuMenuItem 430ms var(--menu-open-ease) both !important;
+  animation-delay: calc(90ms + min(var(--row,0), 6) * 48ms) !important;
+}
+#app #optPop:not([hidden]) > :nth-child(1) { --row: 0; }
+#app #optPop:not([hidden]) > :nth-child(2) { --row: 1; }
+#app #optPop:not([hidden]) > :nth-child(3) { --row: 2; }
+#app #optPop:not([hidden]) > :nth-child(4) { --row: 3; }
+#app #optPop:not([hidden]) > :nth-child(5) { --row: 4; }
+#app #optPop:not([hidden]) > :nth-child(6) { --row: 5; }
+#app #optPop:not([hidden]) > :nth-child(n+7) { --row: 6; }
+@keyframes raalhuMenuItem {
+  from { opacity: 0; transform: translateY(-13px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Chevron motion and a restrained press response. Keep existing colours. */
+#app .quiet-chevron,
+#app #layerPicker > summary::after {
+  transition: transform 550ms var(--menu-open-ease), margin 550ms var(--menu-open-ease);
+}
+#app .select-trigger,
+#app #layerPicker > summary,
+#app #insightsPicker > summary,
+#app #optBtn {
+  transition: background 240ms ease, border-color 240ms ease,
+    box-shadow 300ms ease, transform 280ms var(--menu-open-ease);
+}
+#app .select-trigger:active:not(:disabled),
+#app #layerPicker > summary:active,
+#app #insightsPicker > summary:active,
+#app #optBtn:active { transform: scale(.975); }
+#app .select-option,
+#app #layers > button,
+#app #insightsPicker .tabs > button {
+  transition: background 220ms ease, color 220ms ease, box-shadow 220ms ease;
+}
+
+/* Respect system accessibility settings. */
+@media (prefers-reduced-motion: reduce) {
+  #app .select-menu, #app #layers, #app #insightsPicker .tabs,
+  #app #optPop, #app .select-option, #app #layers > button,
+  #app #insightsPicker .tabs > button, #app #optPop > *,
+  #app .select-trigger, #app #layerPicker > summary,
+  #app #insightsPicker > summary, #app #optBtn,
+  #app .quiet-chevron, #app #layerPicker > summary::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
