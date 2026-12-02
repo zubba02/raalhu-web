@@ -1,427 +1,147 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Raalhu wave forecast</title>
-<meta name="description" content="Interactive daily wave forecast for Laamu Atoll, Maldives, from the Maldives Experimental Wave Forecast System (MEWFS). Tap the map to read wave height, period and direction at any point.">
-<meta property="og:title" content="Raalhu: Maldives experimental wave forecast">
-<meta property="og:description" content="Hourly wave height, period and direction for Laamu Atoll. Tap the map to read the forecast at any point.">
-<meta name="theme-color" content="#071f2e">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<style>
 
-/* Raalhu: one visual system, layered on the original forecast component styles. */
-:root{--font:'DM Sans',Inter,Arial,sans-serif;--headfont:'Outfit','Inter Display',Inter,Arial,sans-serif;--page:#09171e;--surface:#10232c;--raise:#18313a;--ink:#edf5f4;--ink2:#a9bec4;--ink3:#8da5ad;--line:#2b424b;--line2:#263b44;--panel:var(--surface);--paper:var(--page);--sea:#9bdbce;--sea-soft:#203d40;--accent:#9bdbce;--accent-soft:#203d40;--warn:#e5c797;--warn-soft:#342f29;--mapbg:#132c36;--shadow:none;--footer:#071218;color-scheme:dark;}
-:root[data-theme="light"]{--page:#f5f7f4;--surface:#fff;--raise:#ecf2ef;--ink:#142f35;--ink2:#4f6669;--ink3:#61777b;--line:#d7e2df;--line2:#e2eae7;--sea:#176c65;--sea-soft:#e3efeb;--accent:#176c65;--accent-soft:#e3efeb;--warn:#785322;--warn-soft:#f6eddf;--mapbg:#c7dce0;color-scheme:light;}
-/* Explicit dark theme values override OS preferences from the original CSS. */
-:root[data-theme="dark"]{--paper:var(--page);--panel:var(--surface);--raise:#18313a;--ink:#edf5f4;--ink2:#a9bec4;--ink3:#8da5ad;--line:#2b424b;--line2:#263b44;--sea:#9bdbce;--sea-soft:#203d40;--accent:#9bdbce;--accent-soft:#203d40;--warn:#e5c797;--warn-soft:#342f29;--mapbg:#132c36;--shadow:none;color-scheme:dark;}
-html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{height:auto;min-height:100vh;overflow-x:hidden;overflow-y:auto;background:var(--page);color:var(--ink);font:400 15px/1.65 var(--font);letter-spacing:0;}
-.content-width{width:min(1120px,calc(100% - 64px));margin-inline:auto;}
-:focus-visible{outline:2px solid var(--sea);outline-offset:3px}button,select,input{font-family:var(--font)}
-/* Navigation: one short row, no duplicate wordmark. */
-.site-header{height:68px;position:sticky;top:0;z-index:30;background:var(--page);border-bottom:1px solid var(--line);}
-.site-header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;}
-.site-header nav{display:flex;align-items:center;gap:32px;margin-left:auto;}
-.site-header nav a{font:550 13px/1.4 var(--font);text-decoration:none;color:var(--ink);white-space:nowrap;transition:color .2s;}
-.site-header nav a:hover{color:var(--sea)}
-.site-header #themeBtn{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;color:var(--ink);transition:background .2s;}
-.site-header #themeBtn:hover{background:var(--raise)}.site-header #themeBtn svg{width:18px;height:18px;}
-/* Left-aligned brand. The animated ocean remains behind the type, not inside the map. */
-.ocean-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(480px,69svh,690px);overflow:hidden;color:#f7fbfa;background:linear-gradient(180deg,#577482 0%,#416477 20%,#133b4a 26%,#09212d 100%);}
-#oceanSurface,.ocean-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
-#oceanSurface{z-index:-2;display:block;transform:translateY(var(--water-shift,0px)) scale(var(--water-scale,1));transform-origin:center;}
-.ocean-shade{z-index:-1;background:linear-gradient(90deg,rgba(5,21,29,.86) 0%,rgba(5,21,29,.62) 31%,rgba(5,21,29,.17) 69%,rgba(5,21,29,.03) 100%),linear-gradient(0deg,rgba(5,21,29,.45),transparent 35%);}
-.scroll-distort{position:absolute;width:0;height:0;pointer-events:none;}
-.hero-shell{position:relative;width:min(1120px,calc(100% - 64px));margin-inline:auto;}
-.hero-content{max-width:720px;text-align:left;padding:76px 0 112px;}
-.hero-eyebrow{font:500 clamp(13px,1.4vw,17px)/1.4 var(--font);letter-spacing:.025em;color:#d8e9e9;margin:0 0 17px;display:flex;align-items:center;gap:10px;}
-.hero-eyebrow::before{content:'';width:22px;height:1px;background:#a7e0d7;}
-.hero-content h1{margin:0;line-height:.92;}
-.hero-wordmark{display:inline-block;font:600 clamp(98px,14vw,174px)/.9 var(--headfont);letter-spacing:-.045em;padding-right:.07em;color:#f6faf9;white-space:nowrap;animation:brandIn .9s cubic-bezier(.2,.7,.2,1) both;}
-.hero-eyebrow{animation:brandIn .65s ease both;}.hero-actions{animation:brandIn .9s .15s both;margin-top:32px;}
-@keyframes brandIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.hero-action{display:inline-flex;align-items:center;gap:24px;padding:13px 18px 13px 20px;font:600 13px/1.5 var(--font);color:#0d252d;background:#e5f3ef;border:1px solid #e5f3ef;border-radius:7px;text-decoration:none;transition:background .2s,transform .2s;}
-.hero-action span{font-size:19px;line-height:1;}.hero-action:hover{background:#fff;transform:translateY(-2px);}
-/* A quiet, single wave transition instead of three competing colored bands. */
-.wave-divider{display:none}.hero-crest{display:block;position:absolute;inset:auto 0 -1px;width:100%;height:clamp(28px,4vw,58px);z-index:1;pointer-events:none;stroke:none;fill:var(--page);}.hero-crest .wave-back,.hero-crest .wave-foam{display:none}.hero-crest .wave-front{fill:var(--page);stroke:none;}
-/* Matched headings and a calm introduction. */
-.editorial-heading{font:500 clamp(28px,3.4vw,42px)/1.15 var(--headfont);letter-spacing:-.035em;color:var(--ink);margin:0;text-wrap:balance;}
-.editorial-intro{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px 64px;align-items:start;padding:clamp(38px,5.2vw,72px) 0 clamp(36px,5vw,60px);border-bottom:1px solid var(--line);margin-bottom:32px;}
-.editorial-intro h2{grid-column:1;grid-row:1/3;max-width:15ch}.editorial-intro p{grid-column:2;line-height:1.85;color:var(--ink2);font-size:15px;max-width:65ch;margin:0;}
-.read-more{grid-column:2;justify-self:start;color:var(--sea);font:600 13px/1.5 var(--font);padding:0 0 3px;border-bottom:1px solid var(--line);}.read-more:disabled{cursor:default;opacity:.8;}
-.forecast-section{padding-bottom:70px;}
-/* Forecast workspace: one map frame, adjacent controls, timeline and readings in natural scroll order. */
-#app{display:block;height:auto;min-height:0;overflow:visible;background:none;}
-#app .bar{position:relative;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;}
-#app .bar-pick{display:flex;flex:1 1 450px;flex-wrap:wrap;align-items:center;gap:9px;min-width:0;order:0;}
-#app .bar-end{display:flex;flex:0 1 auto;align-items:center;flex-wrap:wrap;gap:8px;margin-left:auto;}
-#app .bar .link{display:none}.sel select{height:39px;border-radius:6px;background-color:var(--raise);font-weight:550;font-size:13px;max-width:100%;}
-#app .datepick{border:1px solid var(--line);border-radius:6px;background:var(--raise);padding:1px;gap:0;min-width:0;}#app .datepick .sel{min-width:0;}#app .datepick .sel select{border:0;background-color:transparent;}#app .datepick .ib{width:30px;height:35px;}
-#app .run,#app .run.stale{display:block;flex:1 1 100%;max-width:none;color:var(--ink2);font:400 12px/1.4 var(--font);background:transparent;padding:0;}#app .run.stale{color:var(--warn);font-weight:600;}
-#app .seg{border:1px solid var(--line);background:var(--raise);padding:3px;gap:2px;border-radius:7px;}#app .seg button{font-size:12px;min-width:34px;border-radius:4px;padding:7px 9px;}#app .seg button[aria-pressed="true"]{background:var(--sea);color:var(--page);}:root[data-theme="light"] #app .seg button[aria-pressed="true"]{color:#fff;}
-#app .tag{display:block;background:var(--warn-soft);border:1px solid var(--line);border-radius:6px;color:var(--warn);font-size:12px;font-weight:550;padding:9px 11px;}
-#app .stage{display:block;height:auto;min-height:0;position:relative;overflow:visible;border:1px solid var(--line);border-radius:0 0 12px 12px;background:var(--surface);}
-.map-toolbar{display:flex;align-items:center;gap:10px;position:relative;z-index:6;padding:8px 12px;border-bottom:1px solid var(--line);}
-#app .map-toolbar .layers{position:static;display:flex;flex:1 1 auto;min-width:0;flex-direction:row;gap:5px;overflow-x:auto;max-height:none;box-shadow:none;background:none;padding:0;border:0;scrollbar-width:thin;}
-#app .layers button{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:550;flex:none;min-height:40px;border-radius:6px;padding:8px 12px;color:var(--ink2);transition:background .2s,color .2s;}
-#app .layers button i{width:13px;height:13px;box-shadow:0 0 0 1px var(--ink3);}
-#app .layers button[aria-pressed="true"]{color:var(--ink);background:var(--sea-soft);box-shadow:inset 0 -2px var(--sea);}#app .layers button:hover{color:var(--ink);background:var(--raise);}
-#app .map-toolbar .tools{position:static;display:flex;flex-direction:row;align-items:center;flex:none;gap:2px;padding:0 0 0 10px;border-left:1px solid var(--line);border-radius:0;box-shadow:none;background:none;}
-#app .tools .ib{width:38px;height:40px;border-radius:6px;}#app #optBtn[aria-expanded="true"]{background:var(--sea-soft);color:var(--sea);}
-#app .tools .pop{position:absolute;right:10px;top:calc(100% + 7px);width:300px;max-width:calc(100% - 20px);max-height:min(440px,65svh);overflow:auto;overscroll-behavior:contain;padding:18px;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--ink);box-shadow:0 16px 48px #0005;z-index:20;font-size:13px;transform-origin:top right;scrollbar-width:thin;}
-#app .pop[hidden]{display:none}#app .pop:not([hidden]){animation:unfold .25s ease-out both}@keyframes unfold{from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(-5px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0)}}
-#app .pop fieldset{padding-bottom:10px;border-bottom:1px solid var(--line);gap:7px;}#app .pop label{min-height:25px;color:var(--ink2)}#app .pop input{accent-color:var(--sea)}#app .pop .btn{background:var(--raise)}
-#app .mapwrap{position:relative;height:clamp(380px,49vw,530px);min-height:0;border-radius:0 0 11px 11px;overflow:hidden;background:var(--mapbg);}
-#app .mapwrap canvas{position:absolute;inset:0;width:100%;height:100%;}#app .atlas-map-index,#app .map-helper{display:none;}
-#app .legend{left:12px;bottom:18px;width:min(300px,calc(100% - 24px));border:1px solid #45616b;border-radius:8px;background:#10232cf0;box-shadow:none;color:#edf5f4;padding:10px 12px;}
-#app .legend h3{font-size:12px}#app .legend h3 span,#app .legend p,#app .legend .lticks{font-size:11px;color:#c3d5d9;}#app .legend .rampbar{height:8px;border-radius:2px;}#app .legend p{display:block;}
-#app .attr{max-width:90%;font-size:10px;z-index:3;}#app .mapmsg{z-index:4;}#app .tip{z-index:3;}
-/* Timeline stays directly below map. */
-.timeline-heading{padding:48px 0 17px;}.timeline-heading .editorial-heading{text-transform:none;}
-#app .time{display:flex;align-items:center;flex-wrap:nowrap;gap:15px;padding:16px;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:78px;}
-#app .time-intro{display:none;}#app .tctl{gap:2px;}#app .tctl .ib{width:34px;height:40px;}#app .play{width:42px;height:42px;background:var(--sea);color:var(--page);}:root[data-theme="light"] #app .play{color:#fff;}
-#app .tnow{width:96px;}#app .tnow strong{font:600 25px/1.05 var(--headfont);letter-spacing:-.025em;}#app .tnow span{font-size:11px;color:var(--ink2);}#app .track{height:52px;min-width:0;background:var(--raise);border-radius:5px;}#app .thumb{border-color:var(--sea);}#app .thumb::after{background:var(--sea);}#app .time .btn{font-size:12px;}
-/* One forecast detail section; readable numbers and a compact chart. */
-#app .panel{position:static!important;inset:auto!important;transform:none!important;width:100%;height:auto!important;min-height:0;max-height:none;overflow:visible;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:28px 0 0;box-shadow:none;display:block;}
-#app .panel .grip,#app .panel-section-count{display:none!important;}#app .panel-section-label{padding:18px 22px 5px;font:600 11px/1.4 var(--font);letter-spacing:.075em;color:var(--ink2);visibility:visible!important;}#app .signal-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sea);margin-right:6px;vertical-align:2px;}
-#app .panel .tabs{display:flex!important;visibility:visible!important;gap:25px;padding:0 22px;border-bottom:1px solid var(--line);}#app .tabs button{flex:none;font-size:14px;padding:11px 0;color:var(--ink2);border-bottom:2px solid transparent;}#app .tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--sea);}
-#app .pane{display:block;visibility:visible!important;overflow:visible;max-height:none;min-width:0;padding:24px;}
-#app .pane[data-tab="point"]{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px 40px;align-items:start;}
-#app .pane[data-tab="point"]>*{grid-column:1/-1;min-width:0;}#app .pane[data-tab="point"]>.pt-head{grid-row:1;grid-column:1;}
-#app .pane[data-tab="point"]>.hero{grid-row:2;grid-column:1;}#app .pane[data-tab="point"]>.facts{grid-row:3;grid-column:1;}#app .pane[data-tab="point"]>.sub{grid-row:1;grid-column:2;align-self:end;margin:0 0 3px;max-width:480px;}#app .pane[data-tab="point"]>.chart{grid-row:2/4;grid-column:2;}#app .pane[data-tab="point"]>.key{grid-row:4;grid-column:2;}#app .pane[data-tab="point"]>.acts{grid-row:4;grid-column:1;}#app .pane[data-tab="point"]>.note{grid-row:5;grid-column:1/-1;}
-#app .pt-head h2{font:550 26px/1.15 var(--headfont);letter-spacing:-.025em;}#app .pt-head p{font-size:12px;color:var(--ink2);margin-top:5px;}
-#app .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;min-height:0;padding:10px 0;background:none;border:0;border-radius:0;box-shadow:none;}
-#app .hero .big{font:550 clamp(52px,5vw,72px)/1 var(--headfont);letter-spacing:-.05em;color:var(--ink);}#app .hero .big small{font:500 20px var(--font);color:var(--ink2);}#app .hero .cap,#app .hero .dirline{font-size:12px;color:var(--ink2);}#app .rose{width:76px;height:76px;}#app .rose .arrow{fill:var(--sea);stroke:var(--sea);}
-#app .facts{margin:0;grid-template-columns:1fr 1fr;gap:0 18px;}#app .facts div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 0;min-height:64px;border-bottom:1px solid var(--line);}#app .facts dt{font-size:12px;}#app .facts dd{font:550 25px/1.1 var(--headfont);letter-spacing:-.025em;}#app .facts dd small{font:400 12px var(--font);}
-#app .sub{font:600 15px/1.4 var(--font);color:var(--ink);}#app .sub span{font-size:11px;color:var(--ink2);}
-#app .chart{width:100%;max-width:480px;justify-self:start;margin:0;padding:12px;border-radius:7px;border:1px solid var(--line);background:var(--raise);}#app .chart svg{width:100%;display:block;}#app .chart .hs-line{stroke:var(--sea);}#app .chart .hs-area{fill:var(--sea);}#app .chart .per-line{stroke:var(--warn);}#app .chart .cur{stroke:var(--warn);}#app .chart .cur-dot{fill:var(--warn);}#app .key i.k2{border-color:var(--warn);}
-#app .key{margin:0;font-size:11px;}#app .acts{margin:0;gap:7px;}#app .acts .btn{font-size:12px;padding:8px 12px;background:var(--raise);}#app .note{margin:6px 0 0;font-size:12px;line-height:1.65;color:var(--ink2);}
-#app .tbl{font-size:13px;table-layout:auto;}#app .tbl th{font-size:12px;}#app .tbl td{white-space:normal;}
-/* Footer: preserve the full safety wording, in a readable but subordinate place. */
-.site-footer.refined-footer{width:100%;max-width:none;background:var(--footer);color:#dce9e9;padding:34px max(32px,calc((100vw - 1120px)/2)) 46px;border-top:1px solid #243840;}
-.site-footer .research-warning{max-width:840px;font:400 12px/1.75 var(--font);color:#b1c3c7;}.site-footer .research-warning p{margin:0 0 7px;}.site-footer .research-warning strong{color:#edf5f4;font-weight:600;}.site-footer a{color:#a5dbcf;}.site-footer .site-brand{display:none;}
-.modal{border:1px solid var(--line);border-radius:12px;padding:26px;}.modal h2{font-family:var(--headfont);font-weight:550;}.modal .btn.primary{background:var(--sea);color:var(--page);border:0;}:root[data-theme="light"] .modal .btn.primary{color:white;}
-@media(max-width:860px){.content-width,.hero-shell{width:calc(100% - 40px)}.site-header{height:60px}.site-header nav{gap:22px}.hero-content{padding:64px 0 90px}.ocean-hero{min-height:clamp(430px,65svh,580px)}.editorial-intro{gap:14px 32px;padding:40px 0 35px}.editorial-intro p{font-size:14px}#app .mapwrap{height:clamp(365px,62vw,490px)}#app .bar{padding:12px}#app .bar-pick{flex-basis:100%}#app .bar-end{margin-left:0}#app .pane[data-tab="point"]{gap:12px 22px}#app .chart{padding:7px}#app .legend{bottom:16px}#app .panel[data-sheet="peek"] .tabs,#app .panel[data-sheet="peek"] .pane{visibility:visible!important}#app .panel[data-sheet="half"] .tabs{display:flex!important}}
-@media(max-width:600px){html{scroll-padding-top:68px}.content-width,.hero-shell{width:calc(100% - 32px)}.site-header-inner{gap:0}.site-header nav{width:100%;justify-content:space-between;gap:10px}.site-header nav a{font-size:12px}.site-header #themeBtn{width:34px;height:34px;flex:none}.ocean-hero{min-height:clamp(390px,65svh,540px)}.hero-content{padding:50px 0 76px}.hero-wordmark{font-size:clamp(83px,22vw,132px)}.hero-eyebrow{font-size:13px;margin-bottom:14px}.hero-actions{margin-top:25px}.hero-action{font-size:12px;padding:12px 15px}.editorial-intro{display:block;padding:34px 0 26px;margin-bottom:22px}.editorial-intro h2{max-width:100%;margin-bottom:13px}.editorial-intro p{font-size:14px;line-height:1.75;margin-bottom:13px}.editorial-heading{font-size:30px}.forecast-section{width:calc(100% - 24px);padding-bottom:36px}#app .bar{padding:9px;gap:9px}#app .bar-pick{gap:6px}#app .sel select{font-size:12px;max-width:100%}#app #atollSel{max-width:112px}#app #dateSel{min-width:70px;max-width:calc(100vw - 210px)}#app .datepick{max-width:100%;}#app .datepick .ib{width:26px}#app .run{font-size:11px}#app .map-toolbar{flex-wrap:wrap;padding:6px;gap:5px}#app .map-toolbar .layers{flex:1 1 100%;max-width:100%;}#app .layers button{font-size:12px;padding:8px 10px;min-height:39px}#app .map-toolbar .tools{margin-left:auto;border:0;padding:0}#app .mapwrap{height:clamp(350px,55svh,430px)}#app .legend{left:9px;bottom:16px;width:min(238px,calc(100% - 18px));padding:8px}#app .legend p{display:none}#app .legend p#arrowNote{display:block}.timeline-heading{padding:32px 4px 14px}#app .time{flex-wrap:wrap;padding:10px;gap:9px}#app .tnow{flex:1;width:auto;text-align:right}#app .track{flex:1 1 100%;order:4}#app .panel{margin-top:19px}#app .panel-section-label{padding:16px 14px 5px}#app .panel .tabs{gap:16px;padding:0 14px}#app .tabs button{font-size:12px;min-height:44px}#app .pane,#app .pane[data-tab="point"]{display:block;padding:16px 14px}#app .pane .hero{padding:13px 0}#app .facts dd{font-size:23px}#app .pane .sub{margin:24px 0 8px}#app .pane .chart{max-width:480px;margin-inline:auto}#app .pane .key{margin:8px 0 12px}#app .acts{margin-top:12px}#app .note{margin-top:12px}#app .tbl{font-size:11px}#app .tbl th{font-size:10px}#app .tbl td{padding-inline:2px}.site-footer.refined-footer{padding:26px 20px 32px;}}
-@media(max-width:350px){.site-header nav{gap:7px}.site-header nav a{font-size:11px}#app #atollSel{max-width:100px}#app #dateSel{max-width:calc(100vw - 190px)}#app .panel .tabs{gap:12px}#app .pane{padding-inline:10px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.hero-content,#oceanSurface{transform:none!important;opacity:1!important;}}
+/* ======================================================
+   RESTORE ORIGINAL FORECAST CHART
+====================================================== */
 
-</style>
-</head>
-<body class="ocean-page">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
-<header class="site-header" id="top">
-  <div class="site-header-inner content-width">
-    <nav aria-label="Main navigation">
-      <a href="#forecast">Show the forecast</a>
-      <a href="#panel">This point</a>
-      <a href="about.html">About</a>
-      <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
-    </nav>
-  </div>
-</header>
-<main>
-<section class="ocean-hero" aria-labelledby="hero-title">
-  <svg class="scroll-distort" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><filter id="oceanDistort" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".009 .038" numOctaves="2" seed="7" result="waterNoise"/><feDisplacementMap id="oceanDisplacement" in="SourceGraphic" in2="waterNoise" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
-  <canvas id="oceanSurface" aria-hidden="true"></canvas>
-  <div class="ocean-shade"></div>
-  <div class="hero-shell content-width">
-    <div class="hero-content">
-      <p class="hero-eyebrow">Wave Forecast · Maldives</p>
-      <h1 id="hero-title"><span class="hero-wordmark">raalhu</span></h1>
-      <div class="hero-actions">
-        <a class="hero-action" href="#forecast">Show the forecast <span aria-hidden="true">↓</span></a>
-      </div>
-    </div>
-  </div>
-  <svg class="wave-divider hero-crest" viewBox="0 0 1440 126" preserveAspectRatio="none" aria-hidden="true"><path class="wave-back" d="M0 52 C230 128 392 122 598 54 S990 -8 1190 41 S1370 85 1440 80 V126 H0Z"/><path class="wave-foam" d="M0 62 C230 136 392 130 598 62 S990 0 1190 49 S1370 93 1440 88 V126 H0Z"/><path class="wave-front" d="M0 74 C230 144 392 140 598 74 S990 12 1190 61 S1370 105 1440 100 V126 H0Z"/></svg>
-</section>
-<section class="model-section content-width editorial-intro" id="model" aria-labelledby="intro-title">
-  <h2 class="editorial-heading" id="intro-title">A wave forecast built for Maldives</h2>
-  <p>Raalhu is the public face of the Maldives Experimental Wave Forecast System (MEWFS), a research project that runs a nearshore wave model for Maldivian atolls every day and publishes the result as a map you can explore.</p>
-  <button class="read-more" type="button" disabled aria-label="Read more (not yet available)">Read more <span aria-hidden="true">↗</span></button>
-</section>
-<section class="forecast-section content-width" id="forecast" aria-label="Wave forecast">
+#app .pane[data-tab="point"] {
+    display: block;
+    min-width: 0;
+    overflow: visible;
+}
 
-<div class="app" id="app">
+#app .pane[data-tab="point"] > * {
+    grid-column: auto;
+    grid-row: auto;
+    min-width: 0;
+}
 
-  <header class="bar">
-<div class="bar-pick">
-      <label class="sel"><span class="vh">Atoll</span><select id="atollSel"></select></label>
-      <div class="datepick">
-        <button class="ib" id="prevDay" aria-label="Earlier forecast day"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
-        <label class="sel"><span class="vh">Forecast day</span><select id="dateSel"></select></label>
-        <button class="ib" id="nextDay" aria-label="Later forecast day"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
-      </div>
-      <p class="run" id="runInfo"></p>
-    </div>
-    <div class="bar-end">
-      <div class="seg" role="group" aria-label="Units">
-        <button data-units="m" aria-pressed="true">m</button><button data-units="ft" aria-pressed="false">ft</button>
-      </div>
-      <button class="tag" id="discBtn">Experimental</button>
-      <a class="link" href="about.html">About</a>
-    </div>
-  </header>
+/* Chart heading */
 
-  <div class="stage">
-    <div class="map-toolbar">
-      <nav class="layers" id="layers" aria-label="Map layer"></nav>
+#app .pane[data-tab="point"] > .sub {
+    width: 100%;
+    max-width: 840px;
+    margin: 28px auto 12px;
+}
 
-      <div class="tools">
-        <button class="ib" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
-        <button class="ib" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button>
-        <button class="ib" id="zoomFit" aria-label="Show the whole atoll"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
-        <button class="ib" id="optBtn" aria-label="Map options" aria-expanded="false"><svg viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h8M13 12h1"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="11.5" cy="12" r="1.5"/></svg></button>
-        <div class="pop" id="optPop" hidden>
-          <fieldset><legend>Arrows show</legend>
-            <label><input type="radio" name="arrows" value="wind" checked> Wind</label>
-            <label><input type="radio" name="arrows" value="waves"> Wave direction</label>
-          </fieldset>
-          <fieldset><legend>Draw them as</legend>
-            <label><input type="radio" name="motion" value="streaks" checked> Moving streaks</label>
-            <label><input type="radio" name="motion" value="arrows"> Arrows</label>
-            <label><input type="radio" name="motion" value="off"> Nothing</label>
-          </fieldset>
-          <label><input type="checkbox" id="optContours" checked> Depth contours (2, 5, 10 m)</label>
-          <label><input type="checkbox" id="optLabels" checked> Island names</label>
-          <fieldset><legend>Background map</legend>
-            <label><input type="radio" name="basemap" value="satellite" checked> Satellite</label>
-            <label><input type="radio" name="basemap" value="street"> Street map</label>
-            <label><input type="radio" name="basemap" value="none"> None</label>
-          </fieldset>
-          <label class="rng">Wave layer strength <input type="range" id="optAlpha" min="35" max="100" step="5" value="80"></label>
-          <button class="btn" id="saveImg">Save map as picture</button>
-        </div>
-      </div>
-    </div>
-    <section class="mapwrap" id="map" aria-label="Forecast map">
-      <canvas class="base"></canvas><canvas class="gl"></canvas><canvas class="fx"></canvas><canvas class="ov" tabindex="0" aria-label="Wave forecast map. Drag to move, scroll or pinch to zoom, tap to read the forecast at a point."></canvas>
+/* Original responsive chart layout */
 
-      <div class="atlas-map-index" aria-hidden="true"><span class="status-ping"></span> NEARSHORE WAVE MODEL <span class="map-index-slash">/</span> MALDIVES</div>
-      <div class="map-helper" aria-hidden="true"><span class="map-helper-icon">+</span><span><strong>Explore the water</strong><small>Click or tap a point to see its forecast</small></span></div>
-      <div class="legend" id="legend"></div>
-      <div class="attr" id="attr"></div>
-      <div class="tip" id="tip" hidden></div>
-      <div class="mapmsg" id="mapMsg" hidden></div>
-    </section>
+#app .pane .chart {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 840px;
+    min-width: 0;
+    height: auto;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+    box-shadow: none;
+}
 
+/* Maintain the original SVG proportions */
 
-  </div>
+#app .pane .chart svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
 
-  <div class="timeline-heading"><h2 class="editorial-heading" id="timeline-title">Forecast timeline</h2></div>
-  <footer class="time" aria-labelledby="timeline-title">
-    <div class="time-intro"><span><small>Maldives time · UTC +05</small></span></div>
-    <div class="tctl">
-      <button class="ib" id="stepBack" aria-label="One hour earlier"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
-      <button class="play" id="playBtn" aria-label="Play the forecast"><svg viewBox="0 0 16 16"><path class="i-play" d="M4.5 2.5v11l9-5.5z"/><path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg></button>
-      <button class="ib" id="stepFwd" aria-label="One hour later"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
-    </div>
-    <div class="tnow"><strong id="tClock">--:--</strong><span id="tDay"></span></div>
-    <div class="track" id="track" role="slider" tabindex="0" aria-label="Forecast time" aria-valuemin="0" aria-valuemax="23" aria-valuenow="0">
-      <svg class="spark" id="spark" preserveAspectRatio="none"></svg>
-      <div class="ticks" id="ticks"></div>
-      <div class="nowmark" id="nowMark" hidden><span>now</span></div>
-      <div class="thumb" id="thumb"></div>
-    </div>
-    <button class="btn ghost" id="nowBtn" hidden>Jump to now</button>
-  </footer>
-    <aside class="panel" id="panel" data-sheet="peek" aria-label="Forecast details">
-      <button class="grip" id="grip" aria-label="Show or hide details"><i></i></button>
-      <div class="panel-section-label" id="readings"><span class="signal-dot"></span> LOCATION INSIGHTS </div>
-      <div class="tabs" role="tablist">
-        <button role="tab" data-tab="point" aria-selected="true">This point</button>
-        <button role="tab" data-tab="places" aria-selected="false">Places</button>
-        <button role="tab" data-tab="offshore" aria-selected="false">Wind and swell</button>
-      </div>
-      <div class="pane" id="pane" data-tab="point"></div>
-    </aside>
-</div>
-</section>
+/* Chart colours */
 
-</main>
-<svg class="wave-divider footer-crest" viewBox="0 0 1440 126" preserveAspectRatio="none" aria-hidden="true"><path class="wave-back" d="M0 53 C250 127 408 128 641 53 S1014 -9 1193 40 S1370 80 1440 78 V126 H0Z"/><path class="wave-foam" d="M0 61 C250 135 408 136 641 61 S1014 -1 1193 48 S1370 88 1440 86 V126 H0Z"/><path class="wave-front" d="M0 72 C250 143 408 143 641 72 S1014 10 1193 59 S1370 99 1440 97 V126 H0Z"/></svg>
-<footer class="site-footer content-width refined-footer">
-  <div class="research-warning"><p><strong>This forecast is experimental</strong></p>
-  <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
-  <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
-  <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p></div>
-  <a class="site-brand" href="./"><span>raalhu<span class="word-dot">.</span></span></a>
-</footer>
-<dialog class="modal" id="disc">
-  <h2>This forecast is experimental</h2>
-  <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
-  <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
-  <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p>
-  <form method="dialog"><button class="btn primary" autofocus>Show the forecast</button></form>
-</dialog>
+#app .chart .hs-line {
+    stroke: var(--sea);
+    stroke-width: 2.2;
+}
 
-<noscript><p style="padding:2rem">This forecast map needs JavaScript.</p></noscript>
-<script src="js/raalhu.js"></script>
-<script>
-/* Layout synchronization only. Forecast engine stays unchanged. */
-(function(){
-  const pane=document.getElementById('pane'),tabs=document.querySelector('.tabs');
-  const sync=()=>{const b=tabs.querySelector('[aria-selected="true"]');if(b)pane.dataset.tab=b.dataset.tab;};
-  new MutationObserver(sync).observe(tabs,{attributes:true,subtree:true,attributeFilter:['aria-selected']});sync();
-})();
+#app .chart .hs-area {
+    fill: var(--sea);
+    opacity: .16;
+    stroke: none;
+}
 
-/* Header theme indicator follows the original forecast theme controller. */
-(function(){
-  const root=document.documentElement,button=document.getElementById('themeBtn');
-  const media=matchMedia('(prefers-color-scheme: dark)');
-  function sync(){const dark=root.dataset.theme?root.dataset.theme==='dark':media.matches;
-    button.setAttribute('aria-pressed',String(dark));
-    button.setAttribute('title',dark?'Switch to day mode':'Switch to night mode');
-    button.querySelector('svg').innerHTML=dark?'<circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4m7.2 7.2L13 13M3 13l1.4-1.4m7.2-7.2L13 3"/>':'<path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/>';
-  }
-  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});media.addEventListener?.('change',sync);sync();
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const pop=document.getElementById('optPop');if(!pop.hidden){pop.hidden=true;const b=document.getElementById('optBtn');b.setAttribute('aria-expanded','false');b.focus();}}});
-})();
+#app .chart .per-line {
+    stroke: var(--ink2);
+    stroke-width: 1.8;
+}
 
-/* Continuous water shader, with a curved Canvas2D fallback. Decorative only. */
-(function(){
-  let canvas=document.getElementById('oceanSurface');if(!canvas)return;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let gl=null,program=null,draw=null,viewport=null,raf=0,last=0,t=0,visible=true,dirty=true;
-  const vertex=`attribute vec2 position;void main(){gl_Position=vec4(position,0.,1.);}`;
-  const fragment=`
-  precision highp float;
-  uniform vec2 resolution;
-  uniform float time;
-  float wave(vec2 p,vec2 d,float f,float speed){return sin(dot(p,d)*f-time*speed);}
-  float swell(vec2 p){
-    return .18*wave(p,vec2(.16,.987),1.12,.84)+.10*wave(p,vec2(-.61,.792),1.68,1.01)+.055*wave(p,vec2(.87,.493),2.7,1.34)+.035*wave(p,vec2(-.9,.436),4.3,1.71);
-  }
-  vec2 slope(vec2 p,vec2 d,float f,float a,float speed){return d*(cos(dot(p,d)*f-time*speed)*a*f);}
-  vec3 skyColor(vec3 r){
-    float h=clamp(r.y,0.,1.);vec3 c=mix(vec3(.53,.67,.70),vec3(.12,.28,.40),pow(h,.53));
-    vec3 sun=normalize(vec3(.48,.30,1.));float halo=pow(max(dot(r,sun),0.),12.);
-    return c+vec3(.13,.15,.17)*halo;
-  }
-  void main(){
-    vec2 uv=gl_FragCoord.xy/resolution;float aspect=resolution.x/resolution.y;
-    float horizon=.79;vec3 ray=normalize(vec3((uv.x-.5)*aspect,(uv.y-horizon)*1.18,1.));
-    vec3 sky=skyColor(ray);
-    if(ray.y>=0.){gl_FragColor=vec4(sky,1.);return;}
-    float dist=1.8/max(-ray.y,.001);vec2 p=ray.xz*dist;
-    for(int i=0;i<3;i++){dist=(1.8-swell(p))/max(-ray.y,.001);p=ray.xz*dist;}
-    float fade=1.-smoothstep(15.,100.,dist), detail=1.-smoothstep(8.,42.,dist);
-    vec2 n=vec2(0.);
-    n+=slope(p,vec2(.16,.987),1.12,.18,.84);
-    n+=slope(p,vec2(-.61,.792),1.68,.10,1.01);
-    n+=slope(p,vec2(.87,.493),2.7,.055,1.34);
-    n+=slope(p,vec2(-.9,.436),4.3,.035,1.71);
-    n+=slope(p,vec2(.39,.921),7.8,.019,2.07)*fade;
-    n+=slope(p,vec2(-.78,.626),11.9,.012,2.49)*detail;
-    n+=slope(p,vec2(.96,.28),17.8,.007,3.17)*detail;
-    n+=slope(p,vec2(-.25,.968),24.3,.0045,3.8)*detail;
-    vec3 normal=normalize(vec3(-n.x,1.,-n.y));vec3 reflected=reflect(ray,normal);
-    float fresnel=.025+.975*pow(1.-max(dot(normal,-ray),0.),5.);
-    vec3 sun=normalize(vec3(.48,.30,1.));
-    float diffuse=max(dot(normal,normalize(vec3(.4,.8,.35))),0.);
-    vec3 water=mix(vec3(.015,.09,.15),vec3(.035,.28,.36),diffuse);
-    water=mix(water,skyColor(reflected),fresnel*.90);
-    float spec=pow(max(dot(reflected,sun),0.),54.);
-    water+=vec3(.75,.85,.92)*spec*.45;
-    float haze=smoothstep(26.,180.,dist);water=mix(water,skyColor(vec3(ray.x,0.,ray.z)),haze*.92);
-    gl_FragColor=vec4(clamp(water,0.,1.),1.);
-  }`;
-  function fallback(){
-    // A failed GL context cannot become a 2D context on the same canvas.
-    if(gl){const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;gl=null;}
-    const ctx=canvas.getContext('2d');if(!ctx)return false;
-    // Per-pixel lighting on a continuous water surface, at a bounded fallback resolution.
-    const buffer=document.createElement('canvas'),bc=buffer.getContext('2d');
-    let image=null,fw=0,fh=0,lastDraw=-100;
-    const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-    const mix=(a,b,k)=>a+(b-a)*k;
-    const smooth=(a,b,x)=>{let k=clamp((x-a)/(b-a));return k*k*(3-2*k);};
-    const waves=[[.16,.987,1.12,.18,.84],[-.61,.792,1.68,.10,1.01],[.87,.493,2.7,.055,1.34],[-.9,.436,4.3,.035,1.71],[.39,.921,7.8,.019,2.07],[-.78,.626,11.9,.012,2.49],[.96,.28,17.8,.007,3.17]];
-    draw=()=>{
-      const w=canvas.width,h=canvas.height,W=Math.min(w,620),H=Math.max(1,Math.round(h*W/Math.max(1,w)));
-      if(W!==fw||H!==fh){fw=W;fh=H;buffer.width=W;buffer.height=H;image=bc.createImageData(W,H);lastDraw=-100;}
-      if(t-lastDraw<.075&&lastDraw>=0)return;lastDraw=t;
-      const px=image.data,aspect=W/H, horizon=.21;
-      for(let j=0;j<H;j++){
-        const y=j/H, vertical=(horizon-y)*1.18;
-        for(let i=0;i<W;i++){
-          const x=(i/W-.5)*aspect, inv=1/Math.sqrt(x*x+vertical*vertical+1), rx=x*inv,ry=vertical*inv,rz=inv;
-          let R,G,B;
-          if(y<=horizon){
-            const k=Math.pow(clamp(ry),.53),halo=Math.pow(Math.max(0,rx*.418+ry*.261+rz*.87),12);
-            R=mix(.53,.12,k)+.13*halo;G=mix(.67,.28,k)+.15*halo;B=mix(.70,.40,k)+.17*halo;
-          }else{
-            const dist=1.8/Math.max(-ry,.001), wx=rx*dist,wz=rz*dist, fade=1-smooth(15,100,dist),detail=1-smooth(8,42,dist);
-            let nx=0,nz=0;
-            for(let k=0;k<waves.length;k++){const q=waves[k],a=Math.cos((wx*q[0]+wz*q[1])*q[2]-t*q[4])*q[3]*q[2]*(k<4?1:k===4?fade:detail);nx+=q[0]*a;nz+=q[1]*a;}
-            const ni=1/Math.sqrt(1+nx*nx+nz*nz);nx=-nx*ni;nz=-nz*ni;const ny=ni;
-            const dot=rx*nx+ry*ny+rz*nz, sx=rx-2*dot*nx,sy=ry-2*dot*ny,sz=rz-2*dot*nz;
-            const fresnel=(.025+.975*Math.pow(1-clamp(-dot),5))*.9, diffuse=clamp(nx*.412+ny*.824+nz*.361),skyK=Math.pow(clamp(sy),.53);
-            const halo=Math.pow(Math.max(0,sx*.418+sy*.261+sz*.87),12),spec=Math.pow(Math.max(0,sx*.418+sy*.261+sz*.87),54)*.45;
-            R=mix(mix(.015,.035,diffuse),mix(.53,.12,skyK)+.13*halo,fresnel)+.75*spec;
-            G=mix(mix(.09,.28,diffuse),mix(.67,.28,skyK)+.15*halo,fresnel)+.85*spec;
-            B=mix(mix(.15,.36,diffuse),mix(.70,.40,skyK)+.17*halo,fresnel)+.92*spec;
-            const haze=smooth(26,180,dist)*.94;R=mix(R,.53,haze);G=mix(G,.67,haze);B=mix(B,.70,haze);
-          }
-          const k=(j*W+i)*4;px[k]=clamp(R)*255;px[k+1]=clamp(G)*255;px[k+2]=clamp(B)*255;px[k+3]=255;
-        }
-      }
-      bc.putImageData(image,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(buffer,0,0,w,h);
-    };viewport=()=>{lastDraw=-100;};return true;
-  }
-  function setup(){
-    try{
-      gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl)return fallback();
-      function compile(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}
-      const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);
-      program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
-      const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
-      const pos=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-      const res=gl.getUniformLocation(program,'resolution'),clock=gl.getUniformLocation(program,'time');
-      viewport=()=>gl.viewport(0,0,canvas.width,canvas.height);
-      draw=()=>{gl.uniform2f(res,canvas.width,canvas.height);gl.uniform1f(clock,t);gl.drawArrays(gl.TRIANGLES,0,6);};
-      return true;
-    }catch(e){console.warn('Ocean shader fallback:',e);return fallback();}
-  }
-  if(!setup())return;
-  function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const cap=innerWidth<600?900:1600;const scale=Math.min(devicePixelRatio||1,1.35,cap/r.width);const w=Math.max(1,Math.round(r.width*scale)),h=Math.max(1,Math.round(r.height*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}viewport();draw();}
-  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
-  function start(){if(!raf&&visible&&!document.hidden&&!reduced.matches){last=0;raf=requestAnimationFrame(frame);}}
-  function frame(now){raf=0;if(!visible||document.hidden||reduced.matches){last=0;return;}if(!last||now-last>=32){t+=last?Math.min((now-last)/1000,.10):0;last=now;draw();}raf=requestAnimationFrame(frame);}
-  new ResizeObserver(resize).observe(canvas);
-  if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)start();else stop();}).observe(canvas);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start();});
-  reduced.addEventListener?.('change',()=>{if(reduced.matches){stop();draw();}else start();});
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();canvas.style.visibility='hidden';});
-  canvas.addEventListener('webglcontextrestored',()=>{if(setup()){canvas.style.visibility='visible';resize();start();}});
-  resize();start();
-})();
+#app .chart .per2-line {
+    stroke: var(--ink3);
+    stroke-width: 1.4;
+    stroke-dasharray: 3 3;
+}
 
-</script>
+#app .chart .grid {
+    stroke: var(--line2);
+    stroke-width: 1;
+}
 
+#app .chart .cur {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+}
 
-<script>
-/* Scroll-driven movement, restrained so text remains stable and readable. */
-(function(){
- const hero=document.querySelector('.ocean-hero');if(!hero)return;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');let raf=0;
- function update(){raf=0;const p=reduced.matches?0:Math.min(1,Math.max(0,-hero.getBoundingClientRect().top/Math.max(1,hero.offsetHeight)));hero.style.setProperty('--water-shift',(p*12).toFixed(1)+'px');hero.style.setProperty('--water-scale',(1+p*.035).toFixed(3));}
- function queue(){if(!raf)raf=requestAnimationFrame(update);}
- addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});reduced.addEventListener?.('change',queue);queue();
-})();
-/* Preserve ordinary page scrolling outside focused map controls. */
-(function(){
- const m=document.getElementById('map'),app=document.getElementById('app');
- m.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&!m.contains(document.activeElement))e.stopImmediatePropagation();},{capture:true,passive:true});
- document.addEventListener('keydown',e=>{if(!app.contains(e.target)&&[' ','ArrowLeft','ArrowRight','+','=','-'].includes(e.key)&&!e.target.closest('input,select,textarea,button,a,dialog'))e.stopPropagation();},true);
-})();
-</script>
+#app .chart .cur-dot {
+    fill: var(--accent);
+    stroke: var(--panel);
+    stroke-width: 2;
+}
 
-</body>
-</html>
+#app .chart text {
+    fill: var(--ink2);
+    stroke: none;
+}
+
+/* Chart legend */
+
+#app .pane[data-tab="point"] > .key {
+    width: 100%;
+    max-width: 840px;
+    margin: 12px auto 20px;
+}
+
+#app .key i.k2 {
+    border-color: var(--ink2);
+}
+
+#app .key i.k3 {
+    border-color: var(--ink3);
+    border-top-style: dashed;
+}
+
+#app .pane[data-tab="point"] > .acts {
+    margin-top: 18px;
+}
+
+#app .pane[data-tab="point"] > .note {
+    margin-top: 14px;
+}
+
+/* Mobile chart */
+
+@media (max-width: 600px) {
+
+    #app .pane .chart {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    #app .pane .chart svg {
+        width: 100%;
+        height: auto;
+    }
+
+    #app .pane[data-tab="point"] > .sub {
+        margin: 24px 0 12px;
+    }
+
+    #app .pane[data-tab="point"] > .key {
+        margin: 10px 0 16px;
+    }
+}
