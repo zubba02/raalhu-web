@@ -4,7 +4,7 @@
 .sky-stars .twinkle {animation:star-breathe 6s ease-in-out infinite alternate;}
 @keyframes star-breathe {to{opacity:.23}}
 .sky-clouds {position:absolute;inset:0 -25%;opacity:.23;filter:blur(7px);background:radial-gradient(ellipse 18% 14% at 22% 30%,#dce8e8 0%,transparent 100%),radial-gradient(ellipse 26% 19% at 64% 60%,#d4e3e9 0%,transparent 100%),radial-gradient(ellipse 16% 11% at 88% 22%,#e0e9ec 0%,transparent 100%);animation:cloud-drift 95s linear infinite alternate;}
-@keyframes cloud-drift {to{transform:translateX(14%)}}
+@keyframes cloud-drift {to{transform:translateX(14%)}} 
 .sky-meteor{position:absolute;top:12%;left:70%;width:65px;height:1px;background:linear-gradient(90deg,transparent,#e8f5ff);opacity:0;transform:rotate(28deg);transform-origin:right center;}
 [data-sky-night="true"] .sky-meteor {animation:meteor 75s linear infinite;}
 @keyframes meteor {0%,93%,100%{opacity:0;transform:translate(0,0) rotate(28deg)}94%{opacity:.75}96%{opacity:0;transform:translate(130px,70px) rotate(28deg)}}
