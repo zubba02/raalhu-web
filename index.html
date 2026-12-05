@@ -39,11 +39,12 @@
   <div class="ocean-atmosphere" aria-hidden="true"></div>
   <div class="hero-shell content-width">
     <div class="hero-content">
-      <p class="hero-eyebrow">Wave Forecast · Maldives</p>
-      <h1 id="hero-title"><span class="hero-wordmark">raalhu</span></h1>
+      <p class="hero-eyebrow hero-brandline">raalhu</p>
+      <h1 id="hero-title"><span class="hero-wordmark hero-statement">A wave forecast built for Maldives</span></h1>
       <div class="hero-actions">
         <a class="hero-action" href="#forecast">Show the forecast <span aria-hidden="true">↓</span></a>
-      <button class="ocean-sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span>Ocean sound off</span></button></div>
+      </div>
+      <button class="ocean-sound ocean-sound-fab" type="button" aria-pressed="false" aria-label="Toggle ocean sound" title="Toggle ocean sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span class="vh">Ocean sound off</span></button>
     </div>
   </div>
   <svg class="wave-divider hero-crest" viewBox="0 0 1440 126" preserveAspectRatio="none" aria-hidden="true"><path class="wave-back" d="M0 52 C230 128 392 122 598 54 S990 -8 1190 41 S1370 85 1440 80 V126 H0Z"/><path class="wave-foam" d="M0 62 C230 136 392 130 598 62 S990 0 1190 49 S1370 93 1440 88 V126 H0Z"/><path class="wave-front" d="M0 74 C230 144 392 140 598 74 S990 12 1190 61 S1370 105 1440 100 V126 H0Z"/></svg>
@@ -172,11 +173,25 @@
 </main>
 <svg class="wave-divider footer-crest" viewBox="0 0 1440 126" preserveAspectRatio="none" aria-hidden="true"><path class="wave-back" d="M0 53 C250 127 408 128 641 53 S1014 -9 1193 40 S1370 80 1440 78 V126 H0Z"/><path class="wave-foam" d="M0 61 C250 135 408 136 641 61 S1014 -1 1193 48 S1370 88 1440 86 V126 H0Z"/><path class="wave-front" d="M0 72 C250 143 408 143 641 72 S1014 10 1193 59 S1370 99 1440 97 V126 H0Z"/></svg>
 <footer class="site-footer content-width refined-footer">
-  <div class="research-warning"><p><strong>This forecast is experimental</strong></p>
-  <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
-  <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
-  <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p></div>
-  <a class="site-brand" href="./"><span>raalhu<span class="word-dot">.</span></span></a>
+  <div class="footer-grid">
+    <div class="footer-brand-block">
+      <a class="site-brand footer-brand" href="./"><span>raalhu<span class="word-dot">.</span></span></a>
+      <p class="footer-tag">Wave forecast · Maldives</p>
+      <p class="footer-copy">A cleaner way to explore experimental nearshore wave conditions across the Maldives.</p>
+    </div>
+    <div class="footer-links-block">
+      <p class="footer-heading">Explore</p>
+      <a href="#forecast">Forecast map</a>
+      <a href="#panel">This point</a>
+      <a href="about.html">About the model</a>
+    </div>
+    <div class="research-warning footer-warning-card">
+      <p class="footer-heading"><strong>This forecast is experimental</strong></p>
+      <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
+      <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
+      <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p>
+    </div>
+  </div>
 </footer>
 <dialog class="modal" id="disc">
   <h2>This forecast is experimental</h2>
