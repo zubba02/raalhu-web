@@ -499,7 +499,7 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 @media(prefers-reduced-motion:reduce){#app *,#app *::before,#app *::after {animation:none!important;transition:none!important;}}
 
 </style>
-  <link rel="stylesheet" href="css/raalhu-dropdown-motion.css?v=3">
+  <link rel="stylesheet" href="css/raalhu-dropdown-motion.css?v=4">
 </head>
 <body class="ocean-page">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -895,7 +895,7 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
       document.getElementById('layerPicker').open=false;document.getElementById('insightsPicker').open=false;
       const pop=document.getElementById('optPop');if(!pop.hidden)document.getElementById('optBtn').click();
       active=api;open=true;menu.inert=false;shell.classList.add('is-open');trigger.setAttribute('aria-expanded','true');
-      const items=enabled();const chosen=menu.querySelector('[aria-selected="true"]:not(:disabled)');(last?items.at(-1):chosen||items[0])?.focus({preventScroll:true});
+      const items=enabled();const chosen=menu.querySelector('[aria-selected="true"]:not(:disabled)');const target=last?items.at(-1):chosen||items[0]; requestAnimationFrame(()=>{if(open&&target){target.focus({preventScroll:true});if(target.offsetTop<menu.scrollTop||target.offsetTop+target.offsetHeight>menu.scrollTop+menu.clientHeight)menu.scrollTop=Math.max(0,target.offsetTop-menu.clientHeight/2);}});
     }
     function close(restore=false){open=false;menu.inert=true;shell.classList.remove('is-open');trigger.setAttribute('aria-expanded','false');if(active===api)active=null;if(restore)trigger.focus({preventScroll:true});}
     function choose(item){const index=Number(item.dataset.index);if(index!==select.selectedIndex){select.selectedIndex=index;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}sync();close(true);}
@@ -927,6 +927,79 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
   const layers=document.getElementById('layers');function stagger(){layers.querySelectorAll('button').forEach((b,i)=>b.style.setProperty('--row',i));}new MutationObserver(stagger).observe(layers,{childList:true,subtree:true});stagger();
   const strip=document.getElementById('legendStrip'),help=document.getElementById('legendHelp');
   help.addEventListener('click',()=>{const expanded=strip.classList.toggle('is-expanded');help.setAttribute('aria-expanded',String(expanded));help.setAttribute('aria-label',expanded?'Hide map legend explanation':'Show map legend explanation');help.querySelector('span').textContent=expanded?'Less info':'About scale';});
+})();
+
+</script>
+<script>
+/* Viewport-aware dropdown placement; existing engine events remain attached. */
+(function () {
+  const app = document.getElementById('app');
+  const header = document.querySelector('.site-header');
+  const get = id => document.getElementById(id);
+  let pending = 0;
+  function place(menu, anchor, preferred, align, desiredWidth) {
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft || 0, top = viewport?.offsetTop || 0;
+    const right = left + (viewport?.width || document.documentElement.clientWidth);
+    const bottom = top + (viewport?.height || innerHeight);
+    const safeTop = Math.max(top + 8, (header?.getBoundingClientRect().bottom || 0) + 8);
+    const rect = anchor.getBoundingClientRect();
+    if (rect.bottom <= safeTop - 8 || rect.top >= bottom || rect.right < left || rect.left > right) return false;
+    const above = Math.max(0, rect.top - safeTop - 7);
+    const below = Math.max(0, bottom - 8 - rect.bottom - 7);
+    const width = Math.min(Math.max(rect.width, desiredWidth), right - left - 16);
+    const natural = Math.min(menu.scrollHeight + 2, menu.id === 'optPop' ? 440 : 300);
+    const up = preferred === 'up' ? (above >= natural || above > below) : (below < natural && above > below);
+    const available = up ? above : below;
+    const height = Math.min(natural, available);
+    if (height < 44) return false;
+    const x = Math.max(left + 8, Math.min(align === 'right' ? rect.right - width : rect.left, right - width - 8));
+    const y = up ? rect.top - 7 - height : rect.bottom + 7;
+    menu.style.setProperty('--menu-left', `${Math.round(x)}px`);
+    menu.style.setProperty('--menu-top', `${Math.round(y)}px`);
+    menu.style.setProperty('--menu-width', `${Math.floor(width)}px`);
+    menu.style.setProperty('--menu-height', `${Math.floor(available)}px`);
+    menu.style.setProperty('--menu-origin', up ? 'bottom center' : 'top center');
+    menu.style.setProperty('--menu-offset', up ? '5px' : '-5px');
+    // Measure again at the final width: wrapped rows may change height.
+    if (up) menu.style.setProperty('--menu-top', `${Math.round(rect.top - 7 - Math.min(menu.scrollHeight + 2, available, menu.id === 'optPop' ? 440 : 300))}px`);
+    menu.style.setProperty('--menu-height', `${Math.floor(Math.min(available, menu.id === 'optPop' ? 440 : 300))}px`);
+    return true;
+  }
+  function layout() {
+    pending = 0;
+    for (const shell of app.querySelectorAll('.select-shell.is-open')) {
+      const trigger = shell.querySelector('.select-trigger');
+      if (!place(shell.querySelector('.select-menu'), trigger, 'down', shell.closest('.datepick') ? 'right' : 'left', 220)) trigger.click();
+    }
+    for (const [id, menuId, direction, width] of [['layerPicker','layers','up',220],['insightsPicker',null,'down',220]]) {
+      const picker = get(id);
+      if (picker.open && !place(menuId ? get(menuId) : picker.querySelector('.tabs'), picker.querySelector('summary'), direction, 'left', width)) picker.open = false;
+    }
+    if (!get('optPop').hidden && !place(get('optPop'), get('optBtn'), 'up', 'right', 310)) {
+      get('optPop').hidden = true; get('optBtn').setAttribute('aria-expanded','false');
+    }
+  }
+  function queue() { if (!pending) pending = requestAnimationFrame(layout); }
+  new MutationObserver(queue).observe(app, {subtree:true,attributes:true,attributeFilter:['open','hidden','aria-expanded']});
+  addEventListener('resize', queue, {passive:true});
+  document.addEventListener('scroll', queue, {capture:true,passive:true});
+  window.visualViewport?.addEventListener('resize', queue, {passive:true});
+  window.visualViewport?.addEventListener('scroll', queue, {passive:true});
+  // Opening by keyboard closes other menus as well as opening by pointer.
+  function closeOthers(keep) {
+    for (const shell of app.querySelectorAll('.select-shell.is-open')) if (shell !== keep) shell.querySelector('.select-trigger').click();
+    for (const id of ['layerPicker','insightsPicker']) if (get(id) !== keep) get(id).open = false;
+    if (keep !== get('optBtn') && !get('optPop').hidden) { get('optPop').hidden = true; get('optBtn').setAttribute('aria-expanded','false'); }
+  }
+  for (const id of ['layerPicker','insightsPicker']) get(id).addEventListener('toggle', () => { if (get(id).open) closeOthers(get(id)); queue(); });
+  get('optBtn').addEventListener('click', () => { if (!get('optPop').hidden) closeOthers(get('optBtn')); queue(); });
+  get('layers').addEventListener('click', e => { if (e.target.closest('button')) get('layerPicker').querySelector('summary').focus({preventScroll:true}); });
+  // Don't let forecast-wide keyboard shortcuts interfere with a menu.
+  app.addEventListener('keydown', e => {
+    if (e.target.closest('.select-shell, .layer-picker, .insights-picker, .tools, .bar-pick, .bar-end') && ['ArrowLeft','ArrowRight',' ','+','=','-'].includes(e.key)) e.stopPropagation();
+  });
+  queue();
 })();
 
 </script>
