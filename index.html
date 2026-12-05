@@ -500,6 +500,7 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 
 </style>
   <link rel="stylesheet" href="css/raalhu-dropdown-motion.css?v=4">
+<link rel="stylesheet" href="css/raalhu-alive.css?v=1">
 </head>
 <body class="ocean-page">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -518,6 +519,7 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
   <svg class="scroll-distort" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><filter id="oceanDistort" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".009 .038" numOctaves="2" seed="7" result="waterNoise"/><feDisplacementMap id="oceanDisplacement" in="SourceGraphic" in2="waterNoise" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
   <canvas id="oceanSurface" aria-hidden="true"></canvas>
   <div class="ocean-shade"></div>
+  <div class="ocean-atmosphere" aria-hidden="true"></div>
   <div class="hero-shell content-width">
     <div class="hero-content">
       <p class="hero-eyebrow">Wave Forecast · Maldives</p>
@@ -566,6 +568,10 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
   </header>
 
   <div class="stage">
+    <div class="ocean-viewbar" role="group" aria-label="Map view">
+      <button type="button" id="view2d" aria-pressed="true">2D Chart</button>
+      <button type="button" id="view3d" aria-pressed="false">3D Ocean <span aria-hidden="true">↗</span></button>
+    </div>
     <div class="map-toolbar">
       <details class="layer-picker" id="layerPicker">
         <summary><span id="layerLabel">Map layer</span></summary>
@@ -607,6 +613,19 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
       <div class="attr" id="attr"></div>
       <div class="tip" id="tip" hidden></div>
       <div class="mapmsg" id="mapMsg" hidden></div>
+    </section>
+    <section id="terrainView" class="terrain-view" hidden aria-label="3D model bathymetry">
+      <div class="terrain-controls">
+        <button type="button" id="terrainLeft" aria-label="Rotate left">↶</button>
+        <button type="button" id="terrainRight" aria-label="Rotate right">↷</button>
+        <button type="button" id="terrainIn" aria-label="Zoom 3D view in">+</button>
+        <button type="button" id="terrainOut" aria-label="Zoom 3D view out">−</button>
+        <button type="button" id="terrainReset">Reset</button>
+        <label for="terrainTilt">Tilt <input id="terrainTilt" type="range" min="20" max="75" value="48"></label>
+      </div>
+      <div class="terrain-frame"><canvas id="terrainCanvas" tabindex="0" aria-label="3D depth model. Drag to rotate and tilt. Use plus and minus to zoom."></canvas><p id="terrainStatus" role="status">Loading model depth…</p></div>
+      <div class="terrain-caption"><span>Model bathymetry · vertically exaggerated · not for navigation</span><span>Shallow <i></i> Deep</span></div>
+      <p class="terrain-note">Drag to rotate and tilt. Moving streaks indicate model wave direction; animation speed is illustrative. Use 2D Chart for point readings and forecast layers.</p>
     </section>
     <div class="legend-strip" id="legendStrip">
       <div class="legend" id="legend"></div>
@@ -665,7 +684,7 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 </dialog>
 
 <noscript><p style="padding:2rem">This forecast map needs JavaScript.</p></noscript>
-<script src="js/raalhu.js"></script>
+<script src="js/raalhu.js?v=alive1"></script>
 <script>
 /* Layout labels only; the forecast engine remains the source of truth. */
 (function(){
@@ -722,19 +741,23 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
   precision highp float;
   uniform vec2 resolution;
   uniform float time;
+  uniform vec3 skyLow,skyHigh,waterLow,waterHigh,lightColor;
+  uniform vec2 sunPos,camera;
+  uniform float shine;
   float wave(vec2 p,vec2 d,float f,float speed){return sin(dot(p,d)*f-time*speed);}
   float swell(vec2 p){
     return .18*wave(p,vec2(.16,.987),1.12,.84)+.10*wave(p,vec2(-.61,.792),1.68,1.01)+.055*wave(p,vec2(.87,.493),2.7,1.34)+.035*wave(p,vec2(-.9,.436),4.3,1.71);
   }
   vec2 slope(vec2 p,vec2 d,float f,float a,float speed){return d*(cos(dot(p,d)*f-time*speed)*a*f);}
   vec3 skyColor(vec3 r){
-    float h=clamp(r.y,0.,1.);vec3 c=mix(vec3(.53,.67,.70),vec3(.12,.28,.40),pow(h,.53));
-    vec3 sun=normalize(vec3(.48,.30,1.));float halo=pow(max(dot(r,sun),0.),12.);
-    return c+vec3(.13,.15,.17)*halo;
+    float h=clamp(r.y,0.,1.);vec3 c=mix(skyLow,skyHigh,pow(h,.53));
+    vec3 sun=normalize(vec3(sunPos,1.));float halo=pow(max(dot(r,sun),0.),12.);
+    float disc= smoothstep(.9991,.9998,dot(r,sun));
+    return c+lightColor*(halo*.12*shine+disc*.55*shine);
   }
   void main(){
     vec2 uv=gl_FragCoord.xy/resolution;float aspect=resolution.x/resolution.y;
-    float horizon=.79;vec3 ray=normalize(vec3((uv.x-.5)*aspect,(uv.y-horizon)*1.18,1.));
+    float horizon=.79;vec3 ray=normalize(vec3((uv.x-.5)*aspect+camera.x,(uv.y-horizon)*1.18+camera.y,1.));
     vec3 sky=skyColor(ray);
     if(ray.y>=0.){gl_FragColor=vec4(sky,1.);return;}
     float dist=1.8/max(-ray.y,.001);vec2 p=ray.xz*dist;
@@ -751,15 +774,34 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
     n+=slope(p,vec2(-.25,.968),24.3,.0045,3.8)*detail;
     vec3 normal=normalize(vec3(-n.x,1.,-n.y));vec3 reflected=reflect(ray,normal);
     float fresnel=.025+.975*pow(1.-max(dot(normal,-ray),0.),5.);
-    vec3 sun=normalize(vec3(.48,.30,1.));
+    vec3 sun=normalize(vec3(sunPos,1.));
     float diffuse=max(dot(normal,normalize(vec3(.4,.8,.35))),0.);
-    vec3 water=mix(vec3(.015,.09,.15),vec3(.035,.28,.36),diffuse);
+    vec3 water=mix(waterLow,waterHigh,diffuse);
     water=mix(water,skyColor(reflected),fresnel*.90);
     float spec=pow(max(dot(reflected,sun),0.),54.);
-    water+=vec3(.75,.85,.92)*spec*.45;
+    water+=lightColor*spec*.85*shine;
+    float glints=pow(max(dot(reflected,sun),0.),125.);
+    water+=lightColor*glints*.40*shine;
+    float foam=smoothstep(.285,.35,swell(p))*smoothstep(.1,.7,abs(sin(p.x*9.+p.y*6.-time)))*detail;
+    water=mix(water,skyLow,foam*.12);
     float haze=smoothstep(26.,180.,dist);water=mix(water,skyColor(vec3(ray.x,0.,ray.z)),haze*.92);
     gl_FragColor=vec4(clamp(water,0.,1.),1.);
   }`;
+  const moods=[
+    {h:0,low:[.045,.085,.16],high:[.008,.02,.07],wl:[.008,.025,.065],wh:[.025,.09,.15],light:[.65,.78,1],sun:[.42,.32],shine:.35},
+    {h:5.5,low:[.75,.43,.27],high:[.15,.23,.40],wl:[.025,.075,.12],wh:[.06,.24,.30],light:[1,.67,.37],sun:[.48,.075],shine:1.1},
+    {h:9,low:[.63,.81,.86],high:[.10,.36,.57],wl:[.015,.10,.16],wh:[.035,.34,.41],light:[1,.94,.79],sun:[.48,.60],shine:.85},
+    {h:15,low:[.63,.81,.86],high:[.10,.36,.57],wl:[.015,.10,.16],wh:[.035,.34,.41],light:[1,.94,.79],sun:[.48,.60],shine:.85},
+    {h:18,low:[.83,.38,.23],high:[.16,.19,.34],wl:[.023,.055,.12],wh:[.075,.20,.26],light:[1,.49,.24],sun:[.48,.055],shine:1.15},
+    {h:20,low:[.045,.085,.16],high:[.008,.02,.07],wl:[.008,.025,.065],wh:[.025,.09,.15],light:[.65,.78,1],sun:[.42,.32],shine:.35},
+    {h:24,low:[.045,.085,.16],high:[.008,.02,.07],wl:[.008,.025,.065],wh:[.025,.09,.15],light:[.65,.78,1],sun:[.42,.32],shine:.35}
+  ];
+  let mood,aim=[0,0],cam=[0,0];
+  function atmosphere(){const d=new Date(Date.now()+5*3600000),h=d.getUTCHours()+d.getUTCMinutes()/60;const i=moods.findIndex(m=>m.h>h),a=moods[i-1],b=moods[i],f=(h-a.h)/(b.h-a.h);mood={};for(const k of ['low','high','wl','wh','light','sun'])mood[k]=a[k].map((v,j)=>v+(b[k][j]-v)*f);mood.shine=a.shine+(b.shine-a.shine)*f;document.querySelector('.ocean-hero').style.setProperty('--atmosphere',`rgb(${mood.low.map(v=>Math.round(v*255)).join(',')})`);}
+  atmosphere();
+  const hero=canvas.closest('.ocean-hero');
+  hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduced.matches)return;const r=hero.getBoundingClientRect();aim=[((e.clientX-r.left)/r.width-.5)*.055,((e.clientY-r.top)/r.height-.5)*.025];});
+  hero.addEventListener('pointerleave',()=>{aim=[0,0];});
   function fallback(){
     // A failed GL context cannot become a 2D context on the same canvas.
     if(gl){const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;gl=null;}
@@ -772,9 +814,9 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
     const smooth=(a,b,x)=>{let k=clamp((x-a)/(b-a));return k*k*(3-2*k);};
     const waves=[[.16,.987,1.12,.18,.84],[-.61,.792,1.68,.10,1.01],[.87,.493,2.7,.055,1.34],[-.9,.436,4.3,.035,1.71],[.39,.921,7.8,.019,2.07],[-.78,.626,11.9,.012,2.49],[.96,.28,17.8,.007,3.17]];
     draw=()=>{
-      const w=canvas.width,h=canvas.height,W=Math.min(w,620),H=Math.max(1,Math.round(h*W/Math.max(1,w)));
+      const w=canvas.width,h=canvas.height,W=Math.min(w,innerWidth<600?300:420),H=Math.max(1,Math.round(h*W/Math.max(1,w)));
       if(W!==fw||H!==fh){fw=W;fh=H;buffer.width=W;buffer.height=H;image=bc.createImageData(W,H);lastDraw=-100;}
-      if(t-lastDraw<.075&&lastDraw>=0)return;lastDraw=t;
+      if(t-lastDraw<.12&&lastDraw>=0)return;lastDraw=t;
       const px=image.data,aspect=W/H, horizon=.21;
       for(let j=0;j<H;j++){
         const y=j/H, vertical=(horizon-y)*1.18;
@@ -797,7 +839,7 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
             B=mix(mix(.15,.36,diffuse),mix(.70,.40,skyK)+.17*halo,fresnel)+.92*spec;
             const haze=smooth(26,180,dist)*.94;R=mix(R,.53,haze);G=mix(G,.67,haze);B=mix(B,.70,haze);
           }
-          const k=(j*W+i)*4;px[k]=clamp(R)*255;px[k+1]=clamp(G)*255;px[k+2]=clamp(B)*255;px[k+3]=255;
+          const k=(j*W+i)*4;px[k]=clamp(R*mood.low[0]/.53)*255;px[k+1]=clamp(G*mood.low[1]/.67)*255;px[k+2]=clamp(B*mood.low[2]/.70)*255;px[k+3]=255;
         }
       }
       bc.putImageData(image,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(buffer,0,0,w,h);
@@ -812,8 +854,9 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
       const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
       const pos=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
       const res=gl.getUniformLocation(program,'resolution'),clock=gl.getUniformLocation(program,'time');
+      const loc=Object.fromEntries(['skyLow','skyHigh','waterLow','waterHigh','lightColor','sunPos','camera','shine'].map(k=>[k,gl.getUniformLocation(program,k)]));
       viewport=()=>gl.viewport(0,0,canvas.width,canvas.height);
-      draw=()=>{gl.uniform2f(res,canvas.width,canvas.height);gl.uniform1f(clock,t);gl.drawArrays(gl.TRIANGLES,0,6);};
+      draw=()=>{gl.uniform2f(res,canvas.width,canvas.height);gl.uniform1f(clock,t); for(const [k,v] of Object.entries({skyLow:mood.low,skyHigh:mood.high,waterLow:mood.wl,waterHigh:mood.wh,lightColor:mood.light}))gl.uniform3fv(loc[k],v);gl.uniform2fv(loc.sunPos,mood.sun);gl.uniform2fv(loc.camera,cam);gl.uniform1f(loc.shine,mood.shine);gl.drawArrays(gl.TRIANGLES,0,6);};
       return true;
     }catch(e){console.warn('Ocean shader fallback:',e);return fallback();}
   }
@@ -821,7 +864,7 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
   function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const cap=innerWidth<600?900:1600;const scale=Math.min(devicePixelRatio||1,1.35,cap/r.width);const w=Math.max(1,Math.round(r.width*scale)),h=Math.max(1,Math.round(r.height*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}viewport();draw();}
   function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
   function start(){if(!raf&&visible&&!document.hidden&&!reduced.matches){last=0;raf=requestAnimationFrame(frame);}}
-  function frame(now){raf=0;if(!visible||document.hidden||reduced.matches){last=0;return;}if(!last||now-last>=32){t+=last?Math.min((now-last)/1000,.10):0;last=now;draw();}raf=requestAnimationFrame(frame);}
+  function frame(now){raf=0;if(!visible||document.hidden||reduced.matches){last=0;return;}if(!last||now-last>=32){t+=last?Math.min((now-last)/1000,.10):0;last=now;cam=cam.map((v,i)=>v+(aim[i]-v)*.12);draw();}raf=requestAnimationFrame(frame);}
   new ResizeObserver(resize).observe(canvas);
   if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)start();else stop();}).observe(canvas);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start();});
@@ -829,6 +872,7 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();canvas.style.visibility='hidden';});
   canvas.addEventListener('webglcontextrestored',()=>{if(setup()){canvas.style.visibility='visible';resize();start();}});
   resize();start();
+  setInterval(()=>{atmosphere();if(visible&&!document.hidden){viewport();draw();}},60000);
 })();
 
 </script>
@@ -1003,5 +1047,6 @@ html{height:auto;scroll-behavior:smooth;scroll-padding-top:82px}body.ocean-page{
 })();
 
 </script>
+<script src="js/raalhu-alive.js?v=1"></script>
 </body>
 </html>
