@@ -1322,6 +1322,6 @@ async function boot() {
 boot();
 
 // small hook used by automated checks
-window.__raalhu = { state, sample: (k, x, y) => frames.bitmap(k).then(b => sample(b, x, y)), map: () => map, depthBitmap: () => depthBmp };
+window.__raalhu = { state, sample: (k, x, y) => frames.bitmap(k).then(b => sample(b, x, y)), map: () => map };
 
 })();
