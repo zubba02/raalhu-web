@@ -9,7 +9,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pane=$('pane');let previous=null,previousAtoll=null;
 new MutationObserver(()=>{const current=api.state.atoll;if(current&&previousAtoll&&current!==previousAtoll&&!reduced.matches)$('map').animate([{opacity:.72},{opacity:1}],{duration:320,easing:'ease-out'});previousAtoll=current;}).observe($('atollSel'),{childList:true});
 new MutationObserver(()=>{for(const n of pane.querySelectorAll('.empty'))n.classList.toggle('reading-pending',n.textContent.startsWith('Reading the forecast'));}).observe(pane,{childList:true,subtree:true});
-function animatePane(){const s=api.state, big=pane.querySelector('.big'), rose=pane.querySelector('.rose'), cur=pane.querySelector('.chart .cur');
+function animatePane(){const s=api.state, big=pane.querySelector('.big'), rose=pane.querySelector('.rose'), cur=(document.getElementById('dailyPanel')||pane).querySelector('.chart .cur');
  const key=s.atoll+'|'+s.date+'|'+s.units+'|'+s.sel?.x+'|'+s.sel?.y+'|'+s.tab;
  const curr={key,number:big?.textContent,dir:pane.querySelector('.dirline span')?.textContent,cur:cur?.getAttribute('x1'),facts:[...pane.querySelectorAll('.facts dd')].map(n=>n.textContent)};
  if(!reduced.matches&&previous?.key===key){if(big&&previous.number!==undefined&&curr.number!==previous.number)big.animate([{opacity:.66,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'});
