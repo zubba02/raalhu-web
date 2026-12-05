@@ -22,7 +22,7 @@
     float h=clamp(r.y,0.,1.);vec3 c=mix(skyLow,skyHigh,pow(h,.53));
     float sd=max(dot(r,sunDirection()),0.),md=max(dot(r,moonDirection()),0.);
     float solar=pow(sd,18.)*.20+smoothstep(.99945,.99982,sd)*.95;
-    float lunar=pow(md,35.)*.055+smoothstep(.99962,.99988,md)*.75;
+    float lunar=pow(md,28.)*.11+smoothstep(.9994,.99984,md)*1.25;
     return c+lightColor*solar*sunPower+vec3(.72,.83,1.)*lunar*moonPower;
   }
   void main(){
@@ -53,20 +53,20 @@
     float glints=pow(max(dot(reflected,sun),0.),125.);
     water+=lightColor*glints*.40*sunPower;
     float moonSpec=pow(max(dot(reflected,moonDirection()),0.),75.);
-    water+=vec3(.52,.68,1.)*moonSpec*.40*moonPower;
+    water+=vec3(.64,.78,1.)*moonSpec*.78*moonPower;
     float foam=smoothstep(.285,.35,swell(p))*smoothstep(.1,.7,abs(sin(p.x*9.+p.y*6.-time)))*detail;
     water=mix(water,skyLow,foam*.12);
     float haze=smoothstep(26.,180.,dist);water=mix(water,skyColor(vec3(ray.x,0.,ray.z)),haze*.92);
     gl_FragColor=vec4(clamp(water,0.,1.),1.);
   }`;
   const moods=[
-    {h:0,low:[.045,.085,.16],high:[.008,.02,.07],wl:[.008,.025,.065],wh:[.025,.09,.15],light:[.65,.78,1]},
+    {h:0,low:[.07,.12,.21],high:[.012,.03,.10],wl:[.012,.038,.085],wh:[.05,.15,.24],light:[.78,.88,1]},
     {h:5.5,low:[.75,.43,.27],high:[.15,.23,.40],wl:[.025,.075,.12],wh:[.06,.24,.30],light:[1,.67,.37]},
     {h:9,low:[.63,.81,.86],high:[.10,.36,.57],wl:[.015,.10,.16],wh:[.035,.34,.41],light:[1,.94,.79]},
     {h:15,low:[.63,.81,.86],high:[.10,.36,.57],wl:[.015,.10,.16],wh:[.035,.34,.41],light:[1,.94,.79]},
     {h:18,low:[.83,.38,.23],high:[.16,.19,.34],wl:[.023,.055,.12],wh:[.075,.20,.26],light:[1,.49,.24]},
-    {h:20,low:[.045,.085,.16],high:[.008,.02,.07],wl:[.008,.025,.065],wh:[.025,.09,.15],light:[.65,.78,1]},
-    {h:24,low:[.045,.085,.16],high:[.008,.02,.07],wl:[.008,.025,.065],wh:[.025,.09,.15],light:[.65,.78,1]}
+    {h:20,low:[.07,.12,.21],high:[.012,.03,.10],wl:[.012,.038,.085],wh:[.05,.15,.24],light:[.78,.88,1]},
+    {h:24,low:[.07,.12,.21],high:[.012,.03,.10],wl:[.012,.038,.085],wh:[.05,.15,.24],light:[.78,.88,1]}
   ];
   let mood,aim=[0,0],cam=[0,0];
   const clamp01=x=>Math.max(0,Math.min(1,x));
@@ -77,7 +77,7 @@
     const arc=Math.sin(Math.PI*progress), nightArc=Math.sin(Math.PI*nightProgress);
     const solarUp=h>=6&&h<18, lunarUp=h>=18||h<6;
     const sunPower=solarUp?ease((h-6)/.35)*ease((18-h)/.35):0;
-    const moonPower=lunarUp?.78*ease(nightProgress*12/.65)*ease((1-nightProgress)*12/.65):0;
+    const moonPower=lunarUp?1.18*ease(nightProgress*12/.8)*ease((1-nightProgress)*12/.8):0;
     return {sun:[(-.32+.64*progress)*aspect, .018+arc*(1-horizon)*.91],moon:[(-.32+.64*nightProgress)*aspect,.018+nightArc*(1-horizon)*.80],sunPower,moonPower};
   }
   function geometry(){const aspect=canvas.width/Math.max(1,canvas.height),horizon=aspect<.95?.65:aspect<1.4?.70:.74;return {aspect,horizon,...celestial(mood.hour,aspect,horizon)};}
@@ -114,7 +114,7 @@
       const px=image.data,g=geometry(),aspect=g.aspect,horizon=1-g.horizon;
       const unit=p=>{const n=Math.hypot(p[0],p[1],1);return [p[0]/n,p[1]/n,1/n];};
       const sun=unit(g.sun),moon=unit(g.moon),dotLight=(x,y,z,v)=>Math.max(0,x*v[0]+y*v[1]+z*v[2]);
-      const lunar=[.72,.83,1],sky=(x,y,z)=>{const k=Math.pow(clamp(y),.53),sd=dotLight(x,y,z,sun),md=dotLight(x,y,z,moon),a=(Math.pow(sd,18)*.20+smooth(.99945,.99982,sd)*.95)*g.sunPower,b=(Math.pow(md,35)*.055+smooth(.99962,.99988,md)*.75)*g.moonPower;return mood.low.map((v,i)=>mix(v,mood.high[i],k)+mood.light[i]*a+lunar[i]*b);};
+      const lunar=[.78,.88,1],sky=(x,y,z)=>{const k=Math.pow(clamp(y),.53),sd=dotLight(x,y,z,sun),md=dotLight(x,y,z,moon),a=(Math.pow(sd,18)*.20+smooth(.99945,.99982,sd)*.95)*g.sunPower,b=(Math.pow(md,35)*.055+smooth(.99962,.99988,md)*.75)*g.moonPower;return mood.low.map((v,i)=>mix(v,mood.high[i],k)+mood.light[i]*a+lunar[i]*b);};
       for(let j=0;j<H;j++){
         const y=(j+.5)/H, vertical=(horizon-y)*1.18+cam[1];
         for(let i=0;i<W;i++){
@@ -130,9 +130,9 @@
             const dot=rx*nx+ry*ny+rz*nz, sx=rx-2*dot*nx,sy=ry-2*dot*ny,sz=rz-2*dot*nz;
             const fresnel=(.025+.975*Math.pow(1-clamp(-dot),5))*.9, diffuse=clamp(nx*.412+ny*.824+nz*.361);
             const reflected=sky(sx,sy,sz),sd=dotLight(sx,sy,sz,sun),md=dotLight(sx,sy,sz,moon);
-            const spec=(Math.pow(sd,54)*.85+Math.pow(sd,125)*.40)*g.sunPower,moonSpec=Math.pow(md,75)*.40*g.moonPower;
+            const spec=(Math.pow(sd,54)*.85+Math.pow(sd,125)*.40)*g.sunPower,moonSpec=(Math.pow(md,52)*.62+Math.pow(md,110)*.28)*g.moonPower;
             const haze=smooth(26,180,dist)*.92,edge=sky(rx,0,rz);
-            [R,G,B]=mood.wl.map((v,i)=>mix(mix(mix(v,mood.wh[i],diffuse),reflected[i],fresnel)+mood.light[i]*spec+[.52,.68,1][i]*moonSpec,edge[i],haze));
+            [R,G,B]=mood.wl.map((v,i)=>mix(mix(mix(v,mood.wh[i],diffuse),reflected[i],fresnel)+mood.light[i]*spec+[.64,.78,1][i]*moonSpec,edge[i],haze));
           }
           const k=(j*W+i)*4;px[k]=clamp(R)*255;px[k+1]=clamp(G)*255;px[k+2]=clamp(B)*255;px[k+3]=255;
         }
