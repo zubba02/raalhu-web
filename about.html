@@ -35,11 +35,12 @@
   <div class="ocean-atmosphere" aria-hidden="true"></div>
   <div class="hero-shell content-width">
     <div class="hero-content">
-      <p class="hero-eyebrow">Raalhu · Behind the forecast</p>
+      <p class="hero-eyebrow hero-brandline">raalhu</p>
       <h1 id="hero-title"><span class="about-title">A wave forecast built for Maldivian reefs</span></h1>
       <div class="hero-actions">
         <a class="hero-action" href="index.html#forecast">Explore forecast <span aria-hidden="true">↓</span></a>
-      <button class="ocean-sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span>Ocean sound off</span></button></div>
+      </div>
+      <button class="ocean-sound ocean-sound-fab" type="button" aria-pressed="false" aria-label="Toggle ocean sound" title="Toggle ocean sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span class="vh">Ocean sound off</span></button>
     </div>
   </div>
   <svg class="wave-divider hero-crest" viewBox="0 0 1440 126" preserveAspectRatio="none" aria-hidden="true"><path class="wave-back" d="M0 52 C230 128 392 122 598 54 S990 -8 1190 41 S1370 85 1440 80 V126 H0Z"/><path class="wave-foam" d="M0 62 C230 136 392 130 598 62 S990 0 1190 49 S1370 93 1440 88 V126 H0Z"/><path class="wave-front" d="M0 74 C230 144 392 140 598 74 S990 12 1190 61 S1370 105 1440 100 V126 H0Z"/></svg>
@@ -60,11 +61,25 @@
 <section id="validation"><p class="story-kicker">05 / Research</p><h2>Validation</h2><p>MEWFS is in its research and development phase. No formal verification framework is in place yet, and the forecasts have not been systematically compared with wave buoys, satellite data or long-term hindcasts. Assessment so far rests on internal testing and visual inspection.</p><p>Planned work includes wave buoy validation, satellite comparison, forecast skill assessment, error statistics and long-term hindcast evaluation. Until that is done, treat every product on this site as experimental.</p></section>
 <section id="funding"><p class="story-kicker">06 / Support</p><h2>Funding</h2><p>MEWFS was developed through a Small Grant Research Project funded by <strong>Maldives University</strong>. The grant supported the modelling workflow, mesh generation methods, forecast automation, visualisation tools and public release of the forecasts through this site.</p></section>
 <a class="about-return" href="index.html#forecast">Return to forecast <span aria-hidden="true">↗</span></a></article></div></main><footer class="site-footer content-width refined-footer">
-  <div class="research-warning"><p><strong>This forecast is experimental</strong></p>
-  <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
-  <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
-  <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p></div>
-  <a class="site-brand" href="./"><span>raalhu<span class="word-dot">.</span></span></a>
+  <div class="footer-grid">
+    <div class="footer-brand-block">
+      <a class="site-brand footer-brand" href="./"><span>raalhu<span class="word-dot">.</span></span></a>
+      <p class="footer-tag">Wave forecast · Maldives</p>
+      <p class="footer-copy">Experimental wave science, presented in a calmer and more accessible interface.</p>
+    </div>
+    <div class="footer-links-block">
+      <p class="footer-heading">Explore</p>
+      <a href="index.html#forecast">Forecast map</a>
+      <a href="#read">Reading the map</a>
+      <a href="#model">The model</a>
+    </div>
+    <div class="research-warning footer-warning-card">
+      <p class="footer-heading"><strong>This forecast is experimental</strong></p>
+      <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
+      <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
+      <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p>
+    </div>
+  </div>
 </footer>
 <script src="js/raalhu-ocean.js?v=story1"></script>
 <script src="js/raalhu-story.js?v=1"></script>
