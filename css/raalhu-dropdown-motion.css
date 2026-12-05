@@ -1,320 +1,123 @@
-/* Raalhu — dropdown motion only. Load after all existing styles. */
-#app {
-  --menu-open-time: 620ms;
-  --menu-close-time: 340ms;
-  --menu-open-ease: cubic-bezier(.16, 1, .3, 1);
-  --menu-close-ease: cubic-bezier(.4, 0, .6, 1);
+/* Raalhu responsive UI — loaded last. One layout and one menu animation.
+   Forecast engine, map canvases, layer IDs and data sources are unchanged. */
+html { overflow-x: clip; }
+body.ocean-page { overflow-x: clip; }
+.site-header { z-index: 60; }
+.site-header nav { min-width: 0; }
+.site-header nav a { min-height: 44px; display: inline-flex; align-items: center; }
+.site-header #themeBtn { flex: 0 0 44px; width: 44px; height: 44px; }
+#app { min-width: 0; width: 100%; grid-template-columns: minmax(0,1fr) minmax(285px,32%); grid-template-areas: 'header header' 'map insights' 'timeline timeline'; }
+#app > * { min-width: 0; }
+#app > .bar { grid-template-columns: minmax(160px,1fr) minmax(310px,1.5fr) auto; z-index: 12; overflow: visible; }
+#app .bar-pick { grid-template-columns: minmax(0,1fr) minmax(0,1.55fr); }
+#app .bar-end { flex-direction: column; align-items: flex-end; }
+#app .bar-end .tag { min-height: 44px; white-space: normal; }
+#app .seg button { min-width: 44px; min-height: 44px; }
+#app .datepick { width: 100%; }
+#app .datepick .sel { flex: 1 1 0; min-width: 0; }
+#app .datepick .ib { width: 44px; height: 44px; flex: 0 0 44px; }
+#app .datepick .select-trigger { padding-inline: 8px; }
+#app .select-trigger, #app .layer-picker summary, #app .insights-picker summary { min-height: 44px; font-size: 14px; }
+#app .select-trigger .select-value { white-space: normal; overflow-wrap: anywhere; }
+#app .bar .sel > select:not(.enhanced-select) { width: 100%; height: 44px; font-size: 16px; }
+#app > .stage { height: auto; overflow: visible; }
+#app .stage .map-toolbar { position: relative; inset: auto; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; min-height: 60px; padding: 9px 12px; background: var(--workspace-card); border-bottom: 1px solid var(--workspace-line); border-radius: 11px 11px 0 0; pointer-events: auto; overflow: visible; z-index: 6; }
+#app .stage .layer-picker { flex: 1 1 136px; min-width: 0; max-width: none; }
+#app .stage .layer-picker summary { width: max-content; max-width: 100%; box-shadow: none; }
+#app .stage .layer-picker summary::before, #app .stage .layer-picker summary::after { flex: none; }
+#app .stage .map-toolbar .tools { position: static; flex: 0 0 auto; flex-direction: row; flex-wrap: nowrap; padding: 0; gap: 4px; margin: 0 0 0 auto; border: 0; box-shadow: none; background: transparent; }
+#app .stage .map-toolbar .tools > .ib { width: 44px; height: 44px; flex: 0 0 44px; border: 1px solid var(--workspace-line); border-radius: 8px; color: var(--ink); }
+#app .stage .mapwrap { height: var(--map-height); width: 100%; border-radius: 0; }
+#app .mapwrap .atlas-map-index, #app .mapwrap .map-helper { display: none !important; }
+#app .legend-help { min-height: 44px; min-width: 44px; }
+#app .legend-strip { grid-template-columns: minmax(0,1fr) auto; }
+#app .legend h3 { flex-wrap: wrap; }
+#app .legend .lticks { height: 24px; }
+#app > .panel { position: static !important; transform: none !important; max-height: calc(var(--map-height) + 130px); overflow: auto; }
+#app .panel .pane { min-width: 0; overflow: visible; }
+#app .panel .pane[data-tab="point"] { display: block; }
+#app .panel .pane[data-tab="point"] > * { grid-column: auto; grid-row: auto; }
+#app .panel .pane[data-tab="point"] > .sub { margin: 16px 0 7px; }
+#app .panel .pane[data-tab="point"] > .key, #app .panel .pane[data-tab="point"] > .acts { margin: 10px 0; }
+#app .panel .acts .btn { min-height: 44px; white-space: normal; max-width: 100%; }
+#app .panel .tbl { table-layout: fixed; overflow-wrap: anywhere; }
+#app .panel .tbl td, #app .panel .tbl th { white-space: normal; overflow-wrap: anywhere; }
+#app .panel .chart { min-width: 0; }
+#app .time .tctl .ib, #app .time .play { display: grid; width: 44px; height: 44px; flex: 0 0 44px; }
+#app .time #nowBtn:not([hidden]) { display: block; min-height: 44px; white-space: normal; }
+#app .time .track { height: 58px; min-width: 0; margin-inline: 8px; width: calc(100% - 16px); }
+#app .time .ticks b { font-size: 11px; }
+#app .time .tnow { min-width: 66px; }
+/* Menus stay attached to their real DOM controls, but use viewport coordinates.
+   No clipping by the map, scrollable panel, or a narrow date selector. */
+#app > .bar:has(.is-open), #app > .stage:has(#layerPicker[open], #optPop:not([hidden])), #app > .panel:has(#insightsPicker[open]) { z-index: 45; }
+#app .select-shell > .select-menu,
+#app .stage .map-toolbar #layers,
+#app .stage .map-toolbar #optPop,
+#app .insights-picker > .tabs {
+  position: fixed !important; inset: auto !important;
+  top: var(--menu-top, 76px) !important; left: var(--menu-left, 12px) !important;
+  width: var(--menu-width, 240px) !important; min-width: 0 !important; max-width: none !important;
+  max-height: var(--menu-height, 250px) !important;
+  box-sizing: border-box; margin: 0; padding: 6px;
+  overflow: auto; overscroll-behavior: contain; touch-action: pan-y;
+  background: var(--menu-bg); color: var(--ink); border: 1px solid var(--workspace-line); border-radius: 10px;
+  box-shadow: var(--menu-shadow); z-index: 55; clip-path: none; transform: none;
+  transform-origin: var(--menu-origin, top center); scrollbar-width: thin;
+  opacity: 1; visibility: visible; transition: none; animation: none;
 }
-
-/* Atoll and forecast day: animate the existing custom select menus. */
-#app .select-shell > .select-menu {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-9px) scale(.97, .88);
-  transform-origin: top center;
-  clip-path: inset(0 0 100% 0 round 10px);
-  transition: opacity 240ms ease,
-    transform var(--menu-close-time) var(--menu-close-ease),
-    clip-path var(--menu-close-time) var(--menu-close-ease),
-    visibility 0s linear var(--menu-close-time);
+#app .select-shell:not(.is-open) > .select-menu, #app #layerPicker:not([open]) > #layers, #app #insightsPicker:not([open]) > .tabs, #app #optPop[hidden] { display: none !important; pointer-events: none; }
+#app .select-shell.is-open > .select-menu, #app #layerPicker[open] > #layers, #app #insightsPicker[open] > .tabs, #app #optPop:not([hidden]) { display: grid !important; gap: 3px; pointer-events: auto; animation: responsiveMenuIn .28s cubic-bezier(.2,.8,.2,1) both; }
+#app .select-shell.is-open .select-option, #app #layerPicker[open] #layers > button, #app #insightsPicker[open] .tabs > button, #app #optPop:not([hidden]) > * { animation: responsiveMenuRow .24s ease both; animation-delay: calc(min(var(--row,0),5) * 22ms); }
+#app .select-option, #app #layers > button, #app #insightsPicker .tabs > button { min-height: 44px; width: 100%; font-size: 14px; white-space: normal; overflow-wrap: anywhere; }
+#app .stage .map-toolbar #optPop { padding: 14px; gap: 10px; }
+#app #optPop fieldset { min-width: 0; }
+#app #optPop label { min-height: 44px; }
+#app #optPop input:not([type=range]) { width: 20px; height: 20px; flex: 0 0 20px; }
+#app #optPop .btn { min-height: 44px; }
+@keyframes responsiveMenuIn { from { opacity: 0; transform: translateY(var(--menu-offset,-5px)) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes responsiveMenuRow { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.modal { max-height: calc(100dvh - 32px); overflow: auto; }
+@media (max-width: 1050px) {
+  #app > .bar { grid-template-columns: minmax(0,1fr) auto; }
+  #app .forecast-heading { grid-column: 1/-1; }
+  #app .bar-end { flex-direction: row; align-items: center; }
 }
-#app .datepick .select-shell > .select-menu { transform-origin: top right; }
-#app .select-shell.is-open > .select-menu {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-  clip-path: inset(-30px -40px -45px -40px round 10px);
-  transition: opacity 300ms ease,
-    transform var(--menu-open-time) var(--menu-open-ease),
-    clip-path var(--menu-open-time) var(--menu-open-ease),
-    visibility 0s;
+@media (max-width: 900px) {
+  #app { grid-template-columns: minmax(0,1fr); grid-template-areas: 'header' 'map' 'timeline' 'insights'; --map-height: clamp(350px,65vw,520px); }
+  #app > .panel { max-height: none; overflow: visible; }
+  #app .insights-picker { max-width: none; }
 }
-
-/* Layer, location insights, and map options: animated reveal fallback. */
-#app #layerPicker[open] > #layers,
-#app #insightsPicker[open] > .tabs,
-#app #optPop:not([hidden]) {
-  transform-origin: top left;
-  animation: raalhuMenuUnfold var(--menu-open-time) var(--menu-open-ease) both;
+@media (max-width: 600px) {
+  .site-header nav { gap: 5px; }
+  .site-header nav a { font-size: 12px; white-space: normal; line-height: 1.25; }
+  .hero-wordmark { font-size: clamp(65px,22vw,132px); }
+  #app { padding: 8px; gap: 10px; --map-height: clamp(300px,52svh,430px); }
+  #app > .bar { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  #app .bar-pick { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  #app .bar-end { justify-content: space-between; }
+  #app .stage .map-toolbar { padding: 8px; }
+  #app .stage .layer-picker { flex: 1 1 100%; }
+  #app .stage .layer-picker summary { width: 100%; }
+  #app .stage .map-toolbar .tools { width: 100%; justify-content: flex-end; }
+  #app > .time { grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+  #app .time .tctl { grid-column: 1; grid-row: 1; }
+  #app .time .tnow { grid-column: 2; grid-row: 1; }
+  #app .time .track { grid-column: 1/-1; grid-row: 2; }
+  #app .time #nowBtn { grid-column: 1/-1; grid-row: 3; }
+  #app .legend-strip { padding: 9px; }
+  #app .legend .lticks { font-size: 10px; }
+  #app .panel .pane { padding: 14px; }
 }
-#app #optPop:not([hidden]) { transform-origin: top right; }
-@keyframes raalhuMenuUnfold {
-  from { opacity: 0; transform: translateY(-9px) scale(.97,.88); clip-path: inset(0 0 100% 0 round 10px); }
-  to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(-30px -40px -45px -40px round 10px); }
+@media (max-width: 360px) {
+  .site-header nav a { font-size: 11px; }
+  #app .stage .map-toolbar .tools { justify-content: space-between; }
+  #app .time .tctl { gap: 1px; }
 }
-
-/* Modern Chrome, Edge, Safari and Firefox: animate native menus in BOTH
-   directions, keeping the original open/hidden state and event handlers. */
-@supports (transition-behavior: allow-discrete) and selector(details::details-content) {
-  #app #layerPicker::details-content,
-  #app #insightsPicker::details-content { content-visibility: visible; }
-
-  #app #layerPicker > #layers,
-  #app #insightsPicker > .tabs,
-  #app #optPop {
-    display: grid !important;
-    animation: none !important;
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    clip-path: inset(-30px -40px -45px -40px round 10px);
-    transform-origin: top left;
-    transition: opacity 300ms ease,
-      transform var(--menu-open-time) var(--menu-open-ease),
-      clip-path var(--menu-open-time) var(--menu-open-ease),
-      display var(--menu-open-time) allow-discrete;
-  }
-  #app #optPop { transform-origin: top right; }
-  #app #layerPicker:not([open]) > #layers,
-  #app #insightsPicker:not([open]) > .tabs,
-  #app #optPop[hidden] {
-    display: none !important;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(-9px) scale(.97,.88);
-    clip-path: inset(0 0 100% 0 round 10px);
-    transition: opacity 240ms ease,
-      transform var(--menu-close-time) var(--menu-close-ease),
-      clip-path var(--menu-close-time) var(--menu-close-ease),
-      display var(--menu-close-time) allow-discrete;
-  }
-  @starting-style {
-    #app #layerPicker[open] > #layers,
-    #app #insightsPicker[open] > .tabs,
-    #app #optPop:not([hidden]) {
-      opacity: 0;
-      transform: translateY(-9px) scale(.97,.88);
-      clip-path: inset(0 0 100% 0 round 10px);
-    }
-  }
-}
-
-/* Stagger the real menu items, without changing their data or order. */
-#app .select-shell.is-open .select-option,
-#app #layerPicker[open] #layers > button,
-#app #insightsPicker[open] .tabs > button,
-#app #optPop:not([hidden]) > * {
-  animation: raalhuMenuItem 430ms var(--menu-open-ease) both !important;
-  animation-delay: calc(90ms + min(var(--row,0), 6) * 48ms) !important;
-}
-#app #optPop:not([hidden]) > :nth-child(1) { --row: 0; }
-#app #optPop:not([hidden]) > :nth-child(2) { --row: 1; }
-#app #optPop:not([hidden]) > :nth-child(3) { --row: 2; }
-#app #optPop:not([hidden]) > :nth-child(4) { --row: 3; }
-#app #optPop:not([hidden]) > :nth-child(5) { --row: 4; }
-#app #optPop:not([hidden]) > :nth-child(6) { --row: 5; }
-#app #optPop:not([hidden]) > :nth-child(n+7) { --row: 6; }
-@keyframes raalhuMenuItem {
-  from { opacity: 0; transform: translateY(-13px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Chevron motion and a restrained press response. Keep existing colours. */
-#app .quiet-chevron,
-#app #layerPicker > summary::after {
-  transition: transform 550ms var(--menu-open-ease), margin 550ms var(--menu-open-ease);
-}
-#app .select-trigger,
-#app #layerPicker > summary,
-#app #insightsPicker > summary,
-#app #optBtn {
-  transition: background 240ms ease, border-color 240ms ease,
-    box-shadow 300ms ease, transform 280ms var(--menu-open-ease);
-}
-#app .select-trigger:active:not(:disabled),
-#app #layerPicker > summary:active,
-#app #insightsPicker > summary:active,
-#app #optBtn:active { transform: scale(.975); }
-#app .select-option,
-#app #layers > button,
-#app #insightsPicker .tabs > button {
-  transition: background 220ms ease, color 220ms ease, box-shadow 220ms ease;
-}
-
-/* Respect system accessibility settings. */
-@media (prefers-reduced-motion: reduce) {
-  #app .select-menu, #app #layers, #app #insightsPicker .tabs,
-  #app #optPop, #app .select-option, #app #layers > button,
-  #app #insightsPicker .tabs > button, #app #optPop > *,
-  #app .select-trigger, #app #layerPicker > summary,
-  #app #insightsPicker > summary, #app #optBtn,
-  #app .quiet-chevron, #app #layerPicker > summary::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* ==========================================================
-   MAP TOOLBAR — OUTSIDE THE MAP, NO LAYOUT SHIFT
-   Menus open UPWARD, clear of the forecast canvas.
-   Keep the original forecast engine and control IDs.
-========================================================== */
-#app > .stage {
-  height: auto !important;
-  min-width: 0;
-  overflow: visible !important;
-}
-#app > .stage:has(#layerPicker[open], #optPop:not([hidden])) {
-  z-index: 14;
-}
-
-/* One compact row, never expanded by an open menu. */
-#app .stage .map-toolbar {
-  position: relative !important;
-  inset: auto !important;
-  display: flex !important;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 60px;
-  box-sizing: border-box;
-  gap: 8px;
-  padding: 9px 12px;
-  background: var(--workspace-card);
-  border-bottom: 1px solid var(--workspace-line);
-  border-radius: 11px 11px 0 0;
-  pointer-events: auto;
-  z-index: 15;
-  overflow: visible;
-}
-#app .stage .layer-picker {
-  position: relative;
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-}
-#app .stage .layer-picker summary {
-  width: max-content;
-  max-width: 100%;
-  min-height: 40px;
-  box-sizing: border-box;
-  box-shadow: none;
-}
-
-/* Floating layer menu: never stretches the toolbar. */
-#app .stage .map-toolbar #layers {
-  position: absolute !important;
-  inset: auto auto calc(100% + 8px) 0 !important;
-  width: max-content;
-  min-width: 170px;
-  max-width: min(220px, calc(100vw - 48px));
-  max-height: min(270px, 40svh);
-  margin: 0;
-  padding: 5px;
-  overflow-y: auto;
-  box-sizing: border-box;
-  transform-origin: bottom left;
-  z-index: 30;
-}
-
-/* Zoom and settings buttons remain one horizontal group. */
-#app .stage .map-toolbar .tools {
-  position: static !important;
-  display: flex !important;
-  flex: 0 0 auto;
-  flex-direction: row !important;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 5px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-  overflow: visible;
-}
-#app .stage .map-toolbar .tools > .ib {
-  flex: 0 0 auto;
-  width: 38px;
-  height: 40px;
-  border: 1px solid var(--workspace-line);
-  border-radius: 8px;
-  background: var(--workspace-card);
-  color: var(--ink);
-  transition: background .25s ease, transform .25s ease;
-}
-#app .stage .map-toolbar .tools > .ib:hover,
-#app .stage .map-toolbar #optBtn[aria-expanded="true"] {
-  background: var(--sea-soft);
-}
-#app .stage .map-toolbar .tools > .ib:active {
-  transform: scale(.94);
-}
-
-/* Settings float above the toolbar, not inside the map or page flow.
-   All settings remain reachable by scrolling within this menu. */
-#app .stage .map-toolbar #optPop {
-  position: absolute !important;
-  inset: auto 12px calc(100% + 8px) auto !important;
-  width: min(300px, calc(100% - 24px));
-  max-width: calc(100% - 24px);
-  max-height: min(340px, 43svh);
-  margin: 0;
-  padding: 14px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  box-sizing: border-box;
-  background: var(--workspace-card);
-  transform-origin: bottom right;
-  z-index: 31;
-}
-#app .stage .map-toolbar #optPop > * { min-width: 0; }
-
-/* Upward unfold, using the same animation timing as other menus. */
-#app #layerPicker[open] > #layers,
-#app #optPop:not([hidden]) {
-  animation: raalhuMenuUp var(--menu-open-time) var(--menu-open-ease) both;
-}
-@keyframes raalhuMenuUp {
-  from { opacity: 0; transform: translateY(8px) scale(.98,.88); clip-path: inset(100% 0 0 0 round 10px); }
-  to { opacity: 1; transform: none; clip-path: inset(-30px -40px -45px -40px round 10px); }
-}
-@supports (transition-behavior: allow-discrete) and selector(details::details-content) {
-  #app #layerPicker:not([open]) > #layers,
-  #app #optPop[hidden] {
-    opacity: 0;
-    transform: translateY(8px) scale(.98,.88);
-    clip-path: inset(100% 0 0 0 round 10px);
-  }
-  @starting-style {
-    #app #layerPicker[open] > #layers,
-    #app #optPop:not([hidden]) {
-      opacity: 0;
-      transform: translateY(8px) scale(.98,.88);
-      clip-path: inset(100% 0 0 0 round 10px);
-    }
-  }
-}
-
-/* Preserve original map height, canvas, attribution, data and tooltip. */
-#app .stage .mapwrap {
-  height: var(--map-height);
-  width: 100%;
-  border-radius: 0 !important;
-}
-#app .mapwrap .atlas-map-index,
-#app .mapwrap .map-helper { display: none !important; }
-
-@media (max-width: 420px) {
-  #app .stage .map-toolbar { min-height: 55px; padding: 7px; gap: 5px; }
-  #app .stage .layer-picker summary { min-height: 38px; padding: 7px 8px; gap: 5px; }
-  #app .stage .map-toolbar .tools { gap: 3px; }
-  #app .stage .map-toolbar .tools > .ib { width: 32px; height: 38px; }
-  #app .stage .map-toolbar #optPop {
-    right: 7px !important;
-    width: min(285px, calc(100% - 14px));
-    max-width: calc(100% - 14px);
-  }
-}
-@media (max-width: 330px) {
-  #app .stage .map-toolbar .tools > .ib { width: 28px; }
-  #app .stage .layer-picker summary { font-size: 11px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #app .stage .map-toolbar *, #app .stage .map-toolbar *::before,
-  #app .stage .map-toolbar *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}
+@media (max-height: 480px) and (orientation: landscape) { #app { --map-height: 340px; } }
+@media (prefers-reduced-motion: reduce) { #app *, #app *::before, #app *::after { animation: none !important; transition: none !important; } }
+/* Let the document, not an auto-height body, own vertical scrolling. */
+body.ocean-page { overflow: visible; }
+html { scroll-padding-top: 78px; }
+#app .select-shell.is-open > .select-menu, #app #layerPicker[open] > #layers, #app #insightsPicker[open] > .tabs, #app #optPop:not([hidden]) { clip-path: none; }
+@media (max-width: 600px) { html { scroll-padding-top: 70px; } }
