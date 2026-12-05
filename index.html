@@ -7,7 +7,8 @@
 <meta name="description" content="Interactive daily wave forecast for Laamu Atoll, Maldives, from the Maldives Experimental Wave Forecast System (MEWFS). Tap the map to read wave height, period and direction at any point.">
 <meta property="og:title" content="Raalhu: Maldives experimental wave forecast">
 <meta property="og:description" content="Hourly wave height, period and direction for Laamu Atoll. Tap the map to read the forecast at any point.">
-<meta name="theme-color" content="#071f2e">
+<meta name="theme-color" content="#101b20">
+<script>try{const t=localStorage.getItem("raalhu-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,9 +98,10 @@
 @media(max-width:350px){.ocean-page .site-header-inner{gap:6px;width:calc(100% - 18px);}.ocean-page .site-header nav{gap:6px;}.ocean-page .site-header nav a{font-size:11px;}.ocean-page .site-header #themeBtn{width:34px;height:34px;flex-basis:34px;}#app .bar-end{gap:5px;}#app .seg button{min-width:38px;}#app .stage .map-toolbar .tools{justify-content:space-between;}}
 @media(max-height:480px) and (orientation:landscape){.ocean-page .ocean-hero{min-height:340px;}.ocean-page .hero-content{padding:32px 0 66px;}#app{--map-height:340px;}}
 </style>
+<link rel="stylesheet" href="css/raalhu-theme.css?v=8">
 </head>
 <body class="ocean-page">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+
 <header class="site-header" id="top">
   <div class="site-header-inner content-width">
     <a class="header-wordmark" href="./" aria-label="Raalhu home"><svg class="raalhu-mark" viewBox="95 -1510 5987 1550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M115 0H464V-610C464 -744 559 -834 688 -834C730 -834 793 -827 826 -816V-1120C797 -1127 760 -1132 727 -1132C604 -1132 506 -1061 466 -914H454V-1118H115Z"/><path d="M1233 20C1388 20 1496 -42 1557 -157H1566V0H1894V-759C1894 -999 1675 -1132 1397 -1132C1117 -1132 941 -1001 897 -810L1213 -769C1232 -839 1297 -884 1394 -884C1489 -884 1546 -840 1546 -763V-759C1546 -690 1470 -676 1281 -660C1055 -641 865 -558 865 -310C865 -89 1018 20 1233 20ZM1339 -211C1255 -211 1195 -251 1195 -326C1195 -400 1253 -444 1356 -459C1421 -469 1509 -484 1549 -505V-398C1549 -288 1456 -211 1339 -211Z"/><path d="M2383 20C2538 20 2646 -42 2707 -157H2716V0H3044V-759C3044 -999 2825 -1132 2547 -1132C2267 -1132 2091 -1001 2047 -810L2363 -769C2382 -839 2447 -884 2544 -884C2639 -884 2696 -840 2696 -763V-759C2696 -690 2620 -676 2431 -660C2205 -641 2015 -558 2015 -310C2015 -89 2168 20 2383 20ZM2489 -211C2405 -211 2345 -251 2345 -326C2345 -400 2403 -444 2506 -459C2571 -469 2659 -484 2699 -505V-398C2699 -288 2606 -211 2489 -211Z"/><path d="M3569 -1490H3220V0H3569Z"/><path d="M4094 -638C4094 -768 4171 -845 4285 -845C4399 -845 4467 -770 4467 -644V0H4816V-712C4816 -965 4663 -1132 4429 -1132C4255 -1132 4147 -1040 4087 -896V-1490H3745V0H4094Z"/><path d="M5379 14C5559 14 5669 -86 5729 -242L5734 0H6062V-1118H5713V-480C5713 -350 5636 -273 5522 -273C5408 -273 5340 -348 5340 -474V-1118H4991V-406C4991 -153 5144 14 5379 14Z"/></g></svg></a>
@@ -300,14 +302,6 @@
 
 /* Header theme indicator follows the original forecast theme controller. */
 (function(){
-  const root=document.documentElement,button=document.getElementById('themeBtn');
-  const media=matchMedia('(prefers-color-scheme: dark)');
-  function sync(){const dark=root.dataset.theme?root.dataset.theme==='dark':media.matches;
-    button.setAttribute('aria-pressed',String(dark));
-    button.setAttribute('title',dark?'Switch to day mode':'Switch to night mode');
-    button.querySelector('svg').innerHTML=dark?'<circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4m7.2 7.2L13 13M3 13l1.4-1.4m7.2-7.2L13 3"/>':'<path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/>';
-  }
-  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});media.addEventListener?.('change',sync);sync();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const pop=document.getElementById('optPop');if(!pop.hidden){pop.hidden=true;const b=document.getElementById('optBtn');b.setAttribute('aria-expanded','false');b.focus();}}});
 })();
 
@@ -485,5 +479,6 @@
 </script>
 <script src="js/raalhu-alive.js?v=2"></script>
 <script src="js/raalhu-story.js?v=header3"></script>
+<script src="js/raalhu-theme.js?v=8"></script>
 </body>
 </html>
