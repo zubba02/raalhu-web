@@ -24,6 +24,79 @@
 @media(max-width:600px){.site-header .header-wordmark .raalhu-mark {width:85px;}}
 @media(max-width:350px){.site-header .header-wordmark .raalhu-mark {width:76px;}}
 </style>
+<style id="raalhu-mobile-v7">
+/* Raalhu v7: final responsive layout; no model or canvas code changes. */
+.ocean-page .footer-crest {display:none!important;}
+.ocean-page .site-footer.refined-footer.compact-footer{display:block;width:100%;max-width:none;margin:0;padding:18px max(20px,calc((100% - 1120px)/2));background:var(--footer)!important;border-top:1px solid var(--line)!important;color:#c6d5d3;box-sizing:border-box;}
+.compact-footer .footer-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;}
+.site-footer.compact-footer .footer-brand .raalhu-mark{width:82px;}
+.site-footer.compact-footer .footer-brand{color:#e9f3ef;line-height:1;min-height:36px;display:inline-flex!important;align-items:center;}
+.compact-footer .footer-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;}
+.compact-footer .footer-nav a{font:500 12px/1.4 var(--font);text-decoration:none;color:#c6d5d3;min-height:36px;display:inline-flex;align-items:center;}
+.compact-footer .footer-note{margin:7px 0 0;font:400 11px/1.55 var(--font);color:#bbc9c6;overflow-wrap:anywhere;}
+.compact-footer .footer-note a{text-decoration:underline;color:#d1e6df;}
+:root[data-theme="light"] .ocean-page .site-footer.compact-footer{background:var(--page)!important;color:var(--ink);}
+:root[data-theme="light"] .compact-footer .footer-brand,:root[data-theme="light"] .compact-footer .footer-nav a,:root[data-theme="light"] .compact-footer .footer-note,:root[data-theme="light"] .compact-footer .footer-note a{color:var(--ink2);}
+.ocean-page main,.ocean-page .content-width,.ocean-page .hero-shell,#app,#app > *{min-width:0;box-sizing:border-box;}
+.ocean-page .hero-content{width:100%;min-width:0;}
+.ocean-page .hero-content h1{max-width:100%;}
+.ocean-hero .hero-wordmark.hero-statement,.ocean-hero .about-title{white-space:normal;max-width:100%;overflow-wrap:normal;}
+.ocean-hero .hero-statement>span{display:block;white-space:normal;}
+#app .panel .pane img,#app .panel .pane svg{max-width:100%;}
+#app .panel .tbl{width:100%;table-layout:fixed;}
+#app .panel .tbl th,#app .panel .tbl td{overflow-wrap:anywhere;white-space:normal;}
+#app .bar-pick .run{display:block;}
+#app .bar-pick .run:empty{display:none;}
+@media(max-width:1050px){#app > .bar{grid-template-columns:minmax(0,1fr);gap:10px;}#app .bar-end{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;}#app .bar-pick{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);}}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-areas:'header' 'map' 'timeline' 'insights';}#app > .panel{height:auto!important;max-height:none!important;overflow:visible!important;}#app .panel .pane,#app .panel .pane[data-tab="point"]{display:block;}}
+@media(max-width:600px){
+ .ocean-page .site-header{height:60px;}
+ .ocean-page .site-header-inner{width:calc(100% - 24px);gap:8px;}
+ .ocean-page .site-header nav{gap:8px;justify-content:flex-end;flex:1 1 auto;}
+ .ocean-page .site-header nav a{font-size:12px;white-space:nowrap;}
+ .ocean-page .site-header #themeBtn{width:36px;height:36px;flex:0 0 36px;}
+ .ocean-page .site-header .header-wordmark .raalhu-mark{width:clamp(70px,21vw,85px);}
+ .ocean-page .hero-shell,.ocean-page .content-width{width:calc(100% - 28px);}
+ .ocean-page .ocean-hero{min-height:clamp(360px,68svh,540px);}
+ .ocean-page .hero-content{padding:44px 0 80px;}
+ .ocean-hero .hero-wordmark.hero-statement,.ocean-hero .about-title{font-size:clamp(32px,8.9vw,52px)!important;line-height:1.1;letter-spacing:-.045em;max-width:100%;text-wrap:balance;}
+ .ocean-hero .hero-statement>span{display:inline;}
+ .ocean-page .hero-actions{margin-top:22px;padding:0;}
+ .ocean-page .ocean-hero .ocean-sound-fab{bottom:10px;right:0;}
+ .ocean-page .editorial-intro{padding:25px 0;margin-bottom:18px;}
+ .ocean-page .forecast-section{width:calc(100% - 16px);padding-bottom:28px;}
+ #app{padding:6px;gap:8px;--map-height:clamp(300px,55svh,440px);border-radius:10px;}
+ #app > .bar{padding:4px;gap:8px;}
+ #app .bar-pick{grid-template-columns:minmax(0,1fr);gap:8px;}
+ #app .bar-end{justify-content:space-between;}
+ #app .stage .map-toolbar{padding:6px;gap:6px;}
+ #app .stage .layer-picker{flex:1 1 100%;}
+ #app .stage .map-toolbar .tools{width:100%;justify-content:flex-end;}
+ #app .stage .map-toolbar .tools > .ib{flex:0 0 44px;}
+ #app .legend-strip{padding:8px;gap:6px;}
+ #app .legend-help span{display:none;}
+ #app > .time{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px;}
+ #app .time .tnow{max-width:120px;overflow-wrap:anywhere;}
+ #app .time .track{margin-inline:5px;width:calc(100% - 10px);}
+ #app .panel .pane,#app .panel .pane[data-tab="point"]{padding:12px;}
+ #app .panel .insights-picker{margin-inline:12px;}
+ #app .panel .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;}
+ #app .panel .tbl{font-size:11px;}
+ #app .panel .tbl td,#app .panel .tbl th{padding-inline:3px;}
+ #app .panel .acts{display:flex;flex-wrap:wrap;}
+ #app .panel .acts .btn{flex:1 1 120px;}
+ .about-page .about-intro{padding:24px 0;}
+ .about-page .about-layout{gap:18px;}
+ .about-page .about-toc{gap:6px;}
+ .about-page .about-toc a{font-size:12px;}
+ .ocean-page .site-footer.refined-footer.compact-footer{padding:12px 14px 15px;}
+ .compact-footer .footer-line{gap:4px 12px;}
+ .compact-footer .footer-nav{gap:5px 14px;}
+ .compact-footer .footer-note{margin-top:5px;}
+}
+@media(max-width:350px){.ocean-page .site-header-inner{gap:6px;width:calc(100% - 18px);}.ocean-page .site-header nav{gap:6px;}.ocean-page .site-header nav a{font-size:11px;}.ocean-page .site-header #themeBtn{width:34px;height:34px;flex-basis:34px;}#app .bar-end{gap:5px;}#app .seg button{min-width:38px;}#app .stage .map-toolbar .tools{justify-content:space-between;}}
+@media(max-height:480px) and (orientation:landscape){.ocean-page .ocean-hero{min-height:340px;}.ocean-page .hero-content{padding:32px 0 66px;}#app{--map-height:340px;}}
+</style>
 </head>
 <body class="ocean-page">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("raalhu-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -176,27 +249,11 @@
 </section>
 
 </main>
-<svg class="wave-divider footer-crest" viewBox="0 0 1440 126" preserveAspectRatio="none" aria-hidden="true"><path class="wave-back" d="M0 53 C250 127 408 128 641 53 S1014 -9 1193 40 S1370 80 1440 78 V126 H0Z"/><path class="wave-foam" d="M0 61 C250 135 408 136 641 61 S1014 -1 1193 48 S1370 88 1440 86 V126 H0Z"/><path class="wave-front" d="M0 72 C250 143 408 143 641 72 S1014 10 1193 59 S1370 99 1440 97 V126 H0Z"/></svg>
-<footer class="site-footer content-width refined-footer">
-  <div class="footer-grid">
-    <div class="footer-brand-block">
-      <a class="site-brand footer-brand" href="./" aria-label="Raalhu home"><svg class="raalhu-mark" viewBox="95 -1510 5987 1550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M115 0H464V-610C464 -744 559 -834 688 -834C730 -834 793 -827 826 -816V-1120C797 -1127 760 -1132 727 -1132C604 -1132 506 -1061 466 -914H454V-1118H115Z"/><path d="M1233 20C1388 20 1496 -42 1557 -157H1566V0H1894V-759C1894 -999 1675 -1132 1397 -1132C1117 -1132 941 -1001 897 -810L1213 -769C1232 -839 1297 -884 1394 -884C1489 -884 1546 -840 1546 -763V-759C1546 -690 1470 -676 1281 -660C1055 -641 865 -558 865 -310C865 -89 1018 20 1233 20ZM1339 -211C1255 -211 1195 -251 1195 -326C1195 -400 1253 -444 1356 -459C1421 -469 1509 -484 1549 -505V-398C1549 -288 1456 -211 1339 -211Z"/><path d="M2383 20C2538 20 2646 -42 2707 -157H2716V0H3044V-759C3044 -999 2825 -1132 2547 -1132C2267 -1132 2091 -1001 2047 -810L2363 -769C2382 -839 2447 -884 2544 -884C2639 -884 2696 -840 2696 -763V-759C2696 -690 2620 -676 2431 -660C2205 -641 2015 -558 2015 -310C2015 -89 2168 20 2383 20ZM2489 -211C2405 -211 2345 -251 2345 -326C2345 -400 2403 -444 2506 -459C2571 -469 2659 -484 2699 -505V-398C2699 -288 2606 -211 2489 -211Z"/><path d="M3569 -1490H3220V0H3569Z"/><path d="M4094 -638C4094 -768 4171 -845 4285 -845C4399 -845 4467 -770 4467 -644V0H4816V-712C4816 -965 4663 -1132 4429 -1132C4255 -1132 4147 -1040 4087 -896V-1490H3745V0H4094Z"/><path d="M5379 14C5559 14 5669 -86 5729 -242L5734 0H6062V-1118H5713V-480C5713 -350 5636 -273 5522 -273C5408 -273 5340 -348 5340 -474V-1118H4991V-406C4991 -153 5144 14 5379 14Z"/></g></svg></a>
-      <p class="footer-tag">Wave forecast · Maldives</p>
-      <p class="footer-copy">A cleaner way to explore experimental nearshore wave conditions across the Maldives.</p>
-    </div>
-    <div class="footer-links-block">
-      <p class="footer-heading">Explore</p>
-      <a href="#forecast">Forecast map</a>
-      <a href="#panel">This point</a>
-      <a href="about.html">About the model</a>
-    </div>
-    <div class="research-warning footer-warning-card">
-      <p class="footer-heading"><strong>This forecast is experimental</strong></p>
-      <p>Raalhu shows output from a research wave model that has not yet been checked against measurements. It can be wrong.</p>
-      <p><strong>Do not use it for navigation, voyage planning or any decision where safety matters.</strong></p>
-      <p>For official marine forecasts and warnings, use the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a>.</p>
-    </div>
+<footer class="site-footer refined-footer compact-footer">
+  <div class="footer-line"><a class="site-brand footer-brand" href="./" aria-label="Raalhu home"><svg class="raalhu-mark" viewBox="95 -1510 5987 1550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M115 0H464V-610C464 -744 559 -834 688 -834C730 -834 793 -827 826 -816V-1120C797 -1127 760 -1132 727 -1132C604 -1132 506 -1061 466 -914H454V-1118H115Z"/><path d="M1233 20C1388 20 1496 -42 1557 -157H1566V0H1894V-759C1894 -999 1675 -1132 1397 -1132C1117 -1132 941 -1001 897 -810L1213 -769C1232 -839 1297 -884 1394 -884C1489 -884 1546 -840 1546 -763V-759C1546 -690 1470 -676 1281 -660C1055 -641 865 -558 865 -310C865 -89 1018 20 1233 20ZM1339 -211C1255 -211 1195 -251 1195 -326C1195 -400 1253 -444 1356 -459C1421 -469 1509 -484 1549 -505V-398C1549 -288 1456 -211 1339 -211Z"/><path d="M2383 20C2538 20 2646 -42 2707 -157H2716V0H3044V-759C3044 -999 2825 -1132 2547 -1132C2267 -1132 2091 -1001 2047 -810L2363 -769C2382 -839 2447 -884 2544 -884C2639 -884 2696 -840 2696 -763V-759C2696 -690 2620 -676 2431 -660C2205 -641 2015 -558 2015 -310C2015 -89 2168 20 2383 20ZM2489 -211C2405 -211 2345 -251 2345 -326C2345 -400 2403 -444 2506 -459C2571 -469 2659 -484 2699 -505V-398C2699 -288 2606 -211 2489 -211Z"/><path d="M3569 -1490H3220V0H3569Z"/><path d="M4094 -638C4094 -768 4171 -845 4285 -845C4399 -845 4467 -770 4467 -644V0H4816V-712C4816 -965 4663 -1132 4429 -1132C4255 -1132 4147 -1040 4087 -896V-1490H3745V0H4094Z"/><path d="M5379 14C5559 14 5669 -86 5729 -242L5734 0H6062V-1118H5713V-480C5713 -350 5636 -273 5522 -273C5408 -273 5340 -348 5340 -474V-1118H4991V-406C4991 -153 5144 14 5379 14Z"/></g></svg></a>
+    <nav class="footer-nav" aria-label="Footer navigation"><a href="#forecast">Forecast</a><a href="about.html">About</a><a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Official forecasts ↗</a></nav>
   </div>
+  <p class="footer-note">Experimental forecast. Not for navigation or safety-critical decisions. <a href="about.html#disclaimer">Disclaimer</a></p>
 </footer>
 <dialog class="modal" id="disc">
   <h2>This forecast is experimental</h2>
