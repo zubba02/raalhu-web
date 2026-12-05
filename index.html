@@ -99,6 +99,7 @@
 @media(max-height:480px) and (orientation:landscape){.ocean-page .ocean-hero{min-height:340px;}.ocean-page .hero-content{padding:32px 0 66px;}#app{--map-height:340px;}}
 </style>
 <link rel="stylesheet" href="css/raalhu-theme.css?v=8">
+<link rel="stylesheet" href="css/raalhu-workspace.css?v=9">
 </head>
 <body class="ocean-page">
 
@@ -155,15 +156,14 @@
         <button class="ib" id="nextDay" aria-label="Later forecast day"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
       </div>
       </div>
-      <p class="run" id="runInfo"></p>
     </div>
     <div class="bar-end">
       <div class="seg" role="group" aria-label="Units">
         <button data-units="m" aria-pressed="true">m</button><button data-units="ft" aria-pressed="false">ft</button>
       </div>
-      <button class="tag" id="discBtn">Experimental</button>
       <a class="link" href="about.html">About</a>
     </div>
+    <div class="forecast-status"><p class="run" id="runInfo" aria-live="polite"></p><button class="tag" id="discBtn">Experimental</button></div>
   </header>
 
   <div class="stage">
@@ -216,9 +216,8 @@
     </div>
   </div>
 
-  <div class="timeline-heading"><h2 class="editorial-heading" id="timeline-title">Forecast timeline</h2></div>
   <footer class="time" aria-labelledby="timeline-title">
-    <div class="time-intro"><span><small>Maldives time · UTC +05</small></span></div>
+    <div class="time-intro"><h2 id="timeline-title">Forecast timeline</h2></div>
     <div class="tctl">
       <button class="ib" id="stepBack" aria-label="One hour earlier"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
       <button class="play" id="playBtn" aria-label="Play the forecast"><svg viewBox="0 0 16 16"><path class="i-play" d="M4.5 2.5v11l9-5.5z"/><path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg></button>
@@ -245,8 +244,14 @@
       </div>
       </details>
       <div class="pane" id="pane" data-tab="point"></div>
-      <section class="wave-study" id="waveStudy" aria-labelledby="waveStudyTitle" hidden><div class="wave-study-head"><div><p class="story-kicker">Selected location</p><h3 id="waveStudyTitle">Wave motion</h3></div><div class="wave-study-values"><span id="waveStudyHeight"></span><span id="waveStudyPeriod"></span></div></div><svg id="waveStudySvg" viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="studyFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="study-mid" d="M0 50H360"/><path id="studyArea" fill="url(#studyFill)" stroke="none"/><path id="studyLine" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg><p>Illustrative wave shape driven by model height and mean period; not an individual wave prediction. Vertical scale is illustrative.</p></section>
+
+      <a class="daily-jump" id="dailyJump" href="#dailyPanel" hidden>View hourly details <span aria-hidden="true">↓</span></a>
     </aside>
+    <section class="daily-panel" id="dailyPanel" aria-labelledby="dailyTitle" hidden>
+      <div class="daily-heading"><h2 id="dailyTitle">Conditions through the day</h2><span id="dailyPeak"></span></div>
+      <div id="dailyBody"></div>
+    </section>
+    <section class="wave-study" id="waveStudy" aria-labelledby="waveStudyTitle" hidden><div class="wave-study-head"><div><p class="story-kicker">Selected location</p><h3 id="waveStudyTitle">Wave motion</h3></div><div class="wave-study-values"><span id="waveStudyHeight"></span><span id="waveStudyPeriod"></span></div></div><svg id="waveStudySvg" viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="studyFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="study-mid" d="M0 50H360"/><path id="studyArea" fill="url(#studyFill)" stroke="none"/><path id="studyLine" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg><p>Illustrative wave shape driven by model height and mean period; not an individual wave prediction. Vertical scale is illustrative.</p></section>
 </div>
 </section>
 
@@ -266,7 +271,7 @@
 </dialog>
 
 <noscript><p style="padding:2rem">This forecast map needs JavaScript.</p></noscript>
-<script src="js/raalhu.js?v=refined2"></script>
+<script src="js/raalhu.js?v=workspace9"></script>
 <script>
 /* Layout labels only; the forecast engine remains the source of truth. */
 (function(){
@@ -477,7 +482,7 @@
 })();
 
 </script>
-<script src="js/raalhu-alive.js?v=2"></script>
+<script src="js/raalhu-alive.js?v=workspace9"></script>
 <script src="js/raalhu-story.js?v=header3"></script>
 <script src="js/raalhu-theme.js?v=8"></script>
 </body>
