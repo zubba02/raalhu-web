@@ -3,30 +3,31 @@
 .ocean-atmosphere {position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 73% 18%,transparent 12%,rgba(0,10,20,.18) 100%);}
 .hero-action {transition:transform .25s ease,background .25s ease,box-shadow .25s ease;}
 .hero-action:hover {box-shadow:0 8px 30px #07182155;}
-#app .ocean-viewbar {display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--workspace-line);}
-#app .ocean-viewbar button,#app .terrain-controls button {min-height:44px;padding:8px 13px;border:1px solid var(--workspace-line);border-radius:8px;background:var(--raise);color:var(--ink);font:600 12px/1.3 var(--font);}
-#app .ocean-viewbar button[aria-pressed=true] {background:var(--sea-soft);border-color:var(--sea);color:var(--sea);}
-#app .terrain-view[hidden] {display:none!important;}
-#app .stage.terrain-active > .map-toolbar,#app .stage.terrain-active > .legend-strip {display:none!important;}
-#app .stage.terrain-active > .mapwrap {visibility:hidden;position:absolute!important;left:0;top:0;width:100%;pointer-events:none;}
-#app .terrain-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;}
-#app .terrain-controls button {min-width:44px;}
-#app .terrain-controls label {display:flex;align-items:center;gap:8px;font-size:12px;flex:1 1 120px;min-width:0;}
-#app .terrain-controls input {min-width:0;width:100%;accent-color:var(--sea);}
-#app .terrain-frame {position:relative;height:var(--map-height);overflow:hidden;background:#0a2433;}
-#app #terrainCanvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
-#app #terrainCanvas:active {cursor:grabbing;}
-#app #terrainStatus {position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18px;color:#eaf5f3;pointer-events:none;}
-#app #terrainStatus[hidden] {display:none;}
-#app .terrain-caption {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:11px;color:var(--ink2);}
-#app .terrain-caption span:last-child {display:flex;align-items:center;gap:6px;}
-#app .terrain-caption i {width:65px;height:8px;border-radius:3px;background:linear-gradient(90deg,#a4d9c2,#268c9b,#153b68);}
-#app .terrain-note {font-size:11px;color:var(--ink2);padding:0 12px 12px;line-height:1.5;}
 #app .selection-ripple {position:absolute;z-index:2;border:2px solid #fff;border-radius:50%;width:28px;height:28px;pointer-events:none;box-shadow:0 0 0 1px #c2187a;transform:translate(-50%,-50%);}
 #app .selection-ripple[hidden] {display:none;}
 #app .pane .big,#app .pane .facts dd {font-variant-numeric:tabular-nums;}
-@media(max-width:420px){#app .terrain-controls {padding:8px;gap:5px;}#app .terrain-controls label {flex-basis:100%;min-height:40px;}#app .terrain-controls button {padding:8px 10px;}}
 @media(prefers-reduced-motion:reduce){#app .selection-ripple {display:none!important;} .hero-action {transition:none;}}
 #app .reading-pending {position:relative;}
 #app .reading-pending::after {content:'';display:block;height:4px;max-width:140px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--line),var(--sea),var(--line));background-size:200% 100%;animation:readingShimmer 1.4s linear infinite;}
 @keyframes readingShimmer {to{background-position:-200% 0;}}
+
+/* Responsive scene, rendered at the actual aspect ratio, not cropped from desktop. */
+.ocean-hero {background:linear-gradient(180deg,var(--sky-top,#173444),var(--atmosphere,#577482) 30%,var(--water-base,#09212d) 33%);}
+#oceanSurface {width:100%;height:100%;max-width:none;display:block;transform-origin:center top;}
+.ocean-hero .hero-shell {min-width:0;max-width:100%;}
+.ocean-hero .hero-content {min-width:0;max-width:100%;}
+.ocean-hero img,.ocean-hero picture,.model-section img,.site-footer img {max-width:100%;height:auto;}
+@media(max-width:600px) {
+ .ocean-hero {min-height:clamp(365px,67svh,540px);}
+ #oceanSurface {transform:none!important;}
+ .ocean-hero .hero-shell {width:calc(100% - 36px);}
+ .ocean-hero .hero-wordmark {font-size:clamp(64px,22vw,128px);}
+ .ocean-hero .hero-content {padding:60px 0 60px;}
+ .ocean-hero .ocean-shade {background:linear-gradient(90deg,rgba(5,21,29,.65),rgba(5,21,29,.12)),linear-gradient(0deg,rgba(5,21,29,.30),transparent 45%);}
+}
+@media(max-height:480px) and (orientation:landscape) {
+ .ocean-hero {min-height:clamp(280px,88svh,430px);}
+ .ocean-hero .hero-content {padding:36px 0 48px;}
+ .ocean-hero .hero-wordmark {font-size:clamp(64px,16vh,108px);}
+}
+@media(pointer:coarse){#oceanSurface{transform:none!important;}}

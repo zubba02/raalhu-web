@@ -1,0 +1,48 @@
+/* Shared ocean storytelling. All map controls and original scientific canvas are untouched. */
+.ocean-hero .living-sky {position:absolute;inset:0 0 auto;height:25%;z-index:-1;pointer-events:none;overflow:hidden;isolation:isolate;mask-image:linear-gradient(#000 0%,#000 78%,transparent 100%);}
+.sky-stars {position:absolute;inset:0;width:100%;height:100%;opacity:var(--night-amount,0);transition:opacity 2s ease;fill:#e8f1ff;stroke:none;}
+.sky-stars .twinkle {animation:star-breathe 6s ease-in-out infinite alternate;}
+@keyframes star-breathe {to{opacity:.23}}
+.sky-clouds {position:absolute;inset:0 -25%;opacity:.23;filter:blur(7px);background:radial-gradient(ellipse 18% 14% at 22% 30%,#dce8e8 0%,transparent 100%),radial-gradient(ellipse 26% 19% at 64% 60%,#d4e3e9 0%,transparent 100%),radial-gradient(ellipse 16% 11% at 88% 22%,#e0e9ec 0%,transparent 100%);animation:cloud-drift 95s linear infinite alternate;}
+@keyframes cloud-drift {to{transform:translateX(14%)}}
+.sky-meteor{position:absolute;top:12%;left:70%;width:65px;height:1px;background:linear-gradient(90deg,transparent,#e8f5ff);opacity:0;transform:rotate(28deg);transform-origin:right center;}
+[data-sky-night="true"] .sky-meteor {animation:meteor 75s linear infinite;}
+@keyframes meteor {0%,93%,100%{opacity:0;transform:translate(0,0) rotate(28deg)}94%{opacity:.75}96%{opacity:0;transform:translate(130px,70px) rotate(28deg)}}
+.hero-crest {fill:#0a3440!important;}.hero-crest .wave-front{fill:#0a3440!important;}
+.about-hero .hero-crest,.about-hero .hero-crest .wave-front{fill:var(--page)!important;}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}
+.ocean-sound{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 13px;border:1px solid #b5d4d580;border-radius:7px;background:#09222b80;color:#f5faf9;font:500 12px/1.4 var(--font);backdrop-filter:blur(7px);}
+.ocean-sound svg{width:19px;height:19px;flex:none;}.ocean-sound[aria-pressed="true"]{background:#d9efea;color:#122f36;border-color:#d9efea;}.ocean-sound:disabled{opacity:.65;cursor:default;}
+.ocean-descent {height:clamp(105px,17vw,220px);position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#0a3440,#08232e 55%,var(--page));pointer-events:none;}
+.dive-rays{position:absolute;inset:-45% -20% -15%;background:conic-gradient(from 154deg at 48% 0%,transparent 0deg,#9ad9ce1f 8deg,transparent 16deg,#b8f6ea21 25deg,transparent 34deg,#8cd9da22 43deg,transparent 54deg);filter:blur(12px);transform:translateY(calc(var(--dive-progress,0)*24px)) rotate(calc(var(--dive-progress,0)*5deg));opacity:calc(.32 + var(--dive-progress,0)*.54);}
+.dive-dust{position:absolute;inset:-30%;background-image:radial-gradient(circle,#a9e8d78c 0 1px,transparent 1.6px),radial-gradient(circle,#9bdee44d 0 1px,transparent 1.5px);background-size:81px 57px,119px 103px;background-position:0 0,17px 28px;opacity:.35;animation:dive-drift 26s linear infinite;transform:translateY(calc(var(--dive-progress,0)*-30px));}
+@keyframes dive-drift {to{background-position:81px -57px,119px -75px}}
+.ocean-descent svg{position:absolute;bottom:-1px;width:100%;height:35%;fill:var(--page);stroke:none;}
+/* Quiet, abstract contour texture (not actual bathymetry). No effect on map or charts. */
+.model-section,.about-intro,.about-article{position:relative;isolation:isolate;}
+.model-section::before,.about-intro::before,.about-article::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.075;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' viewBox='0 0 420 260'%3E%3Cg fill='none' stroke='%237bb9b1' stroke-width='1'%3E%3Cpath d='M-35 245C5 80 130 10 250 60S400 135 450 15'/%3E%3Cpath d='M-20 260C20 110 135 32 245 80S405 155 460 35'/%3E%3Cpath d='M0 275C40 140 140 55 245 105S410 175 470 55'/%3E%3Cpath d='M20 290C60 165 150 82 245 130S415 195 480 75'/%3E%3Cpath d='M40 305C80 190 160 108 245 155S420 215 490 95'/%3E%3Cpath d='M60 320C100 215 170 135 245 180S425 235 500 115'/%3E%3C/g%3E%3C/svg%3E");background-position:right top;background-repeat:repeat-y;mask-image:linear-gradient(90deg,transparent 15%,#000 100%);}
+:root[data-theme="light"] .model-section::before,:root[data-theme="light"] .about-intro::before,:root[data-theme="light"] .about-article::before{opacity:.18;}
+#app .raalhu-loading{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:var(--mapbg);color:var(--ink);pointer-events:none;}
+#app .raalhu-loading[hidden],#app .wave-study[hidden]{display:none!important;}
+.loading-brand{font:600 clamp(42px,7vw,70px)/1 var(--headfont);letter-spacing:-.06em;color:var(--sea);background:linear-gradient(110deg,var(--ink) 20%,var(--sea) 46%,var(--ink) 70%);background-size:220% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:brand-wave 2s ease-in-out infinite;}
+@keyframes brand-wave {to{background-position:-220% 0}}
+.raalhu-loading svg{width:122px;height:17px;stroke:var(--sea);fill:none;overflow:hidden;}.raalhu-loading svg path{animation:loader-wave 1.8s linear infinite;}
+@keyframes loader-wave{to{transform:translateX(80px)}}
+.raalhu-loading>span{font-size:12px;color:var(--ink2);}
+#app .wave-study{flex:none;min-width:0;margin:4px 16px 16px;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);overflow:hidden;}
+.wave-study-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}.wave-study-head h3{font:500 20px/1.2 var(--headfont);}.story-kicker{font:600 11px/1.5 var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--sea);}
+.wave-study-values{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;}
+#app .wave-study svg{display:block;width:100%;height:92px;color:var(--sea);margin-block:5px;overflow:hidden;}.study-mid{stroke:var(--line);stroke-dasharray:3 4;stroke-width:1;}.wave-study>p{font-size:11px;line-height:1.55;color:var(--ink2);}
+/* About matches the same typography, shared ocean and theme. */
+.about-hero{min-height:clamp(370px,56svh,550px);}.about-title{display:block;max-width:15ch;font:500 clamp(38px,6.4vw,86px)/1.05 var(--headfont);letter-spacing:-.045em;overflow-wrap:break-word;}.about-hero .hero-content{padding:56px 0 90px;}.about-page .site-header a[aria-current="page"]{color:var(--sea);}
+.about-intro{padding:clamp(30px,5vw,65px) 0;border-bottom:1px solid var(--line);}.about-lede{font:400 clamp(19px,2.4vw,28px)/1.65 var(--headfont);max-width:40ch;margin-top:10px;}
+.about-layout{display:grid;grid-template-columns:minmax(150px,215px) minmax(0,1fr);gap:clamp(24px,5vw,75px);align-items:start;padding:clamp(28px,4vw,55px) 0 64px;}
+.about-toc{position:sticky;top:90px;display:grid;gap:4px;min-width:0;}.about-toc a{display:block;text-decoration:none;color:var(--ink2);padding:9px 10px;border-radius:6px;font-size:13px;}.about-toc a:hover,.about-toc a:focus-visible{background:var(--sea-soft);color:var(--sea);}.about-toc .story-kicker{padding:0 10px 8px;}
+.about-article{min-width:0;}.about-article section{padding:0 0 28px;margin-bottom:34px;border-bottom:1px solid var(--line);scroll-margin-top:10px;}.about-article h2{font:500 clamp(26px,3.5vw,39px)/1.15 var(--headfont);letter-spacing:-.035em;margin:5px 0 16px;}.about-article h3{font:600 17px/1.4 var(--font);margin:23px 0 6px;}.about-article p:not(.story-kicker),.about-article li,.about-article dd{color:var(--ink2);line-height:1.8;font-size:15px;overflow-wrap:anywhere;}.about-article p+p{margin-top:12px;}.about-article ul,.about-article ol{padding-left:22px;margin:12px 0;}.about-article li+li{margin-top:7px;}
+.about-article .about-warning{padding:20px 24px;background:var(--warn-soft);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:9px;}.about-warning h2{font-size:23px;color:var(--warn);}.about-warning strong{color:var(--ink);}
+.about-vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px;}.about-vars>div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:15px;}.about-vars dt{font-weight:600;margin-bottom:5px;color:var(--sea);}.about-vars dd{margin:0;}.about-return{display:inline-flex;gap:18px;align-items:center;padding:12px 18px;background:var(--sea);color:var(--page);border-radius:7px;text-decoration:none;font-weight:600;}:root[data-theme="light"] .about-return{color:white;}
+@media(max-width:860px){.about-layout{grid-template-columns:1fr;gap:24px;}.about-toc{position:static;display:flex;flex-wrap:wrap;gap:6px;}.about-toc .story-kicker{width:100%;padding:0 0 5px;}.about-toc a{border:1px solid var(--line);min-height:40px;}.about-hero{min-height:clamp(340px,52svh,480px);}}
+@media(max-width:600px){.ocean-hero .living-sky{height:35%;}.ocean-descent{height:115px;}.hero-actions{gap:8px;}.ocean-sound{padding:8px 10px;font-size:11px;}.about-title{font-size:clamp(36px,9vw,54px);}.about-hero .hero-content{padding:48px 0 64px;}.about-vars{grid-template-columns:1fr;}.about-article .about-warning{padding:16px;}.about-article section{margin-bottom:26px;}.about-article p:not(.story-kicker),.about-article li,.about-article dd{font-size:14px;}.about-layout{padding-bottom:40px;}#app .wave-study{margin:0 12px 12px;padding:12px;}}
+@media(prefers-reduced-motion:reduce){.sky-stars .twinkle,.sky-clouds,.sky-meteor,.dive-dust,.loading-brand,.raalhu-loading svg path{animation:none!important;}.dive-rays,.dive-dust{transform:none!important;}.sky-meteor{display:none;}}
+
+.sky-paused .sky-stars .twinkle,.sky-paused .sky-clouds,.sky-paused .sky-meteor{animation-play-state:paused;}
