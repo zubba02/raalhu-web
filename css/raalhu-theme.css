@@ -1,0 +1,105 @@
+/* RAALHU / Theme system v8. Load after legacy layout and mobile styles.
+   Only presentation; scientific colour ramps, canvas values and model state stay untouched. */
+:root,:root[data-theme="dark"] {
+  color-scheme:dark;
+  --page:#101b20; --surface:#18272d; --raise:#23353b;
+  --ink:#ecf3f1; --ink2:#b2c7c8; --ink3:#94afb5;
+  --line:#364b51; --line2:#2c4046; --sea:#8dd5c5; --sea-soft:#24413f;
+  --accent:var(--sea); --accent-fill:var(--sea); --accent-soft:var(--sea-soft); --accent-ink:#101b20;
+  --warn:#e7c78e; --warn-soft:#3b3429; --mapbg:#172e37;
+  --footer:#101b20; --workspace:#152329; --card:#18272d;
+  --glass:rgba(24,39,45,.96); --header-glass:rgba(16,27,32,.93);
+  --shadow:0 2px 8px #0002,0 12px 32px #0002;
+  --popup-shadow:0 12px 32px #0006; --focus:#8dd5c5;
+  --paper:var(--page); --panel:var(--surface);
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --page:#f5f6f2; --surface:#fff; --raise:#e6ede8;
+  --ink:#183b3b; --ink2:#486561; --ink3:#526d6a;
+  --line:#cad9d2; --line2:#dce5df; --sea:#1e7068; --sea-soft:#e0eee8;
+  --accent:var(--sea); --accent-fill:#247d75; --accent-soft:var(--sea-soft); --accent-ink:#fff;
+  --warn:#77531c; --warn-soft:#f5ebd9; --mapbg:#d5e5e3;
+  --footer:#eef2ed; --workspace:#eaf0eb; --card:#fff;
+  --glass:rgba(255,255,255,.97); --header-glass:rgba(245,246,242,.94);
+  --shadow:0 2px 8px #183b3b08,0 12px 32px #183b3b0a;
+  --popup-shadow:0 12px 32px #183b3b25; --focus:#247d75;
+  --paper:var(--page); --panel:var(--surface);
+}
+/* Final semantic layer supersedes older workspace palette definitions. */
+:root[data-theme] #app{--workspace-bg:var(--workspace);--workspace-card:var(--card);--workspace-line:var(--line);--menu-bg:var(--glass);--menu-shadow:var(--popup-shadow);}
+body.ocean-page{background:var(--page);color:var(--ink);}
+.ocean-page .site-header{background:var(--header-glass);border-color:var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.ocean-page .site-header .header-wordmark{color:var(--ink);}
+.ocean-page .site-header nav a{color:var(--ink2);}
+.ocean-page .site-header nav a:hover,.ocean-page .site-header nav a[aria-current="page"]{color:var(--sea);}
+.ocean-page .site-header #themeBtn{position:relative;background:var(--raise);border-color:var(--line);color:var(--sea);display:grid;place-items:center;overflow:hidden;}
+.ocean-page .site-header #themeBtn:hover{background:var(--sea-soft);border-color:var(--sea);}
+#themeBtn .theme-icon{display:block;width:18px;height:18px;overflow:visible;}
+#themeBtn .theme-icon g{transform-origin:8px 8px;transition:opacity .3s ease,transform .45s cubic-bezier(.2,.75,.2,1);}
+:root[data-theme="dark"] #themeBtn .theme-sun,:root[data-theme="light"] #themeBtn .theme-moon{opacity:0;transform:rotate(-65deg) scale(.45);}
+:root[data-theme="dark"] #themeBtn .theme-moon,:root[data-theme="light"] #themeBtn .theme-sun{opacity:1;transform:rotate(0) scale(1);}
+/* Hero remains tied to Maldives time, not interface mode. Keep white lettering on both. */
+.ocean-hero .hero-statement,.ocean-hero .about-title{color:#f6faf9;text-shadow:0 2px 18px #06182070;}
+.ocean-hero .hero-action{color:#f6faf9!important;background:rgba(8,30,40,.38)!important;border-color:rgba(235,248,245,.38)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.ocean-hero .hero-action:hover{background:rgba(8,30,40,.58)!important;border-color:rgba(235,248,245,.72)!important;}
+.ocean-hero .ocean-sound-fab{background:rgba(8,30,40,.52);color:#f6faf9;border-color:#e5f4f066;}
+.ocean-hero .ocean-sound-fab[aria-pressed="true"]{background:#e5f4f0;color:#183b3b;}
+.ocean-page .model-section::before,.ocean-page .about-intro::before,.ocean-page .about-article::before{opacity:.09;}
+:root[data-theme="light"] .ocean-page .model-section::before,:root[data-theme="light"] .ocean-page .about-intro::before,:root[data-theme="light"] .ocean-page .about-article::before{opacity:.16;}
+#app{background:var(--workspace);border-color:var(--line);box-shadow:var(--shadow);}
+#app .stage,#app > .panel,#app > .time{background:var(--card);border-color:var(--line);}
+#app .stage .mapwrap{background:var(--mapbg);}
+#app .mapmsg,#app .raalhu-loading{background:var(--mapbg);color:var(--ink);}
+#app .bar-pick .run.stale,#app .tag{color:var(--warn);}
+#app .tag{background:var(--warn-soft);}
+#app .select-trigger,#app .datepick,#app .insights-picker summary,#app .layer-picker summary,#app .seg{background:var(--raise);border-color:var(--line);color:var(--ink);}
+#app .datepick .select-trigger{background:transparent;}
+#app .select-trigger:hover:not(:disabled),#app .select-trigger[aria-expanded="true"],#app .insights-picker[open] summary,#app .layer-picker[open] summary{background:var(--sea-soft);border-color:var(--sea);}
+#app .select-menu,#app .insights-picker .tabs,#app .layer-picker[open] .layers,#app .tools .pop{background:var(--glass);border-color:var(--line);box-shadow:var(--popup-shadow);color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+#app .select-option[aria-selected="true"],#app .insights-picker .tabs button[aria-selected="true"],#app .layers button[aria-pressed="true"]{background:var(--sea-soft);color:var(--ink);}
+#app .map-toolbar .tools{background:var(--card);border-color:var(--line);box-shadow:none;}
+#app .tools .ib:hover,#app .tctl .ib:hover,#app .datepick .ib:hover,#app .legend-help:hover{background:var(--sea-soft);color:var(--sea);}
+:root[data-theme] #app .seg button[aria-pressed="true"],:root[data-theme] #app .play,:root[data-theme] .modal .btn.primary,:root[data-theme] .about-return{background:var(--accent-fill);color:var(--accent-ink);}
+#app .play:hover{filter:brightness(1.08);}
+#app .stage .legend h3,#app .stage .legend h3 span,#app .stage .legend p,#app .stage .legend .lticks{color:var(--ink2);}
+#app .stage .legend h3{color:var(--ink);}
+#app .tip{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--popup-shadow);}
+/* High-contrast marker, independent of the scientific map ramp. */
+#app .selection-ripple{border-color:#fff;box-shadow:0 0 0 2px #101b20;}
+#app .panel .pt-head h2{font-family:var(--headfont);color:var(--ink);}
+#app .panel .hero .big,#app .panel .facts dd{color:var(--ink);font-variant-numeric:tabular-nums;}
+#app .panel .chart{background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:9px 7px;}
+#app .chart .grid{stroke:var(--line);}
+#app .chart .hs-line{stroke:var(--sea);}
+#app .chart .per-line{stroke:var(--warn);}
+#app .chart .per2-line{stroke:var(--ink3);}
+#app .chart .cur{stroke:var(--ink);}
+#app .chart .cur-dot{fill:var(--ink);stroke:var(--surface);}
+#app .chart .lab{fill:var(--ink);}
+#app .key i.k2{border-color:var(--warn);}
+#app .wave-study{background:var(--raise);border-color:var(--line);}
+#app .time .ticks{border-color:var(--line);}
+#app .time .thumb{border-color:var(--sea);}
+#app .time .thumb::after{background:var(--sea);box-shadow:0 0 0 2px var(--card);}
+#app .time .nowmark{border-color:var(--ink3);}
+#app .time .tnow strong{color:var(--ink);}
+#app .time .track:hover{background:var(--sea-soft);}
+#app .pop input{accent-color:var(--sea);}
+#app .panel .acts .btn,#app .pop .btn{background:var(--raise);border-color:var(--line);color:var(--ink);}
+#app .panel .acts .btn:hover,#app .pop .btn:hover{background:var(--sea-soft);border-color:var(--sea);}
+.about-page .about-vars>div{background:var(--card);border-color:var(--line);box-shadow:var(--shadow);}
+.about-page .about-article .about-warning{background:var(--warn-soft);border-color:var(--line);border-left-color:var(--warn);}
+.about-page .about-warning h2{color:var(--warn);}
+.about-page .about-toc a:hover,.about-page .about-toc a:focus-visible{background:var(--sea-soft);color:var(--sea);}
+.ocean-page .site-footer.refined-footer.compact-footer{background:var(--footer)!important;color:var(--ink2);border-color:var(--line)!important;}
+:root[data-theme] .site-footer.compact-footer .footer-brand{color:var(--ink);}
+:root[data-theme] .compact-footer .footer-nav a,:root[data-theme] .compact-footer .footer-note{color:var(--ink2);}
+:root[data-theme] .compact-footer .footer-note a,:root[data-theme] .compact-footer .footer-nav a:hover{color:var(--sea);}
+.ocean-page .modal{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:var(--popup-shadow);}
+.ocean-page :focus-visible{outline-color:var(--focus);}
+/* Transition only visual properties, never size, position, canvas or scientific marks. */
+@media(prefers-reduced-motion:no-preference){
+ :root.theme-changing body,:root.theme-changing .site-header,:root.theme-changing .site-footer,:root.theme-changing #app,:root.theme-changing #app :is(.stage,.panel,.time,.select-trigger,.datepick,.select-menu,.pop,.seg,.play,.wave-study,.chart,.insights-picker summary,.layer-picker summary,.tools,.tag,.mapmsg),:root.theme-changing .about-vars>div,:root.theme-changing .about-warning,:root.theme-changing .about-toc a,:root.theme-changing .modal{transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease;}
+}
+@media(prefers-reduced-motion:reduce){#themeBtn .theme-icon g{transition:none!important;}}
