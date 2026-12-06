@@ -13,9 +13,8 @@ const MVT_OFFSET_H = 5; // Maldives Time = UTC+5, no daylight saving
 // `ramp` stops run from low to high. Wave height and power use a stretched
 // (gamma) scale so most of the colours fall on the small waves inside the atoll.
 const RAMPS = {
-  // calm deep blue -> cyan -> green -> yellow -> orange -> red -> dark red
-  sea: ['#2c1a6e', '#3a3fb5', '#3f6ee8', '#33a0f5', '#20c9da', '#26e6a8', '#5ff56d', '#a6f23a', '#dbe035', '#f8bb33', '#fd8a26', '#ef5a16', '#d1300a', '#a41403', '#6e0503'],
-  period: ['#fbfdf3', '#e6f5d8', '#c4e8c4', '#98d6ba', '#6dbfb8', '#4ba3b7', '#3884b1', '#3364a3', '#32478c', '#2a2c66'],
+  sea: ['#f7fcfd', '#e3f4f2', '#c5e8e2', '#9dd8d3', '#70c3cb', '#4aa8c6', '#3489bc', '#2c6aac', '#2b4d94', '#2a3373', '#221c4d'],
+  period: ['#f7fcfd', '#e3f4f2', '#c5e8e2', '#9dd8d3', '#70c3cb', '#4aa8c6', '#3489bc', '#2c6aac', '#2b4d94', '#2a3373', '#221c4d'],
   cyclic: ['#3f63c9', '#35a7b8', '#4fb86a', '#d3c63a', '#e58a2e', '#d1495b', '#9a4fb5', '#3f63c9'],
   spread: ['#f4fbef', '#cdebc5', '#93d2a3', '#52b38c', '#2a8f84', '#1f6a78', '#1b4764'],
   power: ['#f7fcfd', '#e3f4f2', '#c5e8e2', '#9dd8d3', '#70c3cb', '#4aa8c6', '#3489bc', '#2c6aac', '#2b4d94', '#2a3373', '#221c4d'],
@@ -25,7 +24,7 @@ const RAMPS = {
 
 const LAYERS = [
   { id: 'hs', gl: 0, name: 'Wave height', short: 'Height', ramp: 'sea', kind: 'length', needs: 'hs', gamma: 0.5,
-    ticks: { m: [0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8], ft: [0, 0.5, 1, 2, 3, 5, 7, 10, 15, 20] },
+    ticks: { m: [0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8], ft: [0, 0.5, 1, 2, 3, 5, 7, 10, 15, 20] },
     note: 'Significant wave height. The colour scale is stretched at the low end to show the small waves inside the lagoon.' },
   { id: 'tm01', gl: 2, name: 'Mean period', short: 'Period', ramp: 'period', unit: 's', needs: 'tm01',
     note: 'Average time between wave crests. Short periods are local wind chop; long periods are ocean swell.' },
@@ -888,7 +887,7 @@ function layerRange(id) {
   // they only stretch when a day goes beyond them
   const per = k => { const lo = Math.floor(r[k]?.[0] ?? 4), hi = Math.ceil(r[k]?.[1] ?? 12); return [lo, Math.max(hi, lo + 2)]; };
   switch (id) {
-    case 'hs': return [0, Math.max(3, niceCeil(hs * 1.05))];
+    case 'hs': return [0, 2.5];
     case 'tp': return per('tp');
     case 'tm01': return per('tm01');
     case 'dir': return [0, 360];
