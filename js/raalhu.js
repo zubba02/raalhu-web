@@ -13,7 +13,8 @@ const MVT_OFFSET_H = 5; // Maldives Time = UTC+5, no daylight saving
 // `ramp` stops run from low to high. Wave height and power use a stretched
 // (gamma) scale so most of the colours fall on the small waves inside the atoll.
 const RAMPS = {
-  sea: ['#f7fcfd', '#e3f4f2', '#c5e8e2', '#9dd8d3', '#70c3cb', '#4aa8c6', '#3489bc', '#2c6aac', '#2b4d94', '#2a3373', '#221c4d'],
+  // calm deep blue -> cyan -> green -> yellow -> orange -> red -> dark red
+  sea: ['#2c1a6e', '#3a3fb5', '#3f6ee8', '#33a0f5', '#20c9da', '#26e6a8', '#5ff56d', '#a6f23a', '#dbe035', '#f8bb33', '#fd8a26', '#ef5a16', '#d1300a', '#a41403', '#6e0503'],
   period: ['#fbfdf3', '#e6f5d8', '#c4e8c4', '#98d6ba', '#6dbfb8', '#4ba3b7', '#3884b1', '#3364a3', '#32478c', '#2a2c66'],
   cyclic: ['#3f63c9', '#35a7b8', '#4fb86a', '#d3c63a', '#e58a2e', '#d1495b', '#9a4fb5', '#3f63c9'],
   spread: ['#f4fbef', '#cdebc5', '#93d2a3', '#52b38c', '#2a8f84', '#1f6a78', '#1b4764'],
@@ -1045,11 +1046,7 @@ function rose(dir) {
 }
 let chartMap = null;
 function chartBlock(o) {
-  // Presentation only: render the native SVG to the actual wide chart area.
-  const daily = $('#dailyPanel');
-  if (daily) daily.hidden = false;
-  const width = daily ? Math.max(220, $('#dailyBody').clientWidth - 18) : Math.min(520, ($('#pane').clientWidth || 348) - 36);
-  const c = seriesChart({ ...o, w: width, times: state.meta.hours.map((_, k) => frameMs(k)), t: state.t });
+  const c = seriesChart({ ...o, w: Math.min(520, ($('#pane').clientWidth || 348) - 36), times: state.meta.hours.map((_, k) => frameMs(k)), t: state.t });
   chartMap = c.iOf;
   return `<div class="chart" id="chart">${c.svg}</div>`;
 }
@@ -1110,31 +1107,6 @@ function renderPane() {
   if (!state.meta) return;
   const p = $('#pane'), top = p.scrollTop;
   p.innerHTML = state.tab === 'places' ? panePlaces() : state.tab === 'offshore' ? paneOffshore() : panePoint();
-  // Keep all original generated data, move only its presentation into a wide card.
-  const daily = $('#dailyPanel'), body = $('#dailyBody');
-  if (daily && body) {
-    const chart = p.querySelector('#chart'), table = p.querySelector('.tbl');
-    const nodes = [];
-    let title = 'Conditions through the day', peak = '';
-    if (state.tab === 'point' && chart) {
-      const heading = p.querySelector('.sub');
-      peak = heading?.querySelector('span')?.textContent || '';
-      heading?.remove();
-      for (const selector of ['#chart', '.key', '.acts', '.note']) { const el = p.querySelector(selector); if (el) nodes.push(el); }
-    } else if (state.tab === 'places' && table) {
-      title = 'Forecast places'; nodes.push(table);
-      const note = p.querySelector('.note'); if (note) nodes.push(note);
-      const hint = document.createElement('p'); hint.className = 'empty'; hint.textContent = 'Choose a place from the forecast table below.'; p.append(hint);
-    } else if (state.tab === 'offshore' && (chart || table)) {
-      title = 'Wind and offshore swell';
-      for (const selector of ['#chart', '.key', '.sub', '.tbl', '.note']) { const el = p.querySelector(selector); if (el) nodes.push(el); }
-    }
-    body.replaceChildren(...nodes);
-    $('#dailyTitle').textContent = title; $('#dailyPeak').textContent = peak;
-    daily.hidden = !nodes.length; $('#dailyJump').hidden = !nodes.length;
-    $('#dailyJump').firstChild.textContent = state.tab === 'point' ? 'View hourly details ' : 'View forecast details ';
-    if (!chart) chartMap = null;
-  }
   p.scrollTop = top;
   const s = state.sel, v = s?.series && !s.land ? valuesAt({ hs: s.series.hs }, state.t) : null;
   $('#grip').innerHTML = `<i></i><span>${s ? `${esc(s.name)}${v?.hs != null ? `: ${U.hs(v.hs, state.units)} ${U.lenUnit(state.units)}` : ''}` : 'Tap the map to read the forecast'}</span>`;
@@ -1293,18 +1265,17 @@ function bindUI() {
   // side panel
   document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { state.tab = b.dataset.tab; setTabs(); renderPane(); $('#pane').scrollTop = 0; } };
   $('#grip').onclick = () => { const p = $('#panel'); p.dataset.sheet = { peek: 'half', half: 'full', full: 'peek' }[p.dataset.sheet]; };
-  const pane = $('#pane'), detailHost = $('#dailyPanel') || pane; let cdrag = false;
-  const chartT = e => { const c = e.target.closest('#chart'); if (!c || !chartMap) return null; const svg = c.querySelector('svg'), r = svg.getBoundingClientRect(); return chartMap((e.clientX - r.left) / r.width * svg.viewBox.baseVal.width); };
-  detailHost.addEventListener('pointerdown', e => { const t = chartT(e); if (t != null) { cdrag = true; setPlaying(false); setTime(Math.round(t)); } });
-  detailHost.addEventListener('pointermove', e => { if (cdrag && e.buttons) { const t = chartT(e); if (t != null && Math.round(t) !== Math.round(state.t)) setTime(Math.round(t)); } else cdrag = false; });
-  $('#app').addEventListener('click', e => {
-    if (!e.target.closest('#pane, #dailyPanel')) return;
+  const pane = $('#pane'); let cdrag = false;
+  const chartT = e => { const c = e.target.closest('#chart'); if (!c || !chartMap) return null; const r = c.getBoundingClientRect(); return chartMap((e.clientX - r.left) / r.width * c.querySelector('svg').viewBox.baseVal.width); };
+  pane.addEventListener('pointerdown', e => { const t = chartT(e); if (t != null) { cdrag = true; setPlaying(false); setTime(Math.round(t)); } });
+  pane.addEventListener('pointermove', e => { if (cdrag && e.buttons) { const t = chartT(e); if (t != null && Math.round(t) !== Math.round(state.t)) setTime(Math.round(t)); } else cdrag = false; });
+  pane.addEventListener('click', e => {
     const row = e.target.closest('tr[data-i]');
     if (row) { const s = state.meta.spots[+row.dataset.i]; pick(s.x, s.y, s, { fly: true }); return; }
     if (e.target.id === 'csvBtn') downloadCsv();
     if (e.target.id === 'copyLink') { clearTimeout(hashTimer); const b = e.target; navigator.clipboard?.writeText(location.href).then(() => { b.textContent = 'Link copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy link to this point'; }, 1600); }, () => { b.textContent = 'Copy the address from your browser'; }); }
   });
-  $('#app').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.closest('tr[data-i]')?.click(); });
+  pane.addEventListener('keydown', e => { if (e.key === 'Enter') e.target.closest('tr[data-i]')?.click(); });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (state.meta) { renderTimeline(); renderPane(); } }, 150); });
 }
 
