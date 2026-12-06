@@ -972,11 +972,18 @@ function renderTimeline() {
   const s = state.meta.stats?.hs_max || [], mx = Math.max(0.01, ...s.filter(v => v != null));
   $('#spark').setAttribute('viewBox', `0 0 ${n - 1} 1`);
   $('#spark').innerHTML = `<path d="M0 1${s.map((v, i) => `L${i} ${(1 - (v || 0) / mx * 0.9).toFixed(3)}`).join('')}L${n - 1} 1Z"/>`;
-  const now = (Date.now() - frameMs(0)) / 3600e3, inRun = now >= 0 && now <= n - 1;
+  const now = nowPos(), inRun = now != null;
   $('#nowMark').hidden = !inRun; $('#nowBtn').hidden = !inRun;
   if (inRun) $('#nowMark').style.left = `${now / (n - 1) * 100}%`;
 }
-function nowIndex() { const now = (Date.now() - frameMs(0)) / 3600e3; return now >= 0 && now <= nFrames() - 1 ? Math.round(now) : null; }
+// position of the current time on the frame axis (fractional index), or null outside the run
+function nowPos() {
+  const t = Date.now(), n = nFrames();
+  if (t < frameMs(0) || t > frameMs(n - 1)) return null;
+  for (let k = 0; k < n - 1; k++) if (t <= frameMs(k + 1)) return k + (t - frameMs(k)) / ((frameMs(k + 1) - frameMs(k)) || 1);
+  return n - 1;
+}
+function nowIndex() { const p = nowPos(); return p == null ? null : Math.round(p); }
 
 let lastTick = 0;
 function playLoop(now) {
