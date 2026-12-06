@@ -13,8 +13,8 @@ const MVT_OFFSET_H = 5; // Maldives Time = UTC+5, no daylight saving
 // `ramp` stops run from low to high. Wave height and power use a stretched
 // (gamma) scale so most of the colours fall on the small waves inside the atoll.
 const RAMPS = {
-  sea: ['#f7fcfd', '#e3f4f2', '#c5e8e2', '#9dd8d3', '#70c3cb', '#4aa8c6', '#3489bc', '#2c6aac', '#2b4d94', '#2a3373', '#221c4d'],
-  period: ['#f7fcfd', '#e3f4f2', '#c5e8e2', '#9dd8d3', '#70c3cb', '#4aa8c6', '#3489bc', '#2c6aac', '#2b4d94', '#2a3373', '#221c4d'],
+  sea: ['#30123b', '#4145ab', '#4675ed', '#39a2fc', '#1bcfd4', '#24eca6', '#61fc6c', '#a4fc3b', '#d1e834', '#f3c63a', '#fe9b2d', '#f36315', '#d93806', '#b11901', '#7a0403'],
+  period: ['#30123b', '#4145ab', '#4675ed', '#39a2fc', '#1bcfd4', '#24eca6', '#61fc6c', '#a4fc3b', '#d1e834', '#f3c63a', '#fe9b2d', '#f36315', '#d93806', '#b11901', '#7a0403'],
   cyclic: ['#3f63c9', '#35a7b8', '#4fb86a', '#d3c63a', '#e58a2e', '#d1495b', '#9a4fb5', '#3f63c9'],
   spread: ['#f4fbef', '#cdebc5', '#93d2a3', '#52b38c', '#2a8f84', '#1f6a78', '#1b4764'],
   power: ['#f7fcfd', '#e3f4f2', '#c5e8e2', '#9dd8d3', '#70c3cb', '#4aa8c6', '#3489bc', '#2c6aac', '#2b4d94', '#2a3373', '#221c4d'],
@@ -887,7 +887,7 @@ function layerRange(id) {
   // they only stretch when a day goes beyond them
   const per = k => { const lo = Math.floor(r[k]?.[0] ?? 4), hi = Math.ceil(r[k]?.[1] ?? 12); return [lo, Math.max(hi, lo + 2)]; };
   switch (id) {
-    case 'hs': return [0, 2.5];
+    case 'hs': return [0, 2];
     case 'tp': return per('tp');
     case 'tm01': return per('tm01');
     case 'dir': return [0, 360];
