@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storm · Raalhu</title>
+<meta name="description" content="Experimental storm sea-state and coastal flooding screening for Maldivian islands.">
+<script>try{const t=localStorage.getItem("raalhu-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/storm.css?v=1">
+<link rel="stylesheet" href="css/storm-nav.css?v=2">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="header-wordmark" href="./" aria-label="Raalhu home"><svg class="raalhu-mark" viewBox="95 -1510 5987 1550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M115 0H464V-610C464 -744 559 -834 688 -834C730 -834 793 -827 826 -816V-1120C797 -1127 760 -1132 727 -1132C604 -1132 506 -1061 466 -914H454V-1118H115Z"/><path d="M1233 20C1388 20 1496 -42 1557 -157H1566V0H1894V-759C1894 -999 1675 -1132 1397 -1132C1117 -1132 941 -1001 897 -810L1213 -769C1232 -839 1297 -884 1394 -884C1489 -884 1546 -840 1546 -763V-759C1546 -690 1470 -676 1281 -660C1055 -641 865 -558 865 -310C865 -89 1018 20 1233 20ZM1339 -211C1255 -211 1195 -251 1195 -326C1195 -400 1253 -444 1356 -459C1421 -469 1509 -484 1549 -505V-398C1549 -288 1456 -211 1339 -211Z"/><path d="M2383 20C2538 20 2646 -42 2707 -157H2716V0H3044V-759C3044 -999 2825 -1132 2547 -1132C2267 -1132 2091 -1001 2047 -810L2363 -769C2382 -839 2447 -884 2544 -884C2639 -884 2696 -840 2696 -763V-759C2696 -690 2620 -676 2431 -660C2205 -641 2015 -558 2015 -310C2015 -89 2168 20 2383 20ZM2489 -211C2405 -211 2345 -251 2345 -326C2345 -400 2403 -444 2506 -459C2571 -469 2659 -484 2699 -505V-398C2699 -288 2606 -211 2489 -211Z"/><path d="M3569 -1490H3220V0H3569Z"/><path d="M4094 -638C4094 -768 4171 -845 4285 -845C4399 -845 4467 -770 4467 -644V0H4816V-712C4816 -965 4663 -1132 4429 -1132C4255 -1132 4147 -1040 4087 -896V-1490H3745V0H4094Z"/><path d="M5379 14C5559 14 5669 -86 5729 -242L5734 0H6062V-1118H5713V-480C5713 -350 5636 -273 5522 -273C5408 -273 5340 -348 5340 -474V-1118H4991V-406C4991 -153 5144 14 5379 14Z"/></g></svg></a>
+    <nav aria-label="Main navigation">
+      <a href="./#forecast">Forecast</a>
+      <details class="nav-drop current" data-storm>
+        <summary>Storm</summary>
+        <div class="nav-menu"><a href="storm.html">LP system</a></div>
+      </details>
+      <a href="about.html">About</a>
+      <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<div class="banner test" id="testBanner" hidden><b>TEST DATA.</b> <span>Synthetic cyclone made to test the system. This is not a forecast.</span></div>
+<div class="banner warn" id="discBanner"><b>Experimental.</b> <span>A research screening of storm waves and coastal water levels. It is not an official warning. Follow the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a> and NDMA for warnings and evacuation advice.</span></div>
+<div class="banner warn" id="tideBanner" hidden><b>No tide tables.</b> <span>Tide was taken as a constant spring high water everywhere, so the water levels are on the high side at low tide.</span></div>
+
+<section class="storm" id="storm">
+  <div class="s-head">
+    <div>
+      <p class="kicker">02 / Storm</p>
+      <h1 id="evName">Storm sea state and surge</h1>
+      <p class="sub" id="evSub">Loading…</p>
+    </div>
+    <div class="controls">
+      <select class="pick" id="evSel" aria-label="Storm event" hidden></select>
+      <div class="seg" role="group" aria-label="Map layer" id="layerSeg">
+        <button data-layer="hs" aria-pressed="true">Waves</button><button data-layer="wind" aria-pressed="false">Wind</button><button data-layer="msl" aria-pressed="false">Pressure</button>
+      </div>
+      <div class="seg" role="group" aria-label="Island colour" id="chanceSeg">
+        <button data-chance="event" aria-pressed="true" title="Highest chance over the whole storm">Whole storm</button><button data-chance="now" aria-pressed="false" title="Chance at the selected time">At this time</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mapbox">
+    <div id="map" role="application" aria-label="Storm map. Click an island for its surge chance, or the sea for the sea state."></div>
+    <div class="maphint" id="mapHint">Click an island or the sea</div>
+    <div class="legend" id="legend"></div>
+    <div class="loading" id="loading">Loading storm data…</div>
+  </div>
+
+  <div>
+    <div class="time">
+      <button class="ib" id="prevBtn" aria-label="Previous time"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+      <button class="ib" id="playBtn" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M5 3v10l8-5z"/></svg></button>
+      <button class="ib" id="nextBtn" aria-label="Next time"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      <input type="range" id="slider" min="0" max="0" value="0" aria-label="Time">
+      <div class="now" id="nowLbl">–</div>
+    </div>
+    <div class="daymarks" id="dayMarks"></div>
+  </div>
+
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</section>
+
+<p class="foot">Raalhu Storm · Maldives Experimental Wave Forecast System (MEWFS) · Research Development Office, The Maldives National University. Waves: SWAN. Forcing: NOAA GFS / GEFS / GFS-Wave or ECMWF open data. Islands © OpenStreetMap contributors. Map imagery © Esri.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/storm.js?v=3"></script>
+<script src="js/storm-nav.js?v=1"></script>
+</body>
+</html>
