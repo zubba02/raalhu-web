@@ -1,0 +1,1 @@
+(window.RAALHU_DATA=window.RAALHU_DATA||{})["storm/2026-12-storm/nest_x_rah_gili_maldives_f015"]={"png":"iVBORw0KGgoAAAANSUhEUgAAAEUAAABGCAIAAAAVe87QAAAAVElEQVR42u3PAQ0AAAgDoGv/zM4azkEDavJKx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx+e6BTeaAYrMdkPdAAAAAElFTkSuQmCC"};
