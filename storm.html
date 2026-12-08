@@ -80,6 +80,56 @@
 @media(prefers-reduced-motion:no-preference){.storm-search-results:not([hidden]){animation:stormSearchOpen .2s cubic-bezier(.2,.75,.2,1) both;}.storm-search-option{transition:background-color .15s;}@keyframes stormSearchOpen{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}}
 @media(max-width:600px){.storm-location-control{padding:9px 9px 8px;}.storm-search-results{left:9px;right:9px;top:57px;}.storm-search-field input{font-size:16px;}.storm-search-reset{padding:0 9px;}.storm-search-reset span{display:none;}.storm-search-reset{width:44px;flex:0 0 44px;}.storm-search-kind{font-size:10px;}}
 </style>
+<style id="storm-clean-v2">
+
+/* Clean storm workspace: a map-first layout, readable numbers, and progressive disclosure. */
+.storm-page .storm-main{max-width:1400px;padding-top:24px;}
+.storm-page .storm-intro{margin-bottom:12px;}
+.storm-page .storm-intro h1{font-size:clamp(27px,3vw,38px);}
+.storm-page .storm{padding:0;background:transparent;border:0;box-shadow:none;gap:14px;margin-top:18px;}
+.storm-page .s-head{padding:0 0 13px;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);}
+.storm-page .s-head h2{font-size:clamp(21px,2.3vw,29px);font-weight:550;}
+.storm-page .s-head .sub{font-size:11px;line-height:1.45;}
+.storm-page .controls{gap:10px;}
+.storm-page .storm-map-heading,.storm-page .storm-panel-heading{padding:10px 14px;border-bottom:1px solid var(--line2);}
+.storm-page .storm-panel-heading h2{font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink2);}
+.storm-page .storm-location-control{padding:9px 12px;border-bottom:1px solid var(--line2);}
+.storm-page .storm-search-field input{background:var(--page);}
+.storm-page .storm-search-results{left:12px;right:12px;top:57px;}
+.storm-page .storm-search-reset{background:var(--page);}
+.storm-page .legend{padding:10px 12px;}
+.storm-page .legend .bar{height:6px;}
+.storm-page .legend .chips{gap:4px 10px;}
+.storm-page .panel{padding:15px;}
+.storm-page .panel h2{font-size:clamp(22px,2.1vw,27px);}
+.storm-page .panel h3{font-size:13px;margin:17px 0 8px;}
+.storm-page .panel .counts,.storm-page .panel .meters,.storm-page .panel .facts{gap:7px;margin:9px 0 12px;}
+.storm-page .panel .counts div,.storm-page .panel .fact,.storm-page .panel .meter{border:0;background:var(--raise);border-radius:8px;padding:10px 11px;}
+.storm-page .panel .counts b{font-size:26px;margin-bottom:0;}
+.storm-page .panel .list li{padding:9px 2px;gap:7px;min-height:46px;}
+.storm-page .panel .list .nm{font-size:13px;font-weight:550;}
+.storm-page .panel .list .nm small{font-size:11px;font-weight:400;}
+.storm-page .panel .list .pc{font-size:15px;}
+.storm-page .panel .list .dot{width:8px;height:8px;flex-basis:8px;}
+.storm-page .panel .storm-detail{border-top:1px solid var(--line2);margin:0;padding:0;}
+.storm-page .panel .storm-detail>summary,.storm-page .panel details.how>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:43px;padding:11px 2px;color:var(--ink);font:550 13px/1.4 var(--font);margin:0;}
+.storm-page .panel .storm-detail>summary::-webkit-details-marker,.storm-page .panel details.how>summary::-webkit-details-marker{display:none;}
+.storm-page .panel .storm-detail>summary::after,.storm-page .panel details.how>summary::after{content:'';width:7px;height:7px;border:solid var(--ink3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 4px 0;flex:none;transition:transform .18s;}
+.storm-page .panel .storm-detail[open]>summary::after,.storm-page .panel details.how[open]>summary::after{transform:rotate(225deg);margin-bottom:0;}
+.storm-page .panel .storm-detail>summary:hover,.storm-page .panel details.how>summary:hover{color:var(--sea);}
+.storm-page .panel .storm-detail[open]{padding-bottom:10px;}
+.storm-page .panel details.how{border-top:1px solid var(--line2);}
+.storm-page .panel .note{background:none;border-left:2px solid var(--line);border-radius:0;padding:2px 0 2px 10px;margin:10px 0;font-size:12px;}
+.storm-page .panel .coverage-note{font-size:11px;color:var(--ink3);margin:3px 0 12px;}
+.storm-page .panel .peak-note{font-size:12px;color:var(--ink2);line-height:1.6;margin:9px 0;}
+.storm-page .panel .chart{background:var(--page);border:0;}
+.storm-page .panel .keys{line-height:1.45;}
+.storm-page .panel .storm-detail .list{max-height:none;overflow:visible;}
+@media(min-width:961px){.storm-page .storm{grid-template-columns:minmax(0,1.95fr) minmax(290px,1fr);}.storm-page .mapbox{height:clamp(420px,42vw,620px);}}
+@media(max-width:960px){.storm-page .s-head{grid-template-columns:minmax(0,1fr);}.storm-page .panel .list{max-height:none;overflow:visible;}}
+@media(max-width:600px){.storm-page .storm-main{padding-top:17px;}.storm-page .storm{gap:10px;margin-top:14px;}.storm-page .s-head{gap:10px;padding-bottom:10px;}.storm-page .controls{gap:7px;}.storm-page .storm-location-control{padding:8px;}.storm-page .storm-search-results{left:8px;right:8px;top:54px;}.storm-page .panel{padding:12px;}.storm-page .panel .counts b{font-size:25px;}.storm-page .panel .facts{grid-template-columns:repeat(3,minmax(0,1fr));}.storm-page .panel .fact{padding:8px 6px;}.storm-page .panel .fact b{font-size:18px;}.storm-page .panel .fact span{font-size:10px;}.storm-page .panel .meter .val{font-size:29px;}}
+@media(prefers-reduced-motion:reduce){.storm-page .panel summary::after{transition:none!important;}}
+</style>
 </head>
 <body class="storm-page">
 <header class="site-header">
@@ -98,15 +148,14 @@
 </header>
 
 <main class="storm-main content-width">
-  <div class="storm-intro"><div><h1>Storm forecast</h1><p>Experimental sea state &amp; coastal flooding screening · Maldives</p></div></div>
+  <div class="storm-intro"><div><h1>Storm forecast</h1><p>Maldives · Waves, wind &amp; coastal flooding</p></div></div>
 <div class="banner test" id="testBanner" hidden><b>TEST DATA.</b> <span>Synthetic cyclone made to test the system. This is not a forecast.</span></div>
-<div class="banner warn" id="discBanner"><b>Experimental.</b> <span>A research screening of storm waves and coastal water levels. It is not an official warning. Follow the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a> and NDMA for warnings and evacuation advice.</span></div>
+<div class="banner warn" id="discBanner"><b>Experimental.</b> <span>Not an official warning. Follow the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a> and NDMA for safety and evacuation advice.</span></div>
 <div class="banner warn" id="tideBanner" hidden><b>No tide tables.</b> <span>Tide was taken as a constant spring high water everywhere, so the water levels are on the high side at low tide.</span></div>
 
 <section class="storm" id="storm">
   <div class="s-head">
     <div>
-      <p class="kicker">02 / Storm</p>
       <h2 id="evName">Storm sea state and surge</h2>
       <p class="sub" id="evSub">Loading…</p>
     </div>
@@ -115,15 +164,15 @@
       <div class="control-group"><span class="control-label">Map layer</span><div class="seg" role="group" aria-label="Map layer" id="layerSeg">
         <button data-layer="hs" aria-pressed="true">Waves</button><button data-layer="wind" aria-pressed="false">Wind</button><button data-layer="msl" aria-pressed="false">Pressure</button>
       </div></div>
-      <div class="control-group"><span class="control-label">Island chance</span><div class="seg" role="group" aria-label="Island colour" id="chanceSeg">
-        <button data-chance="event" aria-pressed="true" title="Highest chance over the whole storm">Whole storm</button><button data-chance="now" aria-pressed="false" title="Chance at the selected time">At this time</button>
+      <div class="control-group"><span class="control-label">Flooding / overwash chance</span><div class="seg" role="group" aria-label="Island colour" id="chanceSeg">
+        <button data-chance="event" aria-pressed="true" title="Highest chance over the whole storm">Whole storm</button><button data-chance="now" aria-pressed="false" title="Chance at the selected time">Selected time</button>
       </div></div>
     </div>
   </div>
 
   <div class="storm-map-column">
   <section class="storm-map-card" aria-label="Storm map workspace">
-    <div class="storm-map-heading"><h2>Storm map</h2><div class="maphint" id="mapHint">Click an island or the sea</div></div>
+    <div class="storm-map-heading"><h2>Storm map</h2><div class="maphint" id="mapHint">Select a location</div></div>
   <div class="storm-location-control" id="stormLocationControl">
       <div class="storm-search-row">
         <div class="storm-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="stormLocationSearch" type="search" role="combobox" aria-label="Search island or atoll" aria-controls="stormLocationResults" aria-expanded="false" aria-autocomplete="list" placeholder="Search island or atoll…" autocomplete="off" spellcheck="false" disabled></div>
@@ -154,7 +203,7 @@
   </section>
   </div>
 
-  <aside class="storm-insights" aria-label="Storm insights"><div class="storm-panel-heading"><h2>Location insights</h2></div><div class="panel" id="panel" aria-live="polite"></div></aside>
+  <aside class="storm-insights" aria-label="Storm insights"><div class="storm-panel-heading"><h2>Insights</h2></div><div class="panel" id="panel" aria-live="polite"></div></aside>
 </section>
 </main>
 
@@ -162,7 +211,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="js/storm-search.js?v=1"></script>
-<script src="js/storm.js?v=location-search1"></script>
+<script src="js/storm.js?v=clean2"></script>
 <script src="js/storm-nav.js?v=1"></script>
 <script>
 /* Interface-only enhancement; storm.js retains control of data and map redraws. */
