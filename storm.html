@@ -233,7 +233,7 @@
 @media(max-height:500px) and (orientation:landscape) and (max-width:1100px){.storm-page .mapbox{height:320px;}.storm-page .storm-search-results{max-height:45dvh;}}
 
 </style>
-<script defer src="js/raalhu-analytics.js?v=1"></script>
+<script defer src="js/raalhu-analytics.js?v=2"></script>
 </head>
 <body class="storm-page">
 <header class="site-header">
@@ -332,5 +332,6 @@ document.querySelectorAll('details.nav-drop').forEach(d=>d.addEventListener('key
 <script>
 (()=>{const panel=document.getElementById('panel');if(!panel)return;panel.tabIndex=0;panel.setAttribute('aria-label','Storm overview and selected location details');function sync(){panel.querySelectorAll('.list').forEach(list=>{list.tabIndex=0;list.setAttribute('aria-label','Highest chance islands');});}new MutationObserver(sync).observe(panel,{childList:true,subtree:true});sync();})();
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "df9f7934b2b841af8f23d47ba005a438"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
