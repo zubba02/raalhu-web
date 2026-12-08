@@ -600,5 +600,12 @@ async function start() {
   catch (e) { console.error(e); $('#loading').textContent = 'Could not load the storm data.'; }
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+/* Raalhu location search bridge v1 */
+function startWithLocationSearch() {
+  if (typeof window.installRaalhuStormSearch === 'function') {
+    window.installRaalhuStormSearch({state, map: () => map, selectIsland: isl => selectIsland(isl, false), overview});
+  }
+  start();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWithLocationSearch); else startWithLocationSearch();
 })();
