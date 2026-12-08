@@ -69,6 +69,17 @@
 .storm-page .panel .list:focus-visible,.storm-page .storm-insights>.panel:focus-visible{outline:2px solid var(--sea);outline-offset:-2px;}
 @media(max-width:960px){.storm-page .storm-insights{contain:none;}.storm-page .panel .list{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent;}}
 </style>
+<style id="storm-location-search-v1">
+.storm-page .storm-map-card{overflow:visible;position:relative;}.storm-page .storm-map-heading{border-radius:10px 10px 0 0;}.storm-page .legend{border-radius:0 0 10px 10px;}
+.storm-location-control{position:relative;padding:10px 13px 9px;background:var(--surface);border-bottom:1px solid var(--line);z-index:20;min-width:0;}
+.storm-search-row{display:flex;gap:8px;align-items:stretch;min-width:0;}.storm-search-field{flex:1;position:relative;min-width:0;}.storm-search-field>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--ink3);pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;}
+.storm-search-field input{display:block;width:100%;min-width:0;height:44px;padding:9px 10px 9px 37px;font:500 14px/1.35 var(--font);background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:8px;appearance:none;}.storm-search-field input::placeholder{color:var(--ink3);}.storm-search-field input:focus{outline:2px solid var(--sea);outline-offset:-1px;}.storm-search-field input:disabled,.storm-search-reset:disabled{opacity:.6;cursor:default;}
+.storm-search-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--raise);color:var(--ink);font:500 12px/1.3 var(--font);white-space:nowrap;cursor:pointer;touch-action:manipulation;}.storm-search-reset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}.storm-search-reset:hover:not(:disabled){background:var(--sea-soft);color:var(--sea);}
+.storm-search-status{font:400 11px/1.45 var(--font);color:var(--ink3);margin:6px 1px 0;overflow-wrap:anywhere;}.storm-search-results{position:absolute;left:13px;right:13px;top:58px;z-index:40;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--glass,var(--surface));box-shadow:0 14px 28px #0003;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-height:min(340px,45svh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;}.storm-search-results[hidden]{display:none!important;}
+.storm-search-option{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;min-height:48px;border-radius:6px;cursor:pointer;}.storm-search-option:hover,.storm-search-option[aria-selected=true]{background:var(--sea-soft);}.storm-search-option-text{display:grid;gap:3px;min-width:0;}.storm-search-option strong{font:550 14px/1.3 var(--font);color:var(--ink);overflow-wrap:anywhere;}.storm-search-option small{font:400 11px/1.4 var(--font);color:var(--ink3);overflow-wrap:anywhere;}.storm-search-kind{font:500 10px/1.2 var(--font);color:var(--sea);white-space:nowrap;}.storm-search-empty{padding:10px;font:400 12px/1.4 var(--font);color:var(--ink3);}
+@media(prefers-reduced-motion:no-preference){.storm-search-results:not([hidden]){animation:stormSearchOpen .2s cubic-bezier(.2,.75,.2,1) both;}.storm-search-option{transition:background-color .15s;}@keyframes stormSearchOpen{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}}
+@media(max-width:600px){.storm-location-control{padding:9px 9px 8px;}.storm-search-results{left:9px;right:9px;top:57px;}.storm-search-field input{font-size:16px;}.storm-search-reset{padding:0 9px;}.storm-search-reset span{display:none;}.storm-search-reset{width:44px;flex:0 0 44px;}.storm-search-kind{font-size:10px;}}
+</style>
 </head>
 <body class="storm-page">
 <header class="site-header">
@@ -113,6 +124,14 @@
   <div class="storm-map-column">
   <section class="storm-map-card" aria-label="Storm map workspace">
     <div class="storm-map-heading"><h2>Storm map</h2><div class="maphint" id="mapHint">Click an island or the sea</div></div>
+  <div class="storm-location-control" id="stormLocationControl">
+      <div class="storm-search-row">
+        <div class="storm-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="stormLocationSearch" type="search" role="combobox" aria-label="Search island or atoll" aria-controls="stormLocationResults" aria-expanded="false" aria-autocomplete="list" placeholder="Search island or atoll…" autocomplete="off" spellcheck="false" disabled></div>
+        <button id="stormLocationReset" class="storm-search-reset" type="button" aria-label="Reset to full storm map" title="Reset map view" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg><span>Reset view</span></button>
+      </div>
+      <div id="stormLocationResults" class="storm-search-results" role="listbox" aria-label="Matching locations" hidden></div>
+      <p id="stormLocationStatus" class="storm-search-status" role="status">Location search is available when storm data loads.</p>
+    </div>
   <div class="mapbox">
     <div id="map" role="application" aria-label="Storm map. Click an island for its surge chance, or the sea for the sea state."></div>
     <div class="loading" id="loading">Loading storm data…</div>
@@ -142,7 +161,8 @@
 <footer class="site-footer compact-footer"><div class="content-width"><div class="footer-line"><a class="footer-brand" href="./" aria-label="Raalhu home"><svg class="raalhu-mark" viewBox="95 -1510 5987 1550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M115 0H464V-610C464 -744 559 -834 688 -834C730 -834 793 -827 826 -816V-1120C797 -1127 760 -1132 727 -1132C604 -1132 506 -1061 466 -914H454V-1118H115Z"/><path d="M1233 20C1388 20 1496 -42 1557 -157H1566V0H1894V-759C1894 -999 1675 -1132 1397 -1132C1117 -1132 941 -1001 897 -810L1213 -769C1232 -839 1297 -884 1394 -884C1489 -884 1546 -840 1546 -763V-759C1546 -690 1470 -676 1281 -660C1055 -641 865 -558 865 -310C865 -89 1018 20 1233 20ZM1339 -211C1255 -211 1195 -251 1195 -326C1195 -400 1253 -444 1356 -459C1421 -469 1509 -484 1549 -505V-398C1549 -288 1456 -211 1339 -211Z"/><path d="M2383 20C2538 20 2646 -42 2707 -157H2716V0H3044V-759C3044 -999 2825 -1132 2547 -1132C2267 -1132 2091 -1001 2047 -810L2363 -769C2382 -839 2447 -884 2544 -884C2639 -884 2696 -840 2696 -763V-759C2696 -690 2620 -676 2431 -660C2205 -641 2015 -558 2015 -310C2015 -89 2168 20 2383 20ZM2489 -211C2405 -211 2345 -251 2345 -326C2345 -400 2403 -444 2506 -459C2571 -469 2659 -484 2699 -505V-398C2699 -288 2606 -211 2489 -211Z"/><path d="M3569 -1490H3220V0H3569Z"/><path d="M4094 -638C4094 -768 4171 -845 4285 -845C4399 -845 4467 -770 4467 -644V0H4816V-712C4816 -965 4663 -1132 4429 -1132C4255 -1132 4147 -1040 4087 -896V-1490H3745V0H4094Z"/><path d="M5379 14C5559 14 5669 -86 5729 -242L5734 0H6062V-1118H5713V-480C5713 -350 5636 -273 5522 -273C5408 -273 5340 -348 5340 -474V-1118H4991V-406C4991 -153 5144 14 5379 14Z"/></g></svg></a><nav class="footer-nav" aria-label="Footer navigation"><a href="./#forecast">Forecast</a><a href="about.html">About</a><a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Official forecasts ↗</a></nav></div><p class="footer-note">Experimental forecast. Not for safety-critical decisions. <a href="#discBanner">Disclaimer</a></p><details class="footer-credits"><summary>Model &amp; map credits</summary><p class="foot">Raalhu Storm · Maldives Experimental Wave Forecast System (MEWFS) · Waves: SWAN Run Locally. Forcing: NOAA GFS / GEFS / GFS-Wave or ECMWF open data. Islands © OpenStreetMap contributors. Map imagery © Esri.</p></details></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="js/storm.js?v=3"></script>
+<script src="js/storm-search.js?v=1"></script>
+<script src="js/storm.js?v=location-search1"></script>
 <script src="js/storm-nav.js?v=1"></script>
 <script>
 /* Interface-only enhancement; storm.js retains control of data and map redraws. */
