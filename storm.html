@@ -52,6 +52,23 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.storm-page #themeBtn .theme-icon g{transition:none;}}
 
 </style>
+<link rel="stylesheet" href="css/storm-nav.css?v=3">
+<style id="storm-aligned-v2">
+/* On desktop, the map determines the shared row height. The timeline spans both columns. */
+@media(min-width:961px){
+ .storm-page .storm{grid-template-areas:'head head' 'map panel' 'time time';grid-template-rows:auto auto auto;align-items:start;}
+ .storm-page .storm-map-column{display:contents;}
+ .storm-page .storm-map-card{grid-area:map;min-width:0;}
+ .storm-page .storm-timeline{grid-area:time;min-width:0;}
+ .storm-page .storm-insights{grid-area:panel;align-self:stretch;min-height:0;contain:size;display:flex;flex-direction:column;overflow:hidden;}
+ .storm-page .storm-panel-heading{flex:none;}
+ .storm-page .storm-insights>.panel{flex:1 1 0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent;}
+}
+/* On narrow screens, keep page scrolling natural; only the long rankings scroll. */
+.storm-page .panel .list{max-height:none;overflow:visible;}
+.storm-page .panel .list:focus-visible,.storm-page .storm-insights>.panel:focus-visible{outline:2px solid var(--sea);outline-offset:-2px;}
+@media(max-width:960px){.storm-page .storm-insights{contain:none;}.storm-page .panel .list{max-height:320px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent;}}
+</style>
 </head>
 <body class="storm-page">
 <header class="site-header">
@@ -138,6 +155,9 @@ b.addEventListener('click',()=>{if(typeof b.onclick==='function')return;const mo
 addEventListener('pageshow',()=>{try{const mode=localStorage.getItem('raalhu-theme');if((mode==='light'||mode==='dark')&&mode!==root.dataset.theme)b.click();}catch{}sync();});
 addEventListener('storage',e=>{if(e.key==='raalhu-theme'&&(e.newValue==='light'||e.newValue==='dark')&&e.newValue!==root.dataset.theme)b.click();});
 document.querySelectorAll('details.nav-drop').forEach(d=>d.addEventListener('keydown',e=>{if(e.key==='Escape'){d.open=false;d.querySelector('summary').focus();}}));sync();})();
+</script>
+<script>
+(()=>{const panel=document.getElementById('panel');if(!panel)return;panel.tabIndex=0;panel.setAttribute('aria-label','Storm overview and selected location details');function sync(){panel.querySelectorAll('.list').forEach(list=>{list.tabIndex=0;list.setAttribute('aria-label','Highest chance islands');});}new MutationObserver(sync).observe(panel,{childList:true,subtree:true});sync();})();
 </script>
 </body>
 </html>
