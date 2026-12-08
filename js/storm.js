@@ -369,21 +369,25 @@ function overview() {
   const nRough = isl.filter(i => i.mode !== 'nest').length;
   const top = [...isl].sort((a, b) => b.co - a.co).slice(0, 25);
   const nEns = M.ensemble_size, runs = M.members.length;
+  const row = i => `<li data-id="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}: ${pct(i.co)} modelled overwash chance"><span class="dot" style="background:${classCol(i.co)}"></span>
+      <span class="nm">${esc(i.name)}<small>${i.mode !== 'nest' ? 'Rough · ' : ''}${esc(M.atolls[i.atoll]?.name || 'Outside atoll boxes')} · ${fmt(i.hs)} m waves</small></span><span class="pc">${pct(i.co)}</span></li>`;
   $('#panel').innerHTML = `
     <h2>Storm overview</h2>
-    <p class="muted">${esc(M.window[0])} → ${esc(M.window[1])} (Maldives time) · forecast cycle ${esc(M.cycle.slice(0, 13).replace('T', ' '))}Z</p>
-    <h3>Islands by chance of flooding or overwash</h3>
-    <p class="muted" style="margin:0 0 4px">${nRough ? `${isl.length - nRough} islands from the detailed atoll grids; ${nRough} rough estimates (hollow circles on the map).` : ''}</p>
+    <p class="muted">Modelled flooding / overwash chance · whole storm</p>
     <div class="counts">${CLASSES.map(([, n], i) => `<div><b style="color:${cssVar(CLASS_VAR[i])}">${counts[i]}</b><span>${n}</span></div>`).join('')}</div>
-    <h3>Highest chance</h3>
-    <ul class="list">${top.map(i => `<li data-id="${i.id}"><span class="dot" style="background:${classCol(i.co)}"></span>
-      <span class="nm">${esc(i.name)}<small>${i.mode !== 'nest' ? 'rough · ' : ''}${esc(M.atolls[i.atoll]?.name || 'Outside atoll boxes')} · peak ${tLabel(i.pt, true)} · waves ${fmt(i.hs)} m</small></span>
-      <span class="pc">${pct(i.co)}</span></li>`).join('')}</ul>
+    ${nRough ? `<p class="coverage-note">${nRough} rough estimates (hollow circles on map).</p>` : ''}
+    <h3>Highest overwash chance</h3>
+    <ul class="list">${top.slice(0,5).map(row).join('')}</ul>
+    ${top.length>5 ? `<details class="storm-detail"><summary>View ${top.length-5} more islands</summary><ul class="list">${top.slice(5).map(row).join('')}</ul></details>` : ''}
+    <details class="storm-detail"><summary>Model information</summary>
+    <p class="muted">${esc(M.window[0])} → ${esc(M.window[1])} (Maldives time) · forecast cycle ${esc(M.cycle.slice(0, 13).replace('T', ' '))}Z</p>
+    <p class="muted">${isl.length-nRough} islands from detailed atoll grids; ${nRough} rough estimates.</p>
     <div class="note">Waves from SWAN: a ${M.regional.dx.toFixed(2)}° grid over the region, with detailed atoll grids (dashed boxes) where the storm is strongest.
-      ${runs} model runs${nEns ? ` stand for a ${nEns}-member ensemble` : ''}; the chance combines the spread of the storm's track and strength with the uncertain height of each island (taken as ${M.surge.crest[0]}–${M.surge.crest[1]} m above mean sea level).</div>
+      ${runs} model runs${nEns ? ` stand for a ${nEns}-member ensemble` : ''}; the chance combines the spread of the storm's track and strength with the uncertain height of each island (taken as ${M.surge.crest[0]}–${M.surge.crest[1]} m above mean sea level).</div></details>
     ${howItWorks()}`;
-  $('#panel').querySelectorAll('li[data-id]').forEach(li => li.onclick = () => {
-    const i = state.islands.find(q => q.id === li.dataset.id); selectIsland(i, true);
+  $('#panel').querySelectorAll('li[data-id]').forEach(li => {
+    li.onclick = () => { const i = state.islands.find(q => q.id === li.dataset.id); if(i) selectIsland(i, true); };
+    li.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') {e.preventDefault();li.click();} };
   });
 }
 function howItWorks() {
@@ -430,6 +434,8 @@ function rose(sectors) {
 }
 function renderIsland(isl, d) {
   const M = state.meta, s = d.series, T = M.times;
+  const priorOpen = new Set(Array.from($('#panel').querySelectorAll('details[data-detail][open]'), el => el.dataset.detail));
+  const detail = (key, title) => `<details class="storm-detail" data-detail="${key}"${priorOpen.has(key) ? ' open' : ''}><summary>${title}</summary>`;
   const peakOwl = Math.max(...s.owl), ymax = Math.max(M.surge.crest[1] + 0.3, Math.max(...s.owl_hi) + 0.2);
   const ymin = Math.min(0, ...s.tide) - 0.1;
   const c1 = s.tide.map((v, i) => v + s.ib[i]), c2 = c1.map((v, i) => v + s.wset[i]), c3 = c2.map((v, i) => v + s.vset[i]);
@@ -445,29 +451,34 @@ function renderIsland(isl, d) {
   $('#panel').innerHTML = `
     <button class="back">← All islands</button>
     <h2>${esc(isl.name)}<span class="badge">${isl.mode === 'nest' ? 'atoll model' : 'regional only'}</span></h2>
-    <p class="muted">${esc(M.atolls[isl.atoll]?.name || '')}${d.area_km2 ? ` · ${(+d.area_km2).toFixed(2)} km²` : ''} · tide: ${esc(d.tide_station)}</p>
-    <div class="meters">${meter('Chance of overwash by waves', isl.co)}${meter('Chance of still-water flooding', isl.cf)}</div>
-    <p class="muted" style="margin:6px 0 0">Highest at ${tLabel(isl.pt)} on the <b>${worst.sector}</b> (${worst.side}) side. Peak overwash level ${fmt(peakOwl, 2)} m vs island crest ${d.crest[0]}–${d.crest[1]} m.</p>
+    <p class="muted">${esc(M.atolls[isl.atoll]?.name || '')} · Whole storm</p>
+    ${isl.mode !== 'nest' ? '<p class="coverage-note">Regional grid only — rough estimate.</p>' : ''}
+    <div class="meters">${meter('Wave overwash chance', isl.co)}${meter('Still-water flooding chance', isl.cf)}</div>
+    <p class="peak-note"><b>Peak:</b> ${tLabel(isl.pt)} · ${worst.sector} (${worst.side})<br>Overwash ${fmt(peakOwl, 2)} m · crest ${d.crest[0]}–${d.crest[1]} m</p>
     <h3>At the selected time</h3><div id="nowBox">${state.sel.render()}</div>
-    <h3>Sea state near the island</h3>
+    ${detail('sea','Waves &amp; wind')}
     <div class="keys"><span><i style="background:#3fa4ff"></i>Waves, ocean side (m)</span>${lag ? '<span><i style="background:#8dd5c5"></i>Waves, lagoon side (m)</span>' : ''}<span><i style="background:#f5a53a"></i>Wind (m/s, right axis)</span></div>
     ${chart({ times: T, y0: 0, y1: hsMax, y2: { min: 0, max: wMax }, lines: [
       { y: s.hs_ocean, color: '#3fa4ff', w: 2.2 }, ...(lag ? [{ y: s.hs_lagoon, color: '#8dd5c5', w: 2 }] : []),
       { y: s.wind, color: '#f5a53a', axis2: true, dash: '4 3' }] })}
-    <h3>Water level at the worst zone (m above mean sea level)</h3>
+    </details>
+    ${detail('water','Water levels')}<p class="muted">Worst zone · metres above mean sea level</p>
     <div class="keys"><span><i style="background:#4675ed"></i>Tide (highest in each 3 h)</span><span><i style="background:#9a4fb5"></i>Low pressure</span><span><i style="background:#24b3a0"></i>Wind set-up</span><span><i style="background:#f3c63a"></i>Wave set-up</span><span><i style="background:#d42a2a"></i>Overwash level (band = model spread)</span></div>
     ${chart({ times: T, y0: ymin, y1: ymax, h: 200, hband: d.crest,
       areas: [{ lo: s.tide.map(() => 0), hi: s.tide, color: '#4675ed' }, { lo: s.tide, hi: c1, color: '#9a4fb5' }, { lo: c1, hi: c2, color: '#24b3a0' }, { lo: c2, hi: c3, color: '#f3c63a' }],
       bands: [{ lo: s.owl_lo, hi: s.owl_hi, color: '#d42a2a', op: 0.18 }],
       lines: [{ y: s.swl, color: 'var(--ink)', w: 1.2 }, { y: s.owl, color: '#d42a2a', w: 2.2 }] })}
-    <h3>Coast zones</h3>
+    </details>
+    ${detail('coast','Coast zones')}
     <div class="rosewrap">${rose(d.sectors)}<div class="zl">Colour = chance of overwash for that side of the island over the whole storm. <b>L</b> = lagoon side.<br>
       ${d.sectors.map(z => `${z.sector}: ${pct(z.chance)} · ${fmt(z.hs_peak)} m waves${z.reef_width_m ? ` · reef ${z.reef_width_m} m` : ''}`).join('<br>')}</div></div>
-    <h3>3-hourly values</h3>
+    </details>
+    ${detail('table','3-hourly values')}
     <div class="tblwrap"><table class="tbl"><thead><tr><th>Time (MVT)</th><th>Waves</th><th>Wind</th><th>Tide</th><th>Still</th><th>Overwash</th><th>Chance</th></tr></thead><tbody>
     ${T.map((t, i) => `<tr data-t="${i}"><td>${tLabel(t, true)}</td><td>${fmt(s.hs_ocean[i])}</td><td>${fmt(s.wind[i], 0)}</td><td>${fmt(s.tide[i], 2)}</td><td>${fmt(s.swl[i], 2)}</td><td>${fmt(s.owl[i], 2)}</td><td style="color:${classCol(s.chance_over[i])}">${pct(s.chance_over[i])}</td></tr>`).join('')}
-    </tbody></table></div>
+    </tbody></table></div></details>
     ${isl.mode !== 'nest' ? '<div class="note">This island is outside the detailed atoll grids for this storm, so its waves come from the coarser regional grid. Treat the numbers as rough.</div>' : ''}
+    ${detail('source','Location information')}<p class="muted">${d.area_km2 ? `Area: ${(+d.area_km2).toFixed(2)} km² · ` : ''}Tide: ${esc(d.tide_station)}</p></details>
     ${howItWorks()}`;
   $('#panel .back').onclick = overview;
   $('#panel').querySelectorAll('tr[data-t]').forEach(tr => tr.onclick = () => setTime(+tr.dataset.t));
@@ -509,13 +520,13 @@ function showPoint(ll) {
   $('#panel').innerHTML = `<button class="back">← All islands</button>
     <h2>Sea state at ${ll.lat.toFixed(3)}°, ${ll.lng.toFixed(3)}°</h2><p class="muted">From the ${esc(src)} (most likely storm track).</p>
     <h3>At the selected time</h3><div id="nowBox">${state.sel.render()}</div>
-    <h3>Through the storm</h3>
+    <details class="storm-detail"><summary>Waves &amp; wind</summary>
     <div class="keys"><span><i style="background:#3fa4ff"></i>Wave height (m)</span><span><i style="background:#f5a53a"></i>Wind (m/s, right axis)</span></div>
     ${chart({ times: M.times, y0: 0, y1: hsMax, y2: { min: 0, max: wMax }, lines: [{ y: hs, color: '#3fa4ff', w: 2.2 }, { y: wind, color: '#f5a53a', axis2: true, dash: '4 3' }] })}
-    <div class="keys"><span><i style="background:#9a4fb5"></i>Pressure (hPa)</span></div>
+    </details><details class="storm-detail"><summary>Pressure (hPa)</summary>
     ${chart({ times: M.times, y0: Math.floor(Math.min(...msl.filter(isFinite)) - 2), y1: Math.ceil(Math.max(...msl.filter(isFinite)) + 1), h: 120, lines: [{ y: msl, color: '#9a4fb5', w: 2 }] })}
-    <h3>3-hourly values</h3><div class="tblwrap"><table class="tbl"><thead><tr><th>Time (MVT)</th><th>Waves</th><th>Period</th><th>From</th><th>Wind</th><th>hPa</th></tr></thead><tbody>
-    ${M.times.map((t, i) => `<tr data-t="${i}"><td>${tLabel(t, true)}</td><td>${fmt(hs[i])}</td><td>${fmt(tm[i])}</td><td>${fmt(wd[i], 0)}°</td><td>${fmt(wind[i], 0)}</td><td>${fmt(msl[i], 0)}</td></tr>`).join('')}</tbody></table></div>`;
+    </details><details class="storm-detail"><summary>3-hourly values</summary><div class="tblwrap"><table class="tbl"><thead><tr><th>Time (MVT)</th><th>Waves</th><th>Period</th><th>From</th><th>Wind</th><th>hPa</th></tr></thead><tbody>
+    ${M.times.map((t, i) => `<tr data-t="${i}"><td>${tLabel(t, true)}</td><td>${fmt(hs[i])}</td><td>${fmt(tm[i])}</td><td>${fmt(wd[i], 0)}°</td><td>${fmt(wind[i], 0)}</td><td>${fmt(msl[i], 0)}</td></tr>`).join('')}</tbody></table></div></details>`;
   $('#panel .back').onclick = () => { state.pin?.remove(); overview(); };
   $('#panel').querySelectorAll('tr[data-t]').forEach(tr => tr.onclick = () => setTime(+tr.dataset.t));
   wireCharts($('#panel'));
@@ -582,7 +593,7 @@ async function start() {
   $('#themeBtn').onclick = () => {
     const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = t; try { localStorage.setItem('raalhu-theme', t); } catch { }
-    drawLegend(); drawIslands(); if (state.sel?.isl) renderIsland(state.sel.isl, state.details[state.sel.isl.atoll || 'other'][state.sel.id]);
+    drawLegend(); drawIslands(); if (state.sel?.isl) { const d = state.details[state.sel.isl.atoll || 'other']?.[state.sel.id]; if(d) renderIsland(state.sel.isl, d); }
   };
   let idx;
   try { idx = await getData('storm/index'); }
