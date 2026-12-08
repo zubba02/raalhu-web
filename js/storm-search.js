@@ -61,6 +61,7 @@
     }
     function fit(bounds,maxZoom){const map=engine.map();if(!map)return;map.stop();const opt={padding:[30,30],maxZoom,duration:.8};if(reduceMotion())map.fitBounds(bounds,{...opt,animate:false});else map.flyToBounds(bounds,opt);}
     function choose(p){if(!ready||!p)return;close();chosen=p;input.value=p.name;if(matchMedia('(pointer: coarse)').matches)input.blur();const map=engine.map();if(!map)return;
+      window.raalhuTrackLocation?.(p.name,p.type);
       if(p.type==='Island'){
         const isl=p.island, ring=Array.isArray(isl.ring)?isl.ring.filter(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1])).map(q=>[q[1],q[0]]):[];
         if(ring.length>=3)fit(L.latLngBounds(ring),14);else{map.stop();const opt={duration:.8,animate:!reduceMotion()};if(reduceMotion())map.setView([isl.lat,isl.lon],13,opt);else map.flyTo([isl.lat,isl.lon],13,opt);}
