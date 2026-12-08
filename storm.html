@@ -130,6 +130,109 @@
 @media(max-width:600px){.storm-page .storm-main{padding-top:17px;}.storm-page .storm{gap:10px;margin-top:14px;}.storm-page .s-head{gap:10px;padding-bottom:10px;}.storm-page .controls{gap:7px;}.storm-page .storm-location-control{padding:8px;}.storm-page .storm-search-results{left:8px;right:8px;top:54px;}.storm-page .panel{padding:12px;}.storm-page .panel .counts b{font-size:25px;}.storm-page .panel .facts{grid-template-columns:repeat(3,minmax(0,1fr));}.storm-page .panel .fact{padding:8px 6px;}.storm-page .panel .fact b{font-size:18px;}.storm-page .panel .fact span{font-size:10px;}.storm-page .panel .meter .val{font-size:29px;}}
 @media(prefers-reduced-motion:reduce){.storm-page .panel summary::after{transition:none!important;}}
 </style>
+<style id="storm-mobile-v3">
+/* Mobile-first final layer: no changes to model data, Leaflet calculations or event handlers. */
+.storm-page .storm-main,.storm-page .storm,.storm-page .storm-map-column,.storm-page .storm-map-card,.storm-page .storm-insights,.storm-page .storm-timeline{box-sizing:border-box;min-width:0;max-inline-size:100%;}
+.storm-page .storm-insights .panel>*{min-width:0;max-inline-size:100%;}
+.storm-page .storm-insights .panel .tblwrap{display:block;width:100%;max-width:100%;overflow-x:auto;}
+.storm-page .storm-insights .panel .tblwrap table{max-width:none;}
+.storm-page .storm-search-results{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.storm-page .site-header nav .nav-drop>.nav-menu{max-inline-size:calc(100vw - 24px);}
+@media(max-width:1100px), (pointer:coarse) and (max-width:1366px) {
+  .storm-page .storm-main.content-width{width:calc(100% - 32px);max-width:900px;}
+  .storm-page .storm{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'main' 'panel';grid-template-rows:auto auto auto;gap:14px;align-items:start;}
+  .storm-page .s-head{grid-template-columns:minmax(0,1fr);gap:12px;}
+  .storm-page .storm-map-column{display:grid;grid-area:main;grid-template-columns:minmax(0,1fr);gap:12px;}
+  .storm-page .storm-map-card,.storm-page .storm-timeline{grid-area:auto;width:100%;}
+  .storm-page .storm-insights{grid-area:panel;display:block;align-self:start;contain:none;overflow:visible;height:auto;min-height:0;max-height:none;}
+  .storm-page .storm-insights>.panel{display:block;flex:none;overflow:visible;max-height:none;height:auto;min-height:0;overscroll-behavior:auto;}
+  .storm-page .panel .list,.storm-page .panel .storm-detail .list{max-height:none;overflow:visible;}
+  .storm-page .mapbox{height:clamp(360px,58svh,540px);min-height:0;max-height:none;}
+  .storm-page .panel .counts{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .storm-page .panel .facts{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .storm-page .seg button,.storm-page .time-buttons .ib,.storm-page .storm-search-reset,.storm-page .panel .storm-detail>summary,.storm-page .panel details.how>summary{min-height:44px;}
+  .storm-page .panel .list li{min-height:48px;}
+}
+@media(max-width:600px){
+  html{scroll-padding-top:76px;}
+  .storm-page .storm-main.content-width{width:100%;max-width:none;padding:16px max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left));}
+  .storm-page .site-header{height:auto;min-height:60px;}
+  .storm-page .site-header-inner.content-width{width:100%;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));min-height:60px;gap:8px;}
+  .storm-page .site-header .header-wordmark{min-width:0;min-height:44px;}
+  .storm-page .header-wordmark .raalhu-mark{width:clamp(72px,22vw,90px);}
+  .storm-page .site-header nav{gap:clamp(5px,2vw,12px);justify-content:flex-end;min-width:0;}
+  .storm-page .site-header nav>a,.storm-page .site-header nav .nav-drop>summary{display:flex;align-items:center;min-height:44px;font-size:12px;white-space:nowrap;}
+  .storm-page .site-header #themeBtn{width:44px;height:44px;flex:0 0 44px;}
+  .storm-page .site-header nav .nav-drop{position:static;}
+  .storm-page .site-header nav .nav-drop>.nav-menu{position:absolute;top:calc(100% + 4px);left:12px;right:12px;width:auto;max-height:min(55svh,360px);}
+  .storm-page .storm-intro{margin-bottom:10px;}
+  .storm-page .storm-intro h1{font-size:30px;line-height:1.14;}
+  .storm-page .storm-intro p{font-size:13px;}
+  .storm-page .banner{font-size:12px;line-height:1.5;padding:9px 10px;margin-bottom:8px;overflow-wrap:anywhere;}
+  .storm-page .storm{margin-top:14px;gap:12px;}
+  .storm-page .s-head{gap:12px;padding:0 0 12px;}
+  .storm-page .s-head h2{font-size:24px;line-height:1.18;}
+  .storm-page .s-head .sub{font-size:12px;line-height:1.5;}
+  .storm-page .controls{grid-template-columns:minmax(0,1fr);gap:9px;}
+  .storm-page .control-label{font-size:12px;margin-bottom:4px;}
+  .storm-page .seg button{font-size:13px;min-height:44px;padding:6px 4px;}
+  .storm-page select.pick{font-size:16px;}
+  .storm-page .storm-map-heading,.storm-page .storm-panel-heading{padding:10px 12px;}
+  .storm-page .storm-map-heading h2{font-size:14px;}
+  .storm-page .storm-location-control{padding:9px;}
+  .storm-page .storm-search-row{gap:7px;}
+  .storm-page .storm-search-field input{height:46px;font-size:16px;}
+  .storm-page .storm-search-reset{flex:0 0 46px;width:46px;min-height:46px;padding:0;}
+  .storm-page .storm-search-reset span{display:none;}
+  .storm-page .storm-search-results{left:9px;right:9px;top:59px;max-height:min(300px,42dvh);}
+  .storm-page .storm-search-option{min-height:52px;}
+  .storm-page .storm-search-status{font-size:12px;line-height:1.45;}
+  .storm-page .mapbox{height:clamp(310px,51svh,440px);min-height:0;max-height:none;}
+  .storm-page .leaflet-bar a{width:40px;height:40px;line-height:40px;}
+  .storm-page .leaflet-control-attribution{max-width:100%;white-space:normal;font-size:9px;}
+  .storm-page .legend{padding:11px 10px;}
+  .storm-page .legend .ticks{font-size:10px;}
+  .storm-page .legend .chips{gap:7px 12px;}
+  .storm-page .chip{font-size:11px;}
+  .storm-page .storm-timeline{padding:12px 10px;}
+  .storm-page .time{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;gap:8px 5px;}
+  .storm-page .time .time-heading{grid-column:1/-1;grid-row:1;}
+  .storm-page .time .time-buttons{grid-column:1;grid-row:2;gap:4px;}
+  .storm-page .time-buttons .ib{width:44px;height:44px;flex:0 0 44px;}
+  .storm-page .time .now{grid-column:2;grid-row:2;max-width:none;font-size:12px;line-height:1.35;}
+  .storm-page .time input[type=range]{grid-column:1/-1;grid-row:3;order:0;min-height:44px;touch-action:pan-y;}
+  .storm-page .daymarks{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:10px;justify-content:space-between;}
+  .storm-page .daymarks span{visibility:visible;}
+  .storm-page .panel{padding:14px 12px;}
+  .storm-page .panel h2{font-size:23px;}
+  .storm-page .panel h3{font-size:14px;}
+  .storm-page .panel .counts,.storm-page .panel .meters,.storm-page .panel .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .storm-page .panel .fact:last-child:nth-child(odd){grid-column:1/-1;}
+  .storm-page .panel .fact,.storm-page .panel .meter,.storm-page .panel .counts div{padding:11px 10px;}
+  .storm-page .panel .fact b{font-size:23px;}
+  .storm-page .panel .fact span,.storm-page .panel .meter .lbl,.storm-page .panel .counts span{font-size:12px;}
+  .storm-page .panel .list .nm{font-size:14px;}
+  .storm-page .panel .list .nm small{font-size:12px;}
+  .storm-page .panel .storm-detail>summary,.storm-page .panel details.how>summary{font-size:14px;min-height:48px;}
+  .storm-page .panel .rosewrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .storm-page .panel .rosewrap svg{flex:0 0 auto;width:170px;max-width:100%;}
+  .storm-page .panel .zl{flex:none;width:100%;}
+  .storm-page .panel .tblwrap{overscroll-behavior-x:contain;}
+  .storm-page .footer-line{gap:2px 10px;}
+  .storm-page .footer-nav{gap:4px 12px;}
+  .storm-page .footer-nav a{min-height:40px;}
+}
+@media(max-width:350px){
+  .storm-page .site-header-inner.content-width{padding-inline:8px;gap:5px;}
+  .storm-page .site-header nav{gap:5px;}
+  .storm-page .site-header nav>a,.storm-page .site-header nav .nav-drop>summary{font-size:11px;}
+  .storm-page .storm-main.content-width{padding-inline:9px;}
+  .storm-page .time{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);}
+  .storm-page .time-buttons .ib{width:42px;flex-basis:42px;}
+}
+@media(max-height:500px) and (orientation:landscape) and (max-width:1100px){.storm-page .mapbox{height:320px;}.storm-page .storm-search-results{max-height:45dvh;}}
+
+</style>
 </head>
 <body class="storm-page">
 <header class="site-header">
