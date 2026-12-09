@@ -102,14 +102,6 @@
 <link rel="stylesheet" href="css/raalhu-theme.css?v=8">
 <link rel="stylesheet" href="css/raalhu-workspace.css?v=9">
 <link rel="stylesheet" href="css/storm-nav.css?v=3">
-<style id="raalhu-storm-entry">
-.ocean-page .storm-entry{display:flex;align-items:center;gap:14px;margin:22px auto 0;padding:16px 19px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);transition:background-color .2s,border-color .2s;}
-.ocean-page .storm-entry:hover{background:var(--raise);border-color:var(--sea);}
-.storm-entry-icon{flex:0 0 44px;height:44px;border-radius:9px;background:var(--sea-soft);color:var(--sea);display:grid;place-items:center;}.storm-entry-icon svg,.storm-entry-arrow svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.storm-entry-copy{flex:1;min-width:0;}.storm-entry-kicker{display:block;color:var(--sea);font:600 10px/1.4 var(--font);letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px;}.storm-entry-title{display:block;font:550 clamp(18px,2.1vw,23px)/1.25 var(--headfont);letter-spacing:-.025em;overflow-wrap:anywhere;}.storm-entry-detail{display:block;color:var(--ink3);font-size:12px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere;}.storm-entry-arrow{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--sea);flex:none;}.storm-entry-arrow svg{width:18px;height:18px;}
-@media(max-width:600px){.ocean-page .storm-entry{margin-top:14px;padding:12px;gap:10px;}.storm-entry-icon{flex-basis:36px;height:36px;}.storm-entry-icon svg{width:19px;height:19px;}.storm-entry-title{font-size:17px;}.storm-entry-detail{font-size:11px;}.storm-entry-arrow span{display:none;}}
-@media(prefers-reduced-motion:reduce){.ocean-page .storm-entry{transition:none;}}
-</style>
 <script defer src="js/raalhu-analytics.js?v=2"></script>
 <style id="raalhu-polish-v11">
 /* Raalhu refinement: consistent 44px controls, compact navigation and footer. */
@@ -128,13 +120,6 @@
 @media(max-width:600px){.site-header .site-header-inner.content-width{width:calc(100% - 20px);gap:7px;}.site-header nav{gap:clamp(5px,2vw,12px)!important;min-width:0;}.site-header nav>a,.site-header nav .nav-drop>summary{font-size:12px;white-space:nowrap;}.site-header .header-wordmark .raalhu-mark{width:clamp(70px,22vw,86px);}.site-footer.compact-footer .footer-line{gap:4px 10px;}.site-footer.compact-footer .footer-note{font-size:11px;}.ocean-page .hero-content{padding-bottom:76px!important;}}
 @media(prefers-reduced-motion:reduce){.hero-storm-text,.storm-intro h1,.storm-event-title{animation:none!important;}}
 
-/* Storm announcement above the main title, no extra card below the ocean. */
-.ocean-hero .hero-storm-entry{display:inline-flex;align-items:center;gap:12px;max-width:100%;width:max-content;box-sizing:border-box;min-height:44px;padding:9px 13px;margin:0 0 20px;color:#f7fbfc;text-decoration:none;border:1px solid #eaf5f455;border-radius:8px;background:#071a2780;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:500 13px/1.4 var(--font);}
-.hero-storm-entry:hover{background:#183b4cb0;border-color:#eaf5f4a0;}.hero-storm-entry:focus-visible{outline:2px solid white;outline-offset:3px;}
-.hero-storm-entry .storm-entry-kicker{flex:none;color:#c3eee5;font-size:10px;letter-spacing:.065em;margin:0;}
-.hero-storm-entry .hero-storm-text{display:block;min-width:0;overflow-wrap:anywhere;animation:stormTextArrival .8s cubic-bezier(.2,.8,.2,1) both;}
-.hero-storm-entry .hero-storm-arrow{flex:none;font-size:18px;line-height:1;}
-@keyframes stormTextArrival{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 #app{grid-template-areas:'header header' 'map insights' 'timeline timeline' 'daily daily';}
 #app>.bar{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 14px;}
 #app .bar-pick{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 12px;align-items:end;}
@@ -148,7 +133,46 @@
 #app .datepick .sel{min-width:0;flex:1;}
 @media(max-width:960px){#app{grid-template-areas:'header' 'map' 'timeline' 'insights' 'daily';}}
 @media(max-width:700px){#app>.bar{grid-template-columns:minmax(0,1fr);gap:8px;}#app .bar-pick{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr);gap:8px;}#app .bar-end{grid-column:1;grid-row:2;justify-content:flex-start;}#app .forecast-status{grid-row:3;}#app .datepick .ib{width:44px;flex-basis:44px;}#app .bar-pick .select-trigger{font-size:13px;}}
-@media(max-width:600px){.ocean-hero .hero-storm-entry{gap:7px 9px;flex-wrap:wrap;margin-bottom:16px;font-size:12px;padding:8px 10px;}.hero-storm-entry .storm-entry-kicker{font-size:9px;}.hero-storm-entry .hero-storm-text{flex:1 1 130px;}.hero-storm-entry .hero-storm-arrow{margin-left:auto;}#app .stage .map-toolbar .tools{justify-content:flex-end;}#app .time .tctl{gap:3px;}}
+@media(max-width:600px){#app .stage .map-toolbar .tools{justify-content:flex-end;}#app .time .tctl{gap:3px;}}
+</style>
+<style id="raalhu-layout-v12">
+/* The announcement lives in normal flow above the landing headline. */
+.ocean-page .ocean-hero .hero-content{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;}
+.ocean-page .hero-storm-notice{display:flex;align-items:center;gap:0;max-width:100%;width:max-content;min-width:0;margin:0 0 clamp(18px,2.5vw,30px);padding:0 4px 0 0;box-sizing:border-box;border:1px solid #eaf5f44d;border-radius:12px;background:#081a29a6;color:#f6faf9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.ocean-page .hero-storm-entry{display:flex;align-items:center;gap:14px;min-width:0;max-width:100%;padding:9px 13px;text-decoration:none;color:inherit;box-sizing:border-box;}
+.ocean-page .storm-notice-copy{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.ocean-page .storm-entry-kicker{font:600 10px/1.3 var(--font);letter-spacing:.075em;text-transform:uppercase;color:#bce9df;}
+.ocean-page .storm-ticker-window{display:block;height:2.6em;overflow:hidden;min-width:0;width:clamp(170px,31vw,300px);max-width:100%;font:600 clamp(13px,1.25vw,16px)/1.3 var(--font);}
+.ocean-page .storm-ticker-track{display:flex;flex-direction:column;transform:translateY(0);}
+.ocean-page .storm-ticker-line{display:flex;align-items:center;flex:0 0 2.6em;height:2.6em;white-space:normal;overflow-wrap:anywhere;}
+.ocean-page .hero-storm-notice.has-event .storm-ticker-track{animation:raalhu-storm-ticker 12s cubic-bezier(.3,.7,.3,1) infinite;}
+.ocean-page .hero-storm-notice.is-paused .storm-ticker-track,.ocean-page .hero-storm-notice:hover .storm-ticker-track,.ocean-page .hero-storm-notice:focus-within .storm-ticker-track{animation-play-state:paused;}
+.ocean-page .hero-storm-notice.is-paused .storm-ticker-track{animation:none;transform:none;}
+@keyframes raalhu-storm-ticker{0%,39%{transform:translateY(0)}45%,82%{transform:translateY(-2.6em)}88%,100%{transform:translateY(-5.2em)}}
+.ocean-page .storm-notice-arrow,.ocean-page .storm-ticker-toggle svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.ocean-page .storm-ticker-toggle{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:#c4ded9;cursor:pointer;touch-action:manipulation;}
+.ocean-page .storm-ticker-toggle[hidden]{display:none!important;}.ocean-page .storm-ticker-toggle:hover,.ocean-page .hero-storm-entry:hover{color:#fff;}.ocean-page .hero-storm-entry:focus-visible,.ocean-page .storm-ticker-toggle:focus-visible{outline:2px solid #bce9df;outline-offset:1px;}
+@media(max-width:600px){.ocean-page .hero-storm-entry{gap:8px;padding:8px 10px;}.ocean-page .storm-ticker-window{width:clamp(130px,48vw,245px);font-size:13px;}.ocean-page .storm-entry-kicker{font-size:9px;letter-spacing:.035em;}.ocean-page .hero-storm-notice{margin-bottom:18px;}.ocean-page .storm-ticker-toggle{flex-basis:44px;}.ocean-page .storm-notice-arrow{width:15px;height:15px;}}
+@media(prefers-reduced-motion:reduce){.ocean-page .hero-storm-notice .storm-ticker-track{animation:none!important;transform:none!important;}.ocean-page .storm-ticker-toggle{display:none!important;}}
+/* Equal-height map and insights: the canvas fills available space instead of leaving an empty area. */
+#app{height:auto!important;grid-template-rows:auto auto auto auto;}
+@media(min-width:1101px){
+ #app{grid-template-columns:minmax(0,1fr) minmax(295px,32%);grid-template-areas:'header header' 'map insights' 'timeline timeline' 'daily daily';align-items:start;}
+ #app>.stage{display:flex;flex-direction:column;align-self:stretch;height:auto!important;min-height:0;min-width:0;}
+ #app .stage>.map-toolbar,#app .stage>.legend-strip{flex:0 0 auto;}
+ #app .stage>.mapwrap{flex:1 0 var(--map-height);height:auto!important;min-height:var(--map-height);width:100%;}
+ #app>.panel{align-self:stretch;min-height:0;height:auto!important;max-height:none!important;overflow:visible!important;}
+ #app .panel .pane[data-tab="places"]{max-height:700px;overflow:auto;overscroll-behavior:auto;}
+ #app:has(>#dailyPanel[hidden]){grid-template-areas:'header header' 'map insights' 'timeline timeline';grid-template-rows:auto auto auto;}
+}
+@media(max-width:1100px){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-areas:'header' 'map' 'timeline' 'insights' 'daily';grid-template-rows:auto auto auto auto auto;}
+ #app>.stage{align-self:start;display:block;height:auto!important;}
+ #app .stage>.mapwrap{height:var(--map-height);min-height:0;}
+ #app>.panel{align-self:start;max-height:none!important;height:auto!important;overflow:visible!important;}
+ #app .panel .pane{max-height:none;overflow:visible;}
+ #app:has(>#dailyPanel[hidden]){grid-template-areas:'header' 'map' 'timeline' 'insights';grid-template-rows:auto auto auto auto;}
+}
 </style>
 </head>
 <body class="ocean-page">
@@ -177,7 +201,13 @@
   <div class="ocean-atmosphere" aria-hidden="true"></div>
   <div class="hero-shell content-width">
     <div class="hero-content">
-      <a class="hero-storm-entry" id="stormEntry" href="storm.html" aria-label="Explore experimental storm forecasts"><span class="storm-entry-kicker">Experimental storm forecast</span><span class="hero-storm-text" id="stormEntryTitle">Explore storm forecasts</span><span class="hero-storm-arrow" aria-hidden="true">↗</span></a>
+      <div class="hero-storm-notice" id="stormNotice">
+        <a class="hero-storm-entry" id="stormEntry" href="storm.html" aria-label="Explore experimental storm forecasts">
+          <span class="storm-notice-copy"><span class="storm-entry-kicker">Experimental storm forecast</span><span class="storm-ticker-window"><span class="storm-ticker-track"><span class="storm-ticker-line" id="stormEntryTitle">Explore storm forecasts</span><span class="storm-ticker-line" aria-hidden="true">Explore the storm forecast</span><span class="storm-ticker-line" id="stormEntryRepeat" aria-hidden="true">Explore storm forecasts</span></span></span></span>
+          <svg class="storm-notice-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+        </a>
+        <button type="button" class="storm-ticker-toggle" id="stormTickerToggle" aria-label="Pause storm announcement animation" title="Pause animation" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+      </div>
       <h1 id="hero-title"><span class="hero-wordmark hero-statement"><span>A wave forecast</span> <span>built for Maldives</span></span></h1>
       <div class="hero-actions">
         <a class="hero-action" href="#forecast">Show the forecast <span aria-hidden="true">↓</span></a>
@@ -527,7 +557,9 @@
 <script src="js/raalhu-theme.js?v=8"></script>
 <script>
 (()=>{const menu=document.querySelector('.nav-drop[data-storm] .nav-menu'),card=document.getElementById('stormEntry'),title=document.getElementById('stormEntryTitle');if(!menu||!card)return;
-function sync(){const events=Array.from(menu.querySelectorAll('a')).filter(a=>{const href=a.getAttribute('href')||'';if(!href.startsWith('storm.html#e='))return false;const id=new URLSearchParams(href.split('#')[1]).get('e');return id&&!/TEST$/i.test(id);});const a=events[0];if(a){const name=a.querySelector('span')?.textContent.trim()||a.textContent.trim();const windowText=a.querySelector('small')?.textContent.trim();title.textContent=name||'Explore storm forecasts';card.title=(windowText?windowText+' — ':'')+'Experimental model, not an official warning';card.setAttribute('href',a.getAttribute('href'));card.setAttribute('aria-label','Explore experimental storm forecast: '+title.textContent);}else{title.textContent='Explore storm forecasts';card.title='Experimental model, not an official warning';card.href='storm.html';card.setAttribute('aria-label','Explore experimental storm forecasts');}}
+const notice=document.getElementById('stormNotice'),repeat=document.getElementById('stormEntryRepeat'),toggle=document.getElementById('stormTickerToggle');
+toggle.addEventListener('click',()=>{const paused=notice.classList.toggle('is-paused');toggle.setAttribute('aria-pressed',String(paused));toggle.setAttribute('aria-label',paused?'Resume storm announcement animation':'Pause storm announcement animation');toggle.title=paused?'Resume animation':'Pause animation';toggle.querySelector('svg').innerHTML=paused?'<path d="m9 6 9 6-9 6Z"/>':'<path d="M9 6v12M15 6v12"/>';});
+function sync(){const events=Array.from(menu.querySelectorAll('a')).filter(a=>{const href=a.getAttribute('href')||'';if(!href.startsWith('storm.html#e='))return false;const id=new URLSearchParams(href.split('#')[1]).get('e');return id&&!/TEST$/i.test(id);});const a=events[0];if(a){const name=a.querySelector('span')?.textContent.trim()||a.textContent.trim();const windowText=a.querySelector('small')?.textContent.trim();title.textContent=name||'Explore storm forecasts';repeat.textContent=title.textContent;notice.classList.add('has-event');toggle.hidden=false;card.title=(windowText?windowText+' — ':'')+'Experimental model, not an official warning';card.setAttribute('href',a.getAttribute('href'));card.setAttribute('aria-label','Explore experimental storm forecast: '+title.textContent);}else{notice.classList.remove('has-event');toggle.hidden=true;title.textContent='Explore storm forecasts';repeat.textContent=title.textContent;card.title='Experimental model, not an official warning';card.href='storm.html';card.setAttribute('aria-label','Explore experimental storm forecasts');}}
 new MutationObserver(sync).observe(menu,{childList:true,subtree:true,characterData:true});sync();const drop=menu.closest('details');drop.addEventListener('keydown',e=>{if(e.key==='Escape'){drop.open=false;drop.querySelector('summary').focus();}});})();
 </script>
 <script src="js/storm-nav.js?v=1"></script>

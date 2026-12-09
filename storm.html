@@ -276,6 +276,33 @@
 @media(max-width:600px){.storm-page .storm-intro h1{font-size:clamp(32px,8.8vw,52px);}.storm-page .s-head h2{font-size:clamp(25px,6.5vw,35px);}.storm-page .controls{grid-template-columns:minmax(0,1fr);gap:10px;}.storm-page .storm-search-field input{font-size:16px;}.storm-page .storm-search-reset{width:44px;flex:0 0 44px;padding:0;}.storm-page .storm-search-results{top:57px;}.storm-page .time-buttons .ib{width:44px;flex-basis:44px;}}
 @media(prefers-reduced-motion:reduce){.storm-page .s-head h2,.storm-page .storm-intro h1{animation:none;}}
 </style>
+<style id="storm-scroll-v12">
+.storm-page .storm-intro{margin:clamp(8px,1.8vw,22px) 0 clamp(16px,2vw,26px);}
+.storm-page .storm-intro h1{display:flex;flex-direction:column;align-items:flex-start;gap:.07em;font:550 clamp(32px,3.7vw,52px)/1.12 'Manrope',var(--headfont),sans-serif;letter-spacing:-.045em;max-width:100%;}
+.storm-page .storm-intro h1>span{display:block;max-width:100%;white-space:normal;overflow-wrap:normal;}
+.storm-page .storm-intro h1 .storm-intro-second{color:var(--ink2);font-weight:500;}
+.storm-page .storm-intro .storm-kicker{margin-bottom:8px;font-size:11px;}
+/* Scroll chaining stays enabled, so the page continues after an inner panel reaches its end. */
+html{overscroll-behavior-y:auto;}
+body.storm-page{overflow-y:visible;overscroll-behavior-y:auto;}
+.storm-page .storm-insights>.panel,.storm-page .panel .list,.storm-page .panel .tblwrap,.storm-page .storm-search-results{overscroll-behavior-y:auto!important;}
+.storm-page .storm-insights{overscroll-behavior:auto!important;}
+.storm-page .storm-insights>.panel{touch-action:auto;}
+.storm-page .panel .tblwrap{touch-action:pan-x pan-y;}
+.storm-page .storm-map-pan{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:7px 10px;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:500 12px/1.3 var(--font);cursor:pointer;touch-action:manipulation;white-space:nowrap;}
+.storm-page .storm-map-pan[hidden]{display:none!important;}
+.storm-page .storm-map-pan[aria-pressed="true"]{background:var(--accent-fill);color:var(--accent-ink);border-color:transparent;}
+.storm-page .storm-map-pan svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none;}
+/* With touch panning off, allow vertical gestures over the whole map to scroll the page. */
+.storm-page #map.map-page-scroll,.storm-page #map.map-page-scroll .leaflet-pane,.storm-page #map.map-page-scroll .leaflet-container{touch-action:pan-y pinch-zoom!important;}
+@media(max-width:1100px), (pointer:coarse) and (max-width:1366px){
+ .storm-page .storm-insights{contain:none;display:block;overflow:visible;height:auto;max-height:none;}
+ .storm-page .storm-insights>.panel{overflow:visible!important;height:auto;max-height:none;min-height:0;}
+ .storm-page .panel .list,.storm-page .panel .storm-detail .list{overflow:visible;max-height:none;}
+ .storm-page .panel .tblwrap{max-height:none;overflow-x:auto;overflow-y:auto;}
+}
+@media(max-width:600px){.storm-page .storm-intro h1{font-size:clamp(27px,7.6vw,39px);line-height:1.14;letter-spacing:-.035em;}.storm-page .storm-intro{margin:5px 0 17px;}.storm-page .storm-intro .storm-kicker{font-size:10px;}.storm-page .storm-map-heading{min-height:56px;}}
+</style>
 </head>
 <body class="storm-page">
 <header class="site-header">
@@ -294,7 +321,7 @@
 </header>
 
 <main class="storm-main content-width">
-  <div class="storm-intro"><div><p class="storm-kicker">Storm forecast</p><h1>Waves, Wind &amp; Coastal Flooding</h1></div></div>
+  <div class="storm-intro"><div><p class="storm-kicker">Storm forecast</p><h1><span>Waves, Wind</span><span class="storm-intro-second">&amp; Coastal Flooding</span></h1></div></div>
 <div class="banner test" id="testBanner" hidden><b>TEST DATA.</b> <span>Synthetic cyclone made to test the system. This is not a forecast.</span></div>
 <div class="banner warn" id="discBanner"><b>Experimental.</b> <span>Not an official warning. Follow the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a> and NDMA for safety and evacuation advice.</span></div>
 <div class="banner warn" id="tideBanner" hidden><b>No tide tables.</b> <span>Tide was taken as a constant spring high water everywhere, so the water levels are on the high side at low tide.</span></div>
@@ -318,7 +345,7 @@
 
   <div class="storm-map-column">
   <section class="storm-map-card" aria-label="Storm map workspace">
-    <div class="storm-map-heading"><h2>Storm map</h2><div class="maphint" id="mapHint" hidden></div></div>
+    <div class="storm-map-heading"><h2>Storm map</h2><button id="stormMapPan" class="storm-map-pan" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg><span>Move map</span></button><div class="maphint" id="mapHint" hidden></div></div>
   <div class="storm-location-control" id="stormLocationControl">
       <div class="storm-search-row">
         <div class="storm-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="stormLocationSearch" type="search" role="combobox" aria-label="Search island or atoll" aria-controls="stormLocationResults" aria-expanded="false" aria-autocomplete="list" placeholder="Search islands or atolls…" autocomplete="off" spellcheck="false" disabled></div>
@@ -357,6 +384,35 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="js/storm-search.js?v=2"></script>
+<script id="storm-map-scroll-v12">
+/* At the boundary of the desktop insights scroller, explicitly continue the document scroll.
+   Leave native nested scrolling, horizontal trackpad gestures and browser zoom alone. */
+(()=>{const panel=document.getElementById('panel');if(!panel)return;
+ panel.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||!e.cancelable||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||!e.deltaY)return;
+   const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+   for(let node=e.target instanceof Element?e.target:panel;node;node=node.parentElement){
+     const style=getComputedStyle(node),max=node.scrollHeight-node.clientHeight;
+     if(/auto|scroll/.test(style.overflowY)&&max>1&&((delta>0&&node.scrollTop<max-1)||(delta<0&&node.scrollTop>1)))return;
+     if(node===panel)break;
+   }
+   if(getComputedStyle(panel).overflowY==='visible')return;
+   e.preventDefault();window.scrollBy({top:delta,left:0,behavior:'instant'});
+ },{passive:false});
+})();
+(()=>{if(!window.L||!L.Map?.addInitHook)return;const button=document.getElementById('stormMapPan'),touch=matchMedia('(pointer:coarse)');
+L.Map.addInitHook(function(){const map=this,container=map.getContainer();if(container.id!=='map'||!button)return;
+ let active=false;
+ function configure(){const coarse=touch.matches;button.hidden=!coarse;map.scrollWheelZoom?.disable();
+   if(coarse&&!active){map.dragging?.disable();map.touchZoom?.disable();container.classList.add('map-page-scroll');}
+   else{map.dragging?.enable();map.touchZoom?.enable();container.classList.remove('map-page-scroll');}
+   button.setAttribute('aria-pressed',String(coarse&&active));button.querySelector('span').textContent=active&&coarse?'Scroll page':'Move map';
+   button.title=active&&coarse?'Return to page scrolling':'Enable map dragging and pinch zoom';
+ }
+ button.addEventListener('click',()=>{active=!active;configure();});
+ const reset=()=>{active=false;configure();};if(touch.addEventListener)touch.addEventListener('change',reset);else touch.addListener?.(reset);
+ configure();
+});})();
+</script>
 <script src="js/storm.js?v=clean3"></script>
 <script src="js/storm-nav.js?v=1"></script>
 <script>
