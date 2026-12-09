@@ -18,7 +18,7 @@ const RAMPS = {
   msl: ['#7a0403', '#c42a10', '#f36315', '#f3c63a', '#a4fc3b', '#24eca6', '#39a2fc', '#4145ab', '#30123b'],
 };
 const LAYERS = {
-  hs: { name: 'Wave height', unit: 'm', ramp: 'sea', min: 0, max: 3, gamma: 1, ticks: [0, 0.5, 1, 1.5, 2, 2.5, 3], top: '3+' },
+    hs: { name: 'Wave height', unit: 'm', ramp: 'sea', min: 0, max: 5, gamma: 1, ticks: [0, 1, 2, 3, 4, 5], top: '5+' },
   wind: { name: 'Wind speed', unit: 'm/s', ramp: 'wind', min: 0, max: 45, gamma: 1, ticks: [0, 5, 10, 17, 25, 33, 45] },
   msl: { name: 'Sea-level pressure', unit: 'hPa', ramp: 'msl', min: 975, max: 1015, gamma: 1, ticks: [975, 985, 995, 1005, 1015] },
 };
