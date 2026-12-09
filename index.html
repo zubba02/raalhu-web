@@ -174,6 +174,24 @@
  #app:has(>#dailyPanel[hidden]){grid-template-areas:'header' 'map' 'timeline' 'insights';grid-template-rows:auto auto auto auto;}
 }
 </style>
+<style id="storm-watch-v15">
+.ocean-page .storm-watch{display:flex;width:100%;min-width:0;background:#101b29;color:#fff;border-block:1px solid #41505c;min-height:54px;overflow:hidden;}
+.storm-watch-link{display:flex;flex:1;align-items:stretch;min-width:0;color:inherit;text-decoration:none;}
+.storm-watch-label{display:flex;align-items:center;justify-content:center;flex:none;padding:12px clamp(12px,2.3vw,32px);background:#f3ca43;color:#17212a;white-space:nowrap;font:750 clamp(11px,1.4vw,19px)/1.25 var(--font);letter-spacing:.035em;}
+.storm-watch-window{position:relative;display:flex;align-items:center;min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);}
+.storm-watch-track{display:flex;flex:none;width:max-content;align-items:center;animation:watch-scroll var(--watch-duration,22s) linear infinite;will-change:transform;}
+.storm-watch-message{display:block;flex:none;padding-inline:28px 80px;white-space:nowrap;font:600 clamp(12px,1.3vw,17px)/1.45 var(--font);letter-spacing:.025em;}
+.storm-watch-static{display:none;padding:10px 12px;font:600 13px/1.5 var(--font);}
+.storm-watch-arrow,.storm-watch-pause svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.storm-watch-arrow{align-self:center;flex:none;margin:0 12px;color:#f3ca43;}
+.storm-watch-pause{width:44px;min-width:44px;min-height:44px;display:grid;place-items:center;border:0;border-left:1px solid #41505c;background:transparent;color:#dce7ef;padding:0;}
+.storm-watch-link:hover,.storm-watch-pause:hover{background:#1c2a3a;color:#fff;}.storm-watch-link:focus-visible,.storm-watch-pause:focus-visible{outline:2px solid #f3ca43;outline-offset:-3px;}
+.storm-watch:hover .storm-watch-track,.storm-watch:focus-within .storm-watch-track{animation-play-state:paused;}
+.storm-watch.is-paused .storm-watch-track{display:none;}.storm-watch.is-paused .storm-watch-static{display:block;}.storm-watch.is-paused .storm-watch-window{mask-image:none;}
+@keyframes watch-scroll{to{transform:translateX(-50%);}}
+@media(max-width:600px){.ocean-page .storm-watch{min-height:48px;}.storm-watch-label{padding-inline:10px;font-size:11px;}.storm-watch-arrow{width:16px;margin-inline:6px;}.storm-watch-message{font-size:12px;padding-inline:16px 48px;}.storm-watch-pause{width:44px;min-width:44px;}.storm-watch-static{font-size:11px;}}
+@media(prefers-reduced-motion:reduce){.storm-watch-track{display:none;}.storm-watch-static{display:block;}.storm-watch-window{mask-image:none;}.storm-watch-pause{display:none;}}
+</style>
 </head>
 <body class="ocean-page">
 
@@ -201,13 +219,6 @@
   <div class="ocean-atmosphere" aria-hidden="true"></div>
   <div class="hero-shell content-width">
     <div class="hero-content">
-      <div class="hero-storm-notice" id="stormNotice">
-        <a class="hero-storm-entry" id="stormEntry" href="storm.html" aria-label="Explore experimental storm forecasts">
-          <span class="storm-notice-copy"><span class="storm-entry-kicker">Experimental storm forecast</span><span class="storm-ticker-window"><span class="storm-ticker-track"><span class="storm-ticker-line" id="stormEntryTitle">Explore storm forecasts</span><span class="storm-ticker-line" aria-hidden="true">Explore the storm forecast</span><span class="storm-ticker-line" id="stormEntryRepeat" aria-hidden="true">Explore storm forecasts</span></span></span></span>
-          <svg class="storm-notice-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
-        </a>
-        <button type="button" class="storm-ticker-toggle" id="stormTickerToggle" aria-label="Pause storm announcement animation" title="Pause animation" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
-      </div>
       <h1 id="hero-title"><span class="hero-wordmark hero-statement"><span>A wave forecast</span> <span>built for Maldives</span></span></h1>
       <div class="hero-actions">
         <a class="hero-action" href="#forecast">Show the forecast <span aria-hidden="true">↓</span></a>
@@ -215,6 +226,14 @@
     </div>
   </div>
   <button class="ocean-sound ocean-sound-fab" type="button" aria-pressed="false" aria-label="Toggle ocean sound" title="Toggle ocean sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span class="vh">Ocean sound off</span></button>
+</section>
+<section class="storm-watch" id="stormWatch" aria-label="Storm Watch — experimental forecast">
+  <a class="storm-watch-link" id="stormWatchLink" href="storm.html" aria-label="FOLLOW THE LATEST FORECAST AND PROJECTED PATH OF CYCLONIC STORM KAANI. Open the experimental storm forecast.">
+    <span class="storm-watch-label">STORM WATCH</span>
+    <span class="storm-watch-window"><span class="storm-watch-track" aria-hidden="true"><span class="storm-watch-message">FOLLOW THE LATEST FORECAST AND PROJECTED PATH OF CYCLONIC STORM KAANI.</span><span class="storm-watch-message">FOLLOW THE LATEST FORECAST AND PROJECTED PATH OF CYCLONIC STORM KAANI.</span></span><span class="storm-watch-static">FOLLOW THE LATEST FORECAST AND PROJECTED PATH OF CYCLONIC STORM KAANI.</span></span>
+    <svg class="storm-watch-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+  </a>
+  <button class="storm-watch-pause" id="stormWatchPause" type="button" aria-label="Pause Storm Watch ticker" aria-pressed="false" title="Pause ticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg></button>
 </section>
 <section class="model-section content-width editorial-intro" id="model" aria-labelledby="intro-title">
   <h2 class="editorial-heading" id="intro-title">About the model</h2>
@@ -555,14 +574,16 @@
 <script src="js/raalhu-alive.js?v=workspace9"></script>
 <script src="js/raalhu-story.js?v=polish11"></script>
 <script src="js/raalhu-theme.js?v=8"></script>
-<script>
-(()=>{const menu=document.querySelector('.nav-drop[data-storm] .nav-menu'),card=document.getElementById('stormEntry'),title=document.getElementById('stormEntryTitle');if(!menu||!card)return;
-const notice=document.getElementById('stormNotice'),repeat=document.getElementById('stormEntryRepeat'),toggle=document.getElementById('stormTickerToggle');
-toggle.addEventListener('click',()=>{const paused=notice.classList.toggle('is-paused');toggle.setAttribute('aria-pressed',String(paused));toggle.setAttribute('aria-label',paused?'Resume storm announcement animation':'Pause storm announcement animation');toggle.title=paused?'Resume animation':'Pause animation';toggle.querySelector('svg').innerHTML=paused?'<path d="m9 6 9 6-9 6Z"/>':'<path d="M9 6v12M15 6v12"/>';});
-function sync(){const events=Array.from(menu.querySelectorAll('a')).filter(a=>{const href=a.getAttribute('href')||'';if(!href.startsWith('storm.html#e='))return false;const id=new URLSearchParams(href.split('#')[1]).get('e');return id&&!/TEST$/i.test(id);});const a=events[0];if(a){const name=a.querySelector('span')?.textContent.trim()||a.textContent.trim();const windowText=a.querySelector('small')?.textContent.trim();title.textContent=name||'Explore storm forecasts';repeat.textContent=title.textContent;notice.classList.add('has-event');toggle.hidden=false;card.title=(windowText?windowText+' — ':'')+'Experimental model, not an official warning';card.setAttribute('href',a.getAttribute('href'));card.setAttribute('aria-label','Explore experimental storm forecast: '+title.textContent);}else{notice.classList.remove('has-event');toggle.hidden=true;title.textContent='Explore storm forecasts';repeat.textContent=title.textContent;card.title='Experimental model, not an official warning';card.href='storm.html';card.setAttribute('aria-label','Explore experimental storm forecasts');}}
-new MutationObserver(sync).observe(menu,{childList:true,subtree:true,characterData:true});sync();const drop=menu.closest('details');drop.addEventListener('keydown',e=>{if(e.key==='Escape'){drop.open=false;drop.querySelector('summary').focus();}});})();
-</script>
+
 <script src="js/storm-nav.js?v=1"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "df9f7934b2b841af8f23d47ba005a438"}'></script><!-- End Cloudflare Web Analytics -->
+<script id="storm-watch-v15-script">
+(()=>{const root=document.getElementById('stormWatch'),link=document.getElementById('stormWatchLink'),pause=document.getElementById('stormWatchPause'),menu=document.querySelector('.nav-drop[data-storm] .nav-menu');if(!root||!link||!pause)return;
+const track=root.querySelector('.storm-watch-track');function speed(){const w=track.firstElementChild.getBoundingClientRect().width;if(w>0)root.style.setProperty('--watch-duration',Math.max(12,w/48)+'s');}
+function setMessage(message){root.querySelectorAll('.storm-watch-message,.storm-watch-static').forEach(n=>n.textContent=message);link.setAttribute('aria-label',message+' Open experimental storm forecast.');speed();}
+function sync(){const event=Array.from(menu?.querySelectorAll('a')||[]).find(a=>{const href=a.getAttribute('href')||'';return href.startsWith('storm.html#e=')&&!/TEST$/i.test(new URLSearchParams(href.split('#')[1]).get('e')||'');});if(event){const name=event.querySelector('span')?.textContent.trim();if(name){setMessage('FOLLOW THE LATEST FORECAST AND PROJECTED PATH OF '+name.toUpperCase()+'.');link.href=event.getAttribute('href');}}}
+if(menu)new MutationObserver(sync).observe(menu,{childList:true,subtree:true,characterData:true});sync();speed();document.fonts?.ready.then(speed);addEventListener('resize',speed,{passive:true});
+pause.addEventListener('click',()=>{const stopped=root.classList.toggle('is-paused');pause.setAttribute('aria-pressed',String(stopped));pause.setAttribute('aria-label',stopped?'Resume Storm Watch ticker':'Pause Storm Watch ticker');pause.title=stopped?'Resume ticker':'Pause ticker';pause.querySelector('svg').innerHTML=stopped?'<path d="m9 6 9 6-9 6Z"/>':'<path d="M9 6v12m6-12v12"/>';if(!stopped)speed();});})();
+</script>
 </body>
 </html>
