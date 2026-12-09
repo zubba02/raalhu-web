@@ -234,6 +234,48 @@
 
 </style>
 <script defer src="js/raalhu-analytics.js?v=2"></script>
+<style id="raalhu-polish-v11">
+/* Raalhu refinement: consistent 44px controls, compact navigation and footer. */
+:root{--control-height:44px;}
+.site-header #themeBtn{width:44px!important;height:44px!important;flex:0 0 44px!important;}
+.site-header nav>a,.site-header .nav-drop>summary{min-height:44px;display:inline-flex;align-items:center;}
+.site-header .nav-menu .live,.site-header .nav-menu .live::before{display:none!important;}
+.site-footer.compact-footer .footer-line{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;}
+.site-footer.compact-footer .footer-note{margin:4px 0 0;max-width:none;font-size:12px;line-height:1.5;}
+.site-footer.compact-footer .footer-nav:empty{display:none;}
+.site-footer.compact-footer #raalhu-analytics-settings{font-size:11px;min-height:36px;}
+.ocean-page .ocean-hero{position:relative;}
+.ocean-page .ocean-hero>.ocean-sound-fab{position:absolute!important;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;z-index:10;display:grid;place-items:center;touch-action:manipulation;pointer-events:auto;transform:none!important;}
+.ocean-page .ocean-hero>.ocean-sound-fab svg{width:20px;height:20px;}
+.ocean-page .hero-action,.ocean-page .read-more,.ocean-page .about-return{min-height:44px;box-sizing:border-box;}
+@media(max-width:600px){.site-header .site-header-inner.content-width{width:calc(100% - 20px);gap:7px;}.site-header nav{gap:clamp(5px,2vw,12px)!important;min-width:0;}.site-header nav>a,.site-header nav .nav-drop>summary{font-size:12px;white-space:nowrap;}.site-header .header-wordmark .raalhu-mark{width:clamp(70px,22vw,86px);}.site-footer.compact-footer .footer-line{gap:4px 10px;}.site-footer.compact-footer .footer-note{font-size:11px;}.ocean-page .hero-content{padding-bottom:76px!important;}}
+@media(prefers-reduced-motion:reduce){.hero-storm-text,.storm-intro h1,.storm-event-title{animation:none!important;}}
+
+/* Storm editorial heading, clear update time, aligned control groups. */
+.storm-page .storm-intro{margin:clamp(12px,3vw,35px) 0 clamp(16px,3vw,30px);position:relative;overflow:visible;}
+.storm-page .storm-intro h1{font:550 clamp(32px,6vw,76px)/1.05 'Manrope',var(--headfont),sans-serif;letter-spacing:-.055em;margin:0;animation:stormReveal .85s ease-out both;}
+.storm-page .storm-intro .storm-kicker{font:600 12px/1.5 var(--font);color:var(--sea);margin:0 0 10px;letter-spacing:.075em;text-transform:uppercase;}
+@keyframes stormReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.storm-page .s-head{grid-template-columns:minmax(0,1fr);gap:16px;align-items:end;}
+.storm-page .s-head h2{font:550 clamp(26px,3.5vw,42px)/1.16 'Manrope',var(--headfont),sans-serif;letter-spacing:-.04em;animation:stormReveal .8s ease-out both;}
+.storm-page #evSub{font-size:12px;line-height:1.5;}
+.storm-page #evUpdated{font:600 13px/1.5 var(--font);color:var(--ink);margin:7px 0 0;font-variant-numeric:tabular-nums;}
+.storm-page #evUpdated[hidden]{display:none;}
+.storm-page .controls{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;}
+.storm-page .controls .control-group{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;}
+.storm-page .controls .control-group:has(>select[hidden]){display:none;}
+.storm-page .control-label{font-size:12px;line-height:1.35;min-height:1.35em;margin:0 0 6px;}
+.storm-page .seg{display:grid;gap:3px;padding:3px;box-sizing:border-box;align-items:stretch;}
+.storm-page #layerSeg{grid-template-columns:repeat(3,minmax(0,1fr));}.storm-page #chanceSeg{grid-template-columns:repeat(2,minmax(0,1fr));}
+.storm-page .seg button{height:44px;min-height:44px;box-sizing:border-box;line-height:1.2;padding:4px 5px;font-size:13px;}
+.storm-page .time-buttons .ib,.storm-page .storm-search-reset{width:44px;height:44px;min-height:44px;flex:0 0 44px;}
+.storm-page .storm-search-field input{height:44px;min-height:44px;min-width:0;}
+.storm-page .storm-search-reset{width:auto;flex:0 0 auto;min-width:44px;padding:0 10px;}
+.storm-page #stormLocationStatus:not(.show-message){position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.storm-page #mapHint{display:none!important;}
+@media(max-width:600px){.storm-page .storm-intro h1{font-size:clamp(32px,8.8vw,52px);}.storm-page .s-head h2{font-size:clamp(25px,6.5vw,35px);}.storm-page .controls{grid-template-columns:minmax(0,1fr);gap:10px;}.storm-page .storm-search-field input{font-size:16px;}.storm-page .storm-search-reset{width:44px;flex:0 0 44px;padding:0;}.storm-page .storm-search-results{top:57px;}.storm-page .time-buttons .ib{width:44px;flex-basis:44px;}}
+@media(prefers-reduced-motion:reduce){.storm-page .s-head h2,.storm-page .storm-intro h1{animation:none;}}
+</style>
 </head>
 <body class="storm-page">
 <header class="site-header">
@@ -252,7 +294,7 @@
 </header>
 
 <main class="storm-main content-width">
-  <div class="storm-intro"><div><h1>Storm forecast</h1><p>Maldives · Waves, wind &amp; coastal flooding</p></div></div>
+  <div class="storm-intro"><div><p class="storm-kicker">Storm forecast</p><h1>Waves, Wind &amp; Coastal Flooding</h1></div></div>
 <div class="banner test" id="testBanner" hidden><b>TEST DATA.</b> <span>Synthetic cyclone made to test the system. This is not a forecast.</span></div>
 <div class="banner warn" id="discBanner"><b>Experimental.</b> <span>Not an official warning. Follow the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a> and NDMA for safety and evacuation advice.</span></div>
 <div class="banner warn" id="tideBanner" hidden><b>No tide tables.</b> <span>Tide was taken as a constant spring high water everywhere, so the water levels are on the high side at low tide.</span></div>
@@ -260,8 +302,8 @@
 <section class="storm" id="storm">
   <div class="s-head">
     <div>
-      <h2 id="evName">Storm sea state and surge</h2>
-      <p class="sub" id="evSub">Loading…</p>
+      <h2 class="storm-event-title" id="evName">Storm sea state and surge</h2>
+      <p class="sub" id="evSub">Loading…</p><time id="evUpdated" hidden></time>
     </div>
     <div class="controls">
       <div class="control-group event-control"><label class="control-label" for="evSel">Storm event</label><select class="pick" id="evSel" aria-label="Storm event" hidden></select></div>
@@ -276,10 +318,10 @@
 
   <div class="storm-map-column">
   <section class="storm-map-card" aria-label="Storm map workspace">
-    <div class="storm-map-heading"><h2>Storm map</h2><div class="maphint" id="mapHint">Select a location</div></div>
+    <div class="storm-map-heading"><h2>Storm map</h2><div class="maphint" id="mapHint" hidden></div></div>
   <div class="storm-location-control" id="stormLocationControl">
       <div class="storm-search-row">
-        <div class="storm-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="stormLocationSearch" type="search" role="combobox" aria-label="Search island or atoll" aria-controls="stormLocationResults" aria-expanded="false" aria-autocomplete="list" placeholder="Search island or atoll…" autocomplete="off" spellcheck="false" disabled></div>
+        <div class="storm-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="stormLocationSearch" type="search" role="combobox" aria-label="Search island or atoll" aria-controls="stormLocationResults" aria-expanded="false" aria-autocomplete="list" placeholder="Search islands or atolls…" autocomplete="off" spellcheck="false" disabled></div>
         <button id="stormLocationReset" class="storm-search-reset" type="button" aria-label="Reset to full storm map" title="Reset map view" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg><span>Reset view</span></button>
       </div>
       <div id="stormLocationResults" class="storm-search-results" role="listbox" aria-label="Matching locations" hidden></div>
@@ -311,7 +353,7 @@
 </section>
 </main>
 
-<footer class="site-footer compact-footer"><div class="content-width"><div class="footer-line"><a class="footer-brand" href="./" aria-label="Raalhu home"><svg class="raalhu-mark" viewBox="95 -1510 5987 1550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M115 0H464V-610C464 -744 559 -834 688 -834C730 -834 793 -827 826 -816V-1120C797 -1127 760 -1132 727 -1132C604 -1132 506 -1061 466 -914H454V-1118H115Z"/><path d="M1233 20C1388 20 1496 -42 1557 -157H1566V0H1894V-759C1894 -999 1675 -1132 1397 -1132C1117 -1132 941 -1001 897 -810L1213 -769C1232 -839 1297 -884 1394 -884C1489 -884 1546 -840 1546 -763V-759C1546 -690 1470 -676 1281 -660C1055 -641 865 -558 865 -310C865 -89 1018 20 1233 20ZM1339 -211C1255 -211 1195 -251 1195 -326C1195 -400 1253 -444 1356 -459C1421 -469 1509 -484 1549 -505V-398C1549 -288 1456 -211 1339 -211Z"/><path d="M2383 20C2538 20 2646 -42 2707 -157H2716V0H3044V-759C3044 -999 2825 -1132 2547 -1132C2267 -1132 2091 -1001 2047 -810L2363 -769C2382 -839 2447 -884 2544 -884C2639 -884 2696 -840 2696 -763V-759C2696 -690 2620 -676 2431 -660C2205 -641 2015 -558 2015 -310C2015 -89 2168 20 2383 20ZM2489 -211C2405 -211 2345 -251 2345 -326C2345 -400 2403 -444 2506 -459C2571 -469 2659 -484 2699 -505V-398C2699 -288 2606 -211 2489 -211Z"/><path d="M3569 -1490H3220V0H3569Z"/><path d="M4094 -638C4094 -768 4171 -845 4285 -845C4399 -845 4467 -770 4467 -644V0H4816V-712C4816 -965 4663 -1132 4429 -1132C4255 -1132 4147 -1040 4087 -896V-1490H3745V0H4094Z"/><path d="M5379 14C5559 14 5669 -86 5729 -242L5734 0H6062V-1118H5713V-480C5713 -350 5636 -273 5522 -273C5408 -273 5340 -348 5340 -474V-1118H4991V-406C4991 -153 5144 14 5379 14Z"/></g></svg></a><nav class="footer-nav" aria-label="Footer navigation"><a href="./#forecast">Forecast</a><a href="about.html">About</a><a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Official forecasts ↗</a></nav></div><p class="footer-note">Experimental forecast. Not for safety-critical decisions. <a href="#discBanner">Disclaimer</a></p><details class="footer-credits"><summary>Model &amp; map credits</summary><p class="foot">Raalhu Storm · Maldives Experimental Wave Forecast System (MEWFS) · Waves: SWAN Run Locally. Forcing: NOAA GFS / GEFS / GFS-Wave or ECMWF open data. Islands © OpenStreetMap contributors. Map imagery © Esri.</p></details></div></footer>
+<footer class="site-footer compact-footer"><div class="content-width"><div class="footer-line"><a class="footer-brand" href="./" aria-label="Raalhu home"><svg class="raalhu-mark" viewBox="95 -1510 5987 1550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M115 0H464V-610C464 -744 559 -834 688 -834C730 -834 793 -827 826 -816V-1120C797 -1127 760 -1132 727 -1132C604 -1132 506 -1061 466 -914H454V-1118H115Z"/><path d="M1233 20C1388 20 1496 -42 1557 -157H1566V0H1894V-759C1894 -999 1675 -1132 1397 -1132C1117 -1132 941 -1001 897 -810L1213 -769C1232 -839 1297 -884 1394 -884C1489 -884 1546 -840 1546 -763V-759C1546 -690 1470 -676 1281 -660C1055 -641 865 -558 865 -310C865 -89 1018 20 1233 20ZM1339 -211C1255 -211 1195 -251 1195 -326C1195 -400 1253 -444 1356 -459C1421 -469 1509 -484 1549 -505V-398C1549 -288 1456 -211 1339 -211Z"/><path d="M2383 20C2538 20 2646 -42 2707 -157H2716V0H3044V-759C3044 -999 2825 -1132 2547 -1132C2267 -1132 2091 -1001 2047 -810L2363 -769C2382 -839 2447 -884 2544 -884C2639 -884 2696 -840 2696 -763V-759C2696 -690 2620 -676 2431 -660C2205 -641 2015 -558 2015 -310C2015 -89 2168 20 2383 20ZM2489 -211C2405 -211 2345 -251 2345 -326C2345 -400 2403 -444 2506 -459C2571 -469 2659 -484 2699 -505V-398C2699 -288 2606 -211 2489 -211Z"/><path d="M3569 -1490H3220V0H3569Z"/><path d="M4094 -638C4094 -768 4171 -845 4285 -845C4399 -845 4467 -770 4467 -644V0H4816V-712C4816 -965 4663 -1132 4429 -1132C4255 -1132 4147 -1040 4087 -896V-1490H3745V0H4094Z"/><path d="M5379 14C5559 14 5669 -86 5729 -242L5734 0H6062V-1118H5713V-480C5713 -350 5636 -273 5522 -273C5408 -273 5340 -348 5340 -474V-1118H4991V-406C4991 -153 5144 14 5379 14Z"/></g></svg></a><nav class="footer-nav" aria-label="Privacy preferences"></nav></div><p class="footer-note">Experimental forecast. Not for navigation or safety-critical decisions.</p><details class="footer-credits"><summary>Model &amp; map credits</summary><p class="foot">Raalhu Storm · Maldives Experimental Wave Forecast System (MEWFS) · Waves: SWAN Run Locally. Forcing: NOAA GFS / GEFS / GFS-Wave or ECMWF open data. Islands © OpenStreetMap contributors. Map imagery © Esri.</p></details></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="js/storm-search.js?v=2"></script>
@@ -333,5 +375,11 @@ document.querySelectorAll('details.nav-drop').forEach(d=>d.addEventListener('key
 (()=>{const panel=document.getElementById('panel');if(!panel)return;panel.tabIndex=0;panel.setAttribute('aria-label','Storm overview and selected location details');function sync(){panel.querySelectorAll('.list').forEach(list=>{list.tabIndex=0;list.setAttribute('aria-label','Highest chance islands');});}new MutationObserver(sync).observe(panel,{childList:true,subtree:true});sync();})();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "df9f7934b2b841af8f23d47ba005a438"}'></script><!-- End Cloudflare Web Analytics -->
+<script id="storm-polish-meta">
+(()=>{const sub=document.getElementById('evSub'),updated=document.getElementById('evUpdated'),status=document.getElementById('stormLocationStatus'),input=document.getElementById('stormLocationSearch');
+function formatUpdate(){const raw=sub.textContent;const match=raw.match(/\s*·\s*updated\s+(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})\s*UTC\s*$/i);if(!match){if(!raw.includes('→'))updated.hidden=true;return;}const date=new Date(match[1]+'T'+match[2]+':00Z');if(!Number.isFinite(date.getTime()))return;const label=new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Maldives',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);updated.textContent='Last updated: '+label+' MVT (UTC+5)';updated.dateTime=date.toISOString();updated.hidden=false;sub.textContent=raw.slice(0,match.index).trim();}
+function searchHint(){const raw=status.textContent||'';const count=raw.match(/(\d+) island records/i);if(count)input.placeholder='Search '+count[1]+' islands or atolls';status.classList.toggle('show-message',/could not be loaded|not available|when storm data loads/i.test(raw));}
+new MutationObserver(formatUpdate).observe(sub,{childList:true,characterData:true,subtree:true});new MutationObserver(searchHint).observe(status,{childList:true,characterData:true,subtree:true});formatUpdate();searchHint();})();
+</script>
 </body>
 </html>

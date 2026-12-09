@@ -111,6 +111,45 @@
 @media(prefers-reduced-motion:reduce){.ocean-page .storm-entry{transition:none;}}
 </style>
 <script defer src="js/raalhu-analytics.js?v=2"></script>
+<style id="raalhu-polish-v11">
+/* Raalhu refinement: consistent 44px controls, compact navigation and footer. */
+:root{--control-height:44px;}
+.site-header #themeBtn{width:44px!important;height:44px!important;flex:0 0 44px!important;}
+.site-header nav>a,.site-header .nav-drop>summary{min-height:44px;display:inline-flex;align-items:center;}
+.site-header .nav-menu .live,.site-header .nav-menu .live::before{display:none!important;}
+.site-footer.compact-footer .footer-line{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;}
+.site-footer.compact-footer .footer-note{margin:4px 0 0;max-width:none;font-size:12px;line-height:1.5;}
+.site-footer.compact-footer .footer-nav:empty{display:none;}
+.site-footer.compact-footer #raalhu-analytics-settings{font-size:11px;min-height:36px;}
+.ocean-page .ocean-hero{position:relative;}
+.ocean-page .ocean-hero>.ocean-sound-fab{position:absolute!important;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;z-index:10;display:grid;place-items:center;touch-action:manipulation;pointer-events:auto;transform:none!important;}
+.ocean-page .ocean-hero>.ocean-sound-fab svg{width:20px;height:20px;}
+.ocean-page .hero-action,.ocean-page .read-more,.ocean-page .about-return{min-height:44px;box-sizing:border-box;}
+@media(max-width:600px){.site-header .site-header-inner.content-width{width:calc(100% - 20px);gap:7px;}.site-header nav{gap:clamp(5px,2vw,12px)!important;min-width:0;}.site-header nav>a,.site-header nav .nav-drop>summary{font-size:12px;white-space:nowrap;}.site-header .header-wordmark .raalhu-mark{width:clamp(70px,22vw,86px);}.site-footer.compact-footer .footer-line{gap:4px 10px;}.site-footer.compact-footer .footer-note{font-size:11px;}.ocean-page .hero-content{padding-bottom:76px!important;}}
+@media(prefers-reduced-motion:reduce){.hero-storm-text,.storm-intro h1,.storm-event-title{animation:none!important;}}
+
+/* Storm announcement above the main title, no extra card below the ocean. */
+.ocean-hero .hero-storm-entry{display:inline-flex;align-items:center;gap:12px;max-width:100%;width:max-content;box-sizing:border-box;min-height:44px;padding:9px 13px;margin:0 0 20px;color:#f7fbfc;text-decoration:none;border:1px solid #eaf5f455;border-radius:8px;background:#071a2780;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:500 13px/1.4 var(--font);}
+.hero-storm-entry:hover{background:#183b4cb0;border-color:#eaf5f4a0;}.hero-storm-entry:focus-visible{outline:2px solid white;outline-offset:3px;}
+.hero-storm-entry .storm-entry-kicker{flex:none;color:#c3eee5;font-size:10px;letter-spacing:.065em;margin:0;}
+.hero-storm-entry .hero-storm-text{display:block;min-width:0;overflow-wrap:anywhere;animation:stormTextArrival .8s cubic-bezier(.2,.8,.2,1) both;}
+.hero-storm-entry .hero-storm-arrow{flex:none;font-size:18px;line-height:1;}
+@keyframes stormTextArrival{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#app{grid-template-areas:'header header' 'map insights' 'timeline timeline' 'daily daily';}
+#app>.bar{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 14px;}
+#app .bar-pick{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 12px;align-items:end;}
+#app .bar-end{grid-column:2;grid-row:1;align-self:end;justify-content:flex-end;}
+#app .forecast-status{grid-column:1/-1;grid-row:2;}
+#app .forecast-status .run:not(:empty)::before,#app .panel-section-label::before,#app .signal-dot,#app .status-ping{display:none!important;content:none!important;}
+#app .bar-pick .select-trigger,#app .stage .layer-picker>summary,#app .panel .insights-picker>summary,#app .legend-help,#app .forecast-status .tag,#app .btn,#app .bar-end .seg button{min-height:44px;box-sizing:border-box;}
+#app .stage .map-toolbar .tools>.ib,#app .time .tctl>.ib,#app .time .play{width:44px;height:44px;min-height:44px;flex:0 0 44px;}
+#app .datepick .ib{min-height:44px;width:44px;flex:0 0 44px;}
+#app .bar-end .seg button{min-width:44px;}
+#app .datepick .sel{min-width:0;flex:1;}
+@media(max-width:960px){#app{grid-template-areas:'header' 'map' 'timeline' 'insights' 'daily';}}
+@media(max-width:700px){#app>.bar{grid-template-columns:minmax(0,1fr);gap:8px;}#app .bar-pick{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr);gap:8px;}#app .bar-end{grid-column:1;grid-row:2;justify-content:flex-start;}#app .forecast-status{grid-row:3;}#app .datepick .ib{width:44px;flex-basis:44px;}#app .bar-pick .select-trigger{font-size:13px;}}
+@media(max-width:600px){.ocean-hero .hero-storm-entry{gap:7px 9px;flex-wrap:wrap;margin-bottom:16px;font-size:12px;padding:8px 10px;}.hero-storm-entry .storm-entry-kicker{font-size:9px;}.hero-storm-entry .hero-storm-text{flex:1 1 130px;}.hero-storm-entry .hero-storm-arrow{margin-left:auto;}#app .stage .map-toolbar .tools{justify-content:flex-end;}#app .time .tctl{gap:3px;}}
+</style>
 </head>
 <body class="ocean-page">
 
@@ -123,7 +162,7 @@
         <summary>Storm</summary>
         <div class="nav-menu"><a href="storm.html">Storm overview</a></div>
       </details>
-      <a href="#panel">This point</a>
+      
       <a href="about.html">About</a>
       <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
     </nav>
@@ -138,19 +177,15 @@
   <div class="ocean-atmosphere" aria-hidden="true"></div>
   <div class="hero-shell content-width">
     <div class="hero-content">
+      <a class="hero-storm-entry" id="stormEntry" href="storm.html" aria-label="Explore experimental storm forecasts"><span class="storm-entry-kicker">Experimental storm forecast</span><span class="hero-storm-text" id="stormEntryTitle">Explore storm forecasts</span><span class="hero-storm-arrow" aria-hidden="true">↗</span></a>
       <h1 id="hero-title"><span class="hero-wordmark hero-statement"><span>A wave forecast</span> <span>built for Maldives</span></span></h1>
       <div class="hero-actions">
         <a class="hero-action" href="#forecast">Show the forecast <span aria-hidden="true">↓</span></a>
       </div>
-      <button class="ocean-sound ocean-sound-fab" type="button" aria-pressed="false" aria-label="Toggle ocean sound" title="Toggle ocean sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span class="vh">Ocean sound off</span></button>
     </div>
   </div>
+  <button class="ocean-sound ocean-sound-fab" type="button" aria-pressed="false" aria-label="Toggle ocean sound" title="Toggle ocean sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span class="vh">Ocean sound off</span></button>
 </section>
-<a class="storm-entry content-width" id="stormEntry" href="storm.html" aria-label="Explore experimental storm forecasts">
-  <span class="storm-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h6a3 3 0 1 1-3 3"/></svg></span>
-  <span class="storm-entry-copy"><span class="storm-entry-kicker">Storm forecast · Experimental</span><span class="storm-entry-title" id="stormEntryTitle">Explore storm forecasts</span><span class="storm-entry-detail" id="stormEntryDetail">Waves, wind and coastal flooding screening · Not an official warning</span></span>
-  <span class="storm-entry-arrow"><span>Open forecast</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-</a>
 <section class="model-section content-width editorial-intro" id="model" aria-labelledby="intro-title">
   <h2 class="editorial-heading" id="intro-title">About the model</h2>
   <p>Raalhu is the public face of the Maldives Experimental Wave Forecast System (MEWFS), a research project that runs a nearshore wave model for Maldivian atolls every day and publishes the result as a map you can explore.</p>
@@ -161,11 +196,6 @@
 <div class="app" id="app">
 
   <header class="bar">
-    <div class="forecast-heading">
-      <p class="forecast-kicker">01 / Wave forecast</p>
-      <h2 id="forecastAtollTitle">Wave forecast</h2>
-      <p>Nearshore wave forecast · Maldives</p>
-    </div>
     <div class="bar-pick">
       <div class="sel"><span class="control-caption">Atoll</span><select id="atollSel" aria-label="Atoll"></select></div>
       <div class="date-control">
@@ -223,7 +253,7 @@
     <section class="mapwrap" id="map" aria-label="Forecast map">
       <canvas class="base"></canvas><canvas class="gl"></canvas><canvas class="fx"></canvas><canvas class="ov" tabindex="0" aria-label="Wave forecast map. Drag to move, scroll or pinch to zoom, tap to read the forecast at a point."></canvas>
 
-      <div class="atlas-map-index" aria-hidden="true"><span class="status-ping"></span> NEARSHORE WAVE MODEL <span class="map-index-slash">/</span> MALDIVES</div>
+      <div class="atlas-map-index" aria-hidden="true">NEARSHORE WAVE MODEL <span class="map-index-slash">/</span> MALDIVES</div>
       <div class="map-helper" aria-hidden="true"><span class="map-helper-icon">+</span><span><strong>Explore the water</strong><small>Click or tap a point to see its forecast</small></span></div>
       <div class="attr" id="attr"></div>
       <div class="tip" id="tip" hidden></div>
@@ -254,7 +284,7 @@
   </footer>
     <aside class="panel" id="panel" data-sheet="peek" aria-label="Forecast details">
       <button class="grip" id="grip" aria-label="Show or hide details"><i></i></button>
-      <div class="panel-section-label" id="readings"><span class="signal-dot"></span> LOCATION INSIGHTS </div>
+      <div class="panel-section-label" id="readings">LOCATION INSIGHTS </div>
       <details class="insights-picker" id="insightsPicker">
         <summary><span id="insightsLabel">This point</span><i class="quiet-chevron" aria-hidden="true"></i></summary>
       <div class="tabs" role="tablist">
@@ -271,16 +301,15 @@
       <div class="daily-heading"><h2 id="dailyTitle">Conditions through the day</h2><span id="dailyPeak"></span></div>
       <div id="dailyBody"></div>
     </section>
-    <section class="wave-study" id="waveStudy" aria-labelledby="waveStudyTitle" hidden><div class="wave-study-head"><div><p class="story-kicker">Selected location</p><h3 id="waveStudyTitle">Wave motion</h3></div><div class="wave-study-values"><span id="waveStudyHeight"></span><span id="waveStudyPeriod"></span></div></div><svg id="waveStudySvg" viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="studyFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="study-mid" d="M0 50H360"/><path id="studyArea" fill="url(#studyFill)" stroke="none"/><path id="studyLine" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg><p>Illustrative wave shape driven by model height and mean period; not an individual wave prediction. Vertical scale is illustrative.</p></section>
 </div>
 </section>
 
 </main>
 <footer class="site-footer refined-footer compact-footer">
   <div class="footer-line"><a class="site-brand footer-brand" href="./" aria-label="Raalhu home"><svg class="raalhu-mark" viewBox="95 -1510 5987 1550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><path d="M115 0H464V-610C464 -744 559 -834 688 -834C730 -834 793 -827 826 -816V-1120C797 -1127 760 -1132 727 -1132C604 -1132 506 -1061 466 -914H454V-1118H115Z"/><path d="M1233 20C1388 20 1496 -42 1557 -157H1566V0H1894V-759C1894 -999 1675 -1132 1397 -1132C1117 -1132 941 -1001 897 -810L1213 -769C1232 -839 1297 -884 1394 -884C1489 -884 1546 -840 1546 -763V-759C1546 -690 1470 -676 1281 -660C1055 -641 865 -558 865 -310C865 -89 1018 20 1233 20ZM1339 -211C1255 -211 1195 -251 1195 -326C1195 -400 1253 -444 1356 -459C1421 -469 1509 -484 1549 -505V-398C1549 -288 1456 -211 1339 -211Z"/><path d="M2383 20C2538 20 2646 -42 2707 -157H2716V0H3044V-759C3044 -999 2825 -1132 2547 -1132C2267 -1132 2091 -1001 2047 -810L2363 -769C2382 -839 2447 -884 2544 -884C2639 -884 2696 -840 2696 -763V-759C2696 -690 2620 -676 2431 -660C2205 -641 2015 -558 2015 -310C2015 -89 2168 20 2383 20ZM2489 -211C2405 -211 2345 -251 2345 -326C2345 -400 2403 -444 2506 -459C2571 -469 2659 -484 2699 -505V-398C2699 -288 2606 -211 2489 -211Z"/><path d="M3569 -1490H3220V0H3569Z"/><path d="M4094 -638C4094 -768 4171 -845 4285 -845C4399 -845 4467 -770 4467 -644V0H4816V-712C4816 -965 4663 -1132 4429 -1132C4255 -1132 4147 -1040 4087 -896V-1490H3745V0H4094Z"/><path d="M5379 14C5559 14 5669 -86 5729 -242L5734 0H6062V-1118H5713V-480C5713 -350 5636 -273 5522 -273C5408 -273 5340 -348 5340 -474V-1118H4991V-406C4991 -153 5144 14 5379 14Z"/></g></svg></a>
-    <nav class="footer-nav" aria-label="Footer navigation"><a href="#forecast">Forecast</a><a href="about.html">About</a><a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Official forecasts ↗</a></nav>
+    <nav class="footer-nav" aria-label="Privacy preferences"></nav>
   </div>
-  <p class="footer-note">Experimental forecast. Not for navigation or safety-critical decisions. <a href="about.html#disclaimer">Disclaimer</a></p>
+  <p class="footer-note">Experimental forecast. Not for navigation or safety-critical decisions.</p>
 </footer>
 <dialog class="modal" id="disc">
   <h2>This forecast is experimental</h2>
@@ -295,27 +324,18 @@
 <script>
 /* Layout labels only; the forecast engine remains the source of truth. */
 (function(){
-  const atoll=document.getElementById('atollSel');
-  const title=document.getElementById('forecastAtollTitle');
   const layers=document.getElementById('layers');
   const picker=document.getElementById('layerPicker');
   const label=document.getElementById('layerLabel');
-  function syncAtoll(){
-    const option=atoll.options[atoll.selectedIndex];
-    const name=option ? option.textContent.trim() : '';
-    title.textContent=/^laamu$/i.test(name) ? name+' Atoll' : (name || 'Wave forecast');
-  }
   function syncLayer(){
     const active=layers.querySelector('button[aria-pressed="true"]');
     label.textContent=active ? active.textContent.trim() || 'Map layer' : 'Map layer';
   }
-  atoll.addEventListener('change',syncAtoll);
-  new MutationObserver(syncAtoll).observe(atoll,{childList:true,subtree:true,characterData:true,attributes:true});
   new MutationObserver(syncLayer).observe(layers,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-pressed']});
   layers.addEventListener('click',e=>{if(e.target.closest('button'))picker.open=false;});
   document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))picker.open=false;});
   picker.addEventListener('keydown',e=>{if(e.key==='Escape'){picker.open=false;picker.querySelector('summary').focus();}});
-  syncAtoll();syncLayer();
+  syncLayer();
 })();
 
 /* Layout synchronization only. Forecast engine stays unchanged. */
@@ -503,11 +523,11 @@
 
 </script>
 <script src="js/raalhu-alive.js?v=workspace9"></script>
-<script src="js/raalhu-story.js?v=header4"></script>
+<script src="js/raalhu-story.js?v=polish11"></script>
 <script src="js/raalhu-theme.js?v=8"></script>
 <script>
-(()=>{const menu=document.querySelector('.nav-drop[data-storm] .nav-menu'),card=document.getElementById('stormEntry'),title=document.getElementById('stormEntryTitle'),detail=document.getElementById('stormEntryDetail');if(!menu||!card)return;
-function sync(){const events=Array.from(menu.querySelectorAll('a')).filter(a=>{const href=a.getAttribute('href')||'';if(!href.startsWith('storm.html#e='))return false;const id=new URLSearchParams(href.split('#')[1]).get('e');return id&&!/TEST$/i.test(id);});const a=events[0];if(a){const name=a.querySelector('span')?.textContent.trim()||a.textContent.trim();const windowText=a.querySelector('small')?.textContent.trim();title.textContent=name||'Explore storm forecasts';detail.textContent=(windowText?windowText+' · ':'')+'Experimental model · Not an official warning';card.setAttribute('href',a.getAttribute('href'));card.setAttribute('aria-label','Explore experimental storm forecast: '+title.textContent);}else{title.textContent='Explore storm forecasts';detail.textContent='Waves, wind and coastal flooding screening · Not an official warning';card.href='storm.html';card.setAttribute('aria-label','Explore experimental storm forecasts');}}
+(()=>{const menu=document.querySelector('.nav-drop[data-storm] .nav-menu'),card=document.getElementById('stormEntry'),title=document.getElementById('stormEntryTitle');if(!menu||!card)return;
+function sync(){const events=Array.from(menu.querySelectorAll('a')).filter(a=>{const href=a.getAttribute('href')||'';if(!href.startsWith('storm.html#e='))return false;const id=new URLSearchParams(href.split('#')[1]).get('e');return id&&!/TEST$/i.test(id);});const a=events[0];if(a){const name=a.querySelector('span')?.textContent.trim()||a.textContent.trim();const windowText=a.querySelector('small')?.textContent.trim();title.textContent=name||'Explore storm forecasts';card.title=(windowText?windowText+' — ':'')+'Experimental model, not an official warning';card.setAttribute('href',a.getAttribute('href'));card.setAttribute('aria-label','Explore experimental storm forecast: '+title.textContent);}else{title.textContent='Explore storm forecasts';card.title='Experimental model, not an official warning';card.href='storm.html';card.setAttribute('aria-label','Explore experimental storm forecasts');}}
 new MutationObserver(sync).observe(menu,{childList:true,subtree:true,characterData:true});sync();const drop=menu.closest('details');drop.addEventListener('keydown',e=>{if(e.key==='Escape'){drop.open=false;drop.querySelector('summary').focus();}});})();
 </script>
 <script src="js/storm-nav.js?v=1"></script>
