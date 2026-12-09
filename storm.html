@@ -340,6 +340,39 @@
   .storm-page .storm-hero-action{min-height:48px;padding:0 18px;font-size:15px;border-radius:12px;}
 }
 </style>
+<style>
+/* v14 storm hero refinement */
+.storm-page .storm-hero{background:linear-gradient(180deg,#08111a 0%,#0a1721 24%,#0c1c28 58%,#0a1620 100%);} 
+.storm-page .storm-hero::before{background:radial-gradient(82% 58% at 76% 18%,rgba(193,209,225,.22),transparent 56%),radial-gradient(62% 44% at 26% 16%,rgba(111,126,142,.18),transparent 56%),linear-gradient(180deg,rgba(255,255,255,.05),transparent 14%);}
+.storm-page .storm-clouds{background:radial-gradient(46% 18% at 14% 16%,rgba(227,235,243,.18),transparent 62%),radial-gradient(54% 22% at 40% 14%,rgba(212,223,234,.18),transparent 64%),radial-gradient(48% 19% at 70% 13%,rgba(223,232,240,.18),transparent 62%),radial-gradient(34% 16% at 88% 18%,rgba(199,214,224,.14),transparent 64%),linear-gradient(180deg,rgba(245,250,255,.05),transparent 38%);filter:blur(10px);opacity:.98;animation:stormCloudDrift 28s linear infinite alternate;}
+.storm-page .storm-rain{background:repeating-linear-gradient(111deg,rgba(238,247,255,.55) 0 2px,transparent 2px 25px),repeating-linear-gradient(113deg,rgba(181,206,225,.2) 0 1px,transparent 1px 32px);mix-blend-mode:screen;opacity:.42;transform:scale(1.28);animation:stormRain .78s linear infinite;}
+.storm-page .storm-sea{inset:auto -10% -15% -10%;height:57%;background:radial-gradient(180% 85% at 50% -8%,rgba(167,190,206,.24) 0 10%,transparent 12% 100%),linear-gradient(180deg,rgba(110,136,155,.32) 0%,rgba(33,61,84,.88) 26%,rgba(9,24,35,.98) 100%);box-shadow:inset 0 24px 54px rgba(236,245,255,.1),inset 0 -52px 120px rgba(0,0,0,.45);} 
+.storm-page .storm-sea::before,.storm-page .storm-sea::after{background:repeating-radial-gradient(circle at 18% 96%,rgba(230,241,250,.18) 0 2px,transparent 2px 17px),linear-gradient(180deg,rgba(194,221,241,.18),transparent 72%);} 
+.storm-page .storm-lightning{opacity:0;animation:stormLightning 7.2s linear infinite;}
+.storm-page .storm-lightning::before{top:9%;right:18%;width:84px;height:286px;animation:boltPulse 7.2s linear infinite;}
+.storm-page .storm-lightning::after{top:12%;right:11%;width:46px;height:180px;animation:boltPulseTwo 7.2s linear infinite;}
+.storm-page .storm-hero-content{max-width:min(1080px,100%);} 
+.storm-page .storm-alert-banner{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;max-width:min(1120px,100%);margin:0 0 26px;border:1px solid rgba(87,120,164,.48);background:rgba(3,13,31,.76);box-shadow:0 12px 36px rgba(0,0,0,.18);overflow:hidden;border-radius:0;} 
+.storm-page .storm-alert-label{display:flex;align-items:center;gap:12px;padding:18px 26px;min-width:250px;background:#ff5b00;color:#fff;font:800 clamp(18px,2vw,28px)/1 var(--headfont);letter-spacing:-.04em;white-space:nowrap;} 
+.storm-page .storm-alert-label::before{content:'';width:18px;height:18px;border-radius:999px;background:rgba(255,208,185,.85);box-shadow:0 0 0 6px rgba(255,208,185,.16);} 
+.storm-page .storm-alert-marquee{position:relative;min-width:0;overflow:hidden;display:flex;align-items:center;background:linear-gradient(90deg,rgba(14,18,47,.96) 0%,rgba(1,9,28,.96) 22%,rgba(0,18,48,.98) 100%);} 
+.storm-page .storm-alert-marquee::before,.storm-page .storm-alert-marquee::after{content:'';position:absolute;top:0;bottom:0;width:70px;z-index:1;pointer-events:none;} 
+.storm-page .storm-alert-marquee::before{left:0;background:linear-gradient(90deg,rgba(8,14,36,.94),transparent);} 
+.storm-page .storm-alert-marquee::after{right:0;background:linear-gradient(270deg,rgba(0,18,48,.94),transparent);} 
+.storm-page .storm-alert-track{position:relative;z-index:0;display:inline-flex;gap:34px;align-items:center;min-width:max-content;padding:16px 0;white-space:nowrap;animation:stormTicker 22s linear infinite;} 
+.storm-page .storm-alert-track span{font:500 clamp(16px,1.6vw,23px)/1.25 var(--font);letter-spacing:-.03em;color:#f5f7fb;} 
+.storm-page .storm-alert-track .sep{font-size:20px;color:#99c4ff;opacity:.78;} 
+.storm-page .storm-hero-title{max-width:8ch;text-shadow:0 10px 34px rgba(0,0,0,.3);} 
+.storm-page .storm-hero-subtitle{max-width:26ch;font-size:clamp(18px,2.5vw,28px);color:#e6f0f3;} 
+.storm-page .storm-sound{background:rgba(4,16,28,.62);} 
+.storm-page .storm-sound:hover{background:rgba(14,31,45,.78);} 
+@keyframes stormLightning{0%,11%,11.9%,37%,37.9%,67%,67.8%,100%{opacity:0}11.2%,11.34%,11.52%{opacity:.84}37.2%,37.34%,37.48%{opacity:.52}67.22%,67.34%{opacity:.68}}
+@keyframes boltPulse{0%,11%,11.08%,11.18%,11.3%,37%,37.08%,37.18%,67%,67.08%,100%{opacity:0}11.1%,11.16%,11.24%,11.34%,11.42%,37.1%,37.16%,37.26%,67.12%,67.2%{opacity:1}}
+@keyframes boltPulseTwo{0%,11%,11.16%,11.28%,37%,37.14%,67%,67.16%,100%{opacity:0}11.14%,11.22%,37.12%,37.2%,67.14%{opacity:.88}}
+@media (prefers-reduced-motion:reduce){.storm-page .storm-alert-track{animation:none!important;}}
+@media(max-width:900px){.storm-page .storm-alert-label{min-width:190px;padding:16px 18px;font-size:clamp(16px,4vw,22px)}.storm-page .storm-alert-track{padding:14px 0}.storm-page .storm-alert-track span{font-size:clamp(14px,2.8vw,18px)}}
+@media(max-width:720px){.storm-page .storm-alert-banner{grid-template-columns:1fr;margin-bottom:20px}.storm-page .storm-alert-label{min-width:0;justify-content:flex-start;padding:14px 16px}.storm-page .storm-alert-marquee::before,.storm-page .storm-alert-marquee::after{width:28px}.storm-page .storm-alert-track{padding:12px 0;gap:26px}.storm-page .storm-alert-track span{font-size:14px;}.storm-page .storm-hero-subtitle{max-width:18ch;}}
+</style>
 </head>
 <body class="storm-page">
 <header class="site-header">
@@ -368,12 +401,13 @@
   <div class="storm-hero-shade" aria-hidden="true"></div>
   <div class="storm-hero-shell content-width">
     <div class="storm-hero-content">
-      <div class="storm-hero-marquee" aria-label="Storm banner">
-        <span class="storm-entry-kicker">Experimental storm forecast</span>
-        <div class="storm-marquee-window" aria-hidden="true">
-          <div class="storm-marquee-track">
-            <span>Cyclonic Storm Kaani</span><span class="storm-dot">•</span><span>Waves, wind &amp; coastal flooding</span><span class="storm-dot">•</span><span>Experimental forecast for Maldives</span><span class="storm-dot">•</span>
-            <span>Cyclonic Storm Kaani</span><span class="storm-dot">•</span><span>Waves, wind &amp; coastal flooding</span><span class="storm-dot">•</span><span>Experimental forecast for Maldives</span><span class="storm-dot">•</span>
+      <div class="storm-alert-banner" aria-label="Storm watch banner">
+        <div class="storm-alert-label">STORM WATCH</div>
+        <div class="storm-alert-marquee" aria-hidden="true">
+          <div class="storm-alert-track">
+            <span>FOLLOW THE LATEST FORECAST AND PROJECTED PATH OF CYCLONIC STORM KAANI.</span><span class="sep">•</span>
+            <span>FOLLOW THE LATEST FORECAST AND PROJECTED PATH OF CYCLONIC STORM KAANI.</span><span class="sep">•</span>
+            <span>FOLLOW THE LATEST FORECAST AND PROJECTED PATH OF CYCLONIC STORM KAANI.</span><span class="sep">•</span>
           </div>
         </div>
       </div>
@@ -384,7 +418,7 @@
       </div>
     </div>
   </div>
-  <button class="storm-sound" type="button" aria-pressed="false" aria-label="Turn background sound on" title="Turn background sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span class="vh">Background sound off</span></button>
+  <button class="storm-sound" type="button" aria-pressed="false" aria-label="Turn storm sound on" title="Turn storm sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span class="vh">Storm sound off</span></button>
 </section>
 <section class="storm-main content-width">
 <div class="banner test" id="testBanner" hidden><b>TEST DATA.</b> <span>Synthetic cyclone made to test the system. This is not a forecast.</span></div>
@@ -481,9 +515,9 @@ const hero=document.querySelector('.storm-hero');
 const btn=hero?.querySelector('.storm-sound');
 if(!hero||!btn)return;
 let audio=null,enabled=false,visible=true,revision=0;
-function setLabel(on){enabled=on;btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',on?'Turn background sound off':'Turn background sound on');btn.title=on?'Turn background sound off':'Turn background sound on';const span=btn.querySelector('span');if(span)span.textContent=on?'Background sound on':'Background sound off';btn.querySelector('svg').innerHTML=on?'<path d="M3 9h4l5-4v14l-5-4H3zM16 9q4 3 0 6m3-9q7 6 0 12"/>':'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>';}
-function createAudio(){const a=new Audio();a.loop=true;a.preload='none';a.setAttribute('playsinline','');a.src='audio/ocean-surf.mp3?v=11';a.volume=.72;a.addEventListener('error',()=>{revision++;setLabel(false);btn.title='Background sound could not load. Tap to retry.';audio=null;});return a;}
-function play(){const seq=++revision;let result;try{audio=audio||createAudio();result=audio.play();}catch(e){setLabel(false);return;}Promise.resolve(result).then(()=>{if(seq!==revision)return;if(!enabled||document.hidden||!visible)audio?.pause();}).catch(()=>{if(seq===revision){setLabel(false);btn.title='Tap to retry background sound';}});}
+function setLabel(on){enabled=on;btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',on?'Turn storm sound off':'Turn storm sound on');btn.title=on?'Turn storm sound off':'Turn storm sound on';const span=btn.querySelector('span');if(span)span.textContent=on?'Storm sound on':'Storm sound off';btn.querySelector('svg').innerHTML=on?'<path d="M3 9h4l5-4v14l-5-4H3zM16 9q4 3 0 6m3-9q7 6 0 12"/>':'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>';}
+function createAudio(){const a=new Audio();a.loop=true;a.preload='none';a.setAttribute('playsinline','');a.src='audio/storm-ambience.mp3?v=1';a.volume=.72;a.addEventListener('error',()=>{revision++;setLabel(false);btn.title='Storm sound could not load. Add audio/storm-ambience.mp3 and tap to retry.';audio=null;});return a;}
+function play(){const seq=++revision;let result;try{audio=audio||createAudio();result=audio.play();}catch(e){setLabel(false);return;}Promise.resolve(result).then(()=>{if(seq!==revision)return;if(!enabled||document.hidden||!visible)audio?.pause();}).catch(()=>{if(seq===revision){setLabel(false);btn.title='Tap to retry storm sound';}});}
 function stop(){revision++;audio?.pause();}
 btn.addEventListener('click',()=>{if(enabled){setLabel(false);stop();}else{setLabel(true);play();}});
 function sync(){if(!enabled)return;if(document.hidden||!visible)stop();else play();}
