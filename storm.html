@@ -322,6 +322,31 @@ body.storm-page{overflow-y:visible;overscroll-behavior-y:auto;}
 @media(max-width:600px){.storm-page .cyclone-hero{min-height:clamp(350px,64svh,540px);}.storm-page .cyclone-shell.content-width{width:calc(100% - 32px);}.cyclone-copy{padding:60px 0 100px;}#cyclone-title{font-size:clamp(30px,8.8vw,50px);letter-spacing:-.05em;}.cyclone-subtitle{font-size:clamp(15px,4.2vw,21px);margin:13px 0 24px;}.cyclone-media-note{font-size:10px;bottom:16px;}.cyclone-cta{font-size:13px;padding-inline:13px;gap:12px;}}
 @media(prefers-reduced-motion:reduce){.cyclone-copy{animation:none;}}
 </style>
+
+<style id="storm-v16-scroll-and-media">
+/* Only the document scrolls vertically. Never capture scrolling inside the hero or insights. */
+html{height:auto!important;min-height:100%;overflow-y:auto!important;overflow-x:clip;overscroll-behavior-y:auto!important;}
+body.storm-page{position:relative!important;height:auto!important;max-height:none!important;min-height:100vh;overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto;}
+.storm-page main,.storm-page .storm-main,.storm-page #storm{position:relative;height:auto!important;max-height:none!important;overflow:visible!important;touch-action:auto;overscroll-behavior:auto!important;}
+.storm-page .storm-insights{contain:none!important;display:block!important;align-self:start!important;overflow:visible!important;height:auto!important;min-height:0;max-height:none!important;overscroll-behavior:auto!important;}
+.storm-page .storm-insights>.panel,.storm-page .panel .list,.storm-page .panel .storm-detail .list{display:block;flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto!important;}
+.storm-page .panel .tblwrap{height:auto!important;max-height:none!important;overflow-x:auto;overflow-y:hidden;overscroll-behavior:auto!important;touch-action:pan-x pan-y!important;}
+.storm-page .mapbox{overscroll-behavior:auto!important;}
+.storm-page #map:not(.map-interacting),.storm-page #map:not(.map-interacting) *{touch-action:pan-y pinch-zoom!important;overscroll-behavior:auto!important;}
+.storm-page #map.map-interacting,.storm-page #map.map-interacting .leaflet-pane{touch-action:none!important;}
+.storm-page .storm-map-pan{min-width:100px;}
+/* Timeline stays immediately below the map when the insights grow. */
+@media(min-width:1101px) and (pointer:fine){.storm-page .storm{grid-template-areas:'head head' 'main panel';grid-template-rows:auto auto;align-items:start;}.storm-page .storm-map-column{grid-area:main;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-self:start;}.storm-page .storm-map-card,.storm-page .storm-timeline{grid-area:auto;}}
+@media(max-width:1100px),(pointer:coarse){.storm-page .storm{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'main' 'panel';grid-template-rows:auto auto auto;}.storm-page .storm-map-column{grid-area:main;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}.storm-page .storm-map-card,.storm-page .storm-timeline{grid-area:auto;}}
+/* Local MP4: a single ocean scene with its own embedded storm soundtrack. */
+.storm-page .cyclone-hero{background:#20303c;touch-action:pan-y pinch-zoom;}
+.storm-page .cyclone-video{pointer-events:none!important;object-fit:cover;object-position:63% 50%;filter:none;}
+.storm-page .cyclone-shade{background:linear-gradient(90deg,#08121bbd 0%,#08121b65 43%,#08121b0d 78%),linear-gradient(0deg,#08121b80,transparent 30%);}
+.storm-page .cyclone-control{min-width:44px;min-height:44px;touch-action:manipulation;}
+.storm-page .cyclone-media-note{color:#e1ebef;}
+@media(max-width:600px){.storm-page .cyclone-video{object-position:68% 50%;}.storm-page .cyclone-shade{background:linear-gradient(90deg,#08121b8c,#08121b20),linear-gradient(0deg,#08121ba6,transparent 40%);}.storm-page #cyclone-title{font-size:clamp(26px,8.3vw,50px);white-space:nowrap;}}
+</style>
+
 </head>
 <body class="storm-page">
 <header class="site-header">
@@ -341,13 +366,13 @@ body.storm-page{overflow-y:visible;overscroll-behavior-y:auto;}
 
 <main>
 <section class="cyclone-hero" aria-labelledby="cyclone-title">
-  <video id="cycloneVideo" class="cyclone-video" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+  <video id="cycloneVideo" class="cyclone-video" src="media/ocean-storm.mp4?v=16" poster="media/ocean-storm.jpg?v=16" muted autoplay loop playsinline webkit-playsinline preload="metadata" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
   <div class="cyclone-shade" aria-hidden="true"></div>
   <div class="cyclone-shell content-width">
     <div class="cyclone-copy"><h1 id="cyclone-title">Storm Forecast</h1><p class="cyclone-subtitle">Waves, Wind &amp; Coastal Flooding</p><a class="cyclone-cta" href="#stormForecastContent">Show the storm forecast <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a></div>
   </div>
-  <div class="cyclone-media-note"><span>Archival footage: Hurricane Irma, 2017 · Not live</span> <a href="https://commons.wikimedia.org/wiki/File:Hurricane_Irma_Raw_Footage_Downtown_Miami.webm" target="_blank" rel="noopener">EmpoweRN / CC BY 3.0</a></div>
-  <div class="cyclone-tools"><button class="cyclone-control" id="cycloneMotion" type="button" aria-label="Pause cyclone footage" aria-pressed="false" title="Pause footage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg></button><button class="cyclone-control" id="cycloneSound" type="button" aria-label="Play recorded rain and thunder" aria-pressed="false" title="Play rain and thunder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg></button></div>
+  <div class="cyclone-media-note">Illustrative ocean storm · Not live footage</div>
+  <div class="cyclone-tools"><button class="cyclone-control" id="cycloneMotion" type="button" aria-label="Pause storm animation" aria-pressed="false" title="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg></button><button class="cyclone-control" id="cycloneSound" type="button" aria-label="Play storm sound" aria-pressed="false" title="Play storm sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg></button></div>
   <p id="cycloneMediaStatus" class="cyclone-status" role="status" hidden></p>
 </section>
 <section class="storm-main content-width" id="stormForecastContent">
@@ -414,32 +439,19 @@ body.storm-page{overflow-y:visible;overscroll-behavior-y:auto;}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="js/storm-search.js?v=2"></script>
-<script id="storm-map-scroll-v12">
-/* At the boundary of the desktop insights scroller, explicitly continue the document scroll.
-   Leave native nested scrolling, horizontal trackpad gestures and browser zoom alone. */
-(()=>{const panel=document.getElementById('panel');if(!panel)return;
- panel.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||!e.cancelable||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||!e.deltaY)return;
-   const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-   for(let node=e.target instanceof Element?e.target:panel;node;node=node.parentElement){
-     const style=getComputedStyle(node),max=node.scrollHeight-node.clientHeight;
-     if(/auto|scroll/.test(style.overflowY)&&max>1&&((delta>0&&node.scrollTop<max-1)||(delta<0&&node.scrollTop>1)))return;
-     if(node===panel)break;
-   }
-   if(getComputedStyle(panel).overflowY==='visible')return;
-   e.preventDefault();window.scrollBy({top:delta,left:0,behavior:'instant'});
- },{passive:false});
-})();
-(()=>{if(!window.L||!L.Map?.addInitHook)return;const button=document.getElementById('stormMapPan'),touch=matchMedia('(pointer:coarse)');
-L.Map.addInitHook(function(){const map=this,container=map.getContainer();if(container.id!=='map'||!button)return;
- let active=false;
- function configure(){const coarse=touch.matches;button.hidden=!coarse;map.scrollWheelZoom?.disable();
-   if(coarse&&!active){map.dragging?.disable();map.touchZoom?.disable();container.classList.add('map-page-scroll');}
-   else{map.dragging?.enable();map.touchZoom?.enable();container.classList.remove('map-page-scroll');}
-   button.setAttribute('aria-pressed',String(coarse&&active));button.querySelector('span').textContent=active&&coarse?'Scroll page':'Move map';
-   button.title=active&&coarse?'Return to page scrolling':'Enable map dragging and pinch zoom';
- }
+<script id="storm-map-scroll-v16">
+(()=>{'use strict';
+const container=document.getElementById('map'),button=document.getElementById('stormMapPan');if(!container||!button)return;
+// Stop the map from consuming wheel events; leave the browser's default scrolling action untouched.
+container.parentElement.addEventListener('wheel',e=>{e.stopPropagation();},{capture:true,passive:true});
+if(!window.L||!L.Map?.addInitHook)return;
+// Set defaults BEFORE the forecast script creates a Leaflet map.
+L.Map.mergeOptions({scrollWheelZoom:false,dragging:false,touchZoom:false,keyboard:false,tapHold:false});
+L.Map.addInitHook(function(){const map=this;if(map.getContainer()!==container)return;let active=false;
+ function configure(){map.scrollWheelZoom?.disable();for(const key of ['dragging','touchZoom','keyboard','tapHold']){const h=map[key];if(h){if(active)h.enable();else h.disable();}}
+ container.classList.toggle('map-interacting',active);button.hidden=false;button.setAttribute('aria-pressed',String(active));button.querySelector('span').textContent=active?'Scroll page':'Move map';button.title=active?'Return to normal page scrolling':'Enable dragging and pinch zoom';}
  button.addEventListener('click',()=>{active=!active;configure();});
- const reset=()=>{active=false;configure();};if(touch.addEventListener)touch.addEventListener('change',reset);else touch.addListener?.(reset);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){active=false;configure();}});
  configure();
 });})();
 </script>
@@ -467,24 +479,24 @@ function formatUpdate(){const raw=sub.textContent;const match=raw.match(/\s*·\s
 function searchHint(){const raw=status.textContent||'';const count=raw.match(/(\d+) island records/i);if(count)input.placeholder='Search '+count[1]+' islands or atolls';status.classList.toggle('show-message',/could not be loaded|not available|when storm data loads/i.test(raw));}
 new MutationObserver(formatUpdate).observe(sub,{childList:true,characterData:true,subtree:true});new MutationObserver(searchHint).observe(status,{childList:true,characterData:true,subtree:true});formatUpdate();searchHint();})();
 </script>
-<script id="real-cyclone-media-v15">
-(()=>{'use strict';const hero=document.querySelector('.cyclone-hero'),video=document.getElementById('cycloneVideo'),motion=document.getElementById('cycloneMotion'),sound=document.getElementById('cycloneSound'),status=document.getElementById('cycloneMediaStatus');if(!hero||!video)return;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');let paused=reduced.matches,visible=true,videoReady=false,soundOn=false,audio=null,revision=0;
-const videoSources=['https://upload.wikimedia.org/wikipedia/commons/3/37/Hurricane_Irma_Raw_Footage_Downtown_Miami.webm','media/cyclone-irma.mp4'];const audioSources=['https://upload.wikimedia.org/wikipedia/commons/4/42/Rain_and_thunder.ogg','audio/storm-ambience.mp3'];let vi=0,ai=0;
-function notice(message){status.textContent=message||'';status.hidden=!message;}
-function updateMotion(){motion.setAttribute('aria-pressed',String(paused));motion.setAttribute('aria-label',paused?'Play cyclone footage':'Pause cyclone footage');motion.title=paused?'Play footage':'Pause footage';motion.querySelector('svg').innerHTML=paused?'<path d="m9 6 9 6-9 6Z"/>':'<path d="M9 6v12m6-12v12"/>';}
-function syncVideo(){if(!visible||document.hidden||paused){video.pause();return;}if(!videoReady)return;video.play().catch(()=>{if(video.error)return;paused=true;updateMotion();});}
-function loadVideo(){if(vi>=videoSources.length){notice('Archival cyclone footage could not load. Forecast remains available below.');paused=true;updateMotion();return;}videoReady=false;video.src=videoSources[vi++];video.muted=true;video.load();}
-video.addEventListener('error',loadVideo);video.addEventListener('loadeddata',()=>{videoReady=true;notice('');if(!paused)syncVideo();});motion.addEventListener('click',()=>{paused=!paused;updateMotion();if(!videoReady&&vi>=videoSources.length){vi=0;loadVideo();}else syncVideo();});updateMotion();loadVideo();
-function labelSound(on){soundOn=on;sound.setAttribute('aria-pressed',String(on));sound.setAttribute('aria-label',on?'Mute rain and thunder':'Play recorded rain and thunder');sound.title=on?'Mute rain and thunder':'Play rain and thunder';sound.querySelector('svg').innerHTML=on?'<path d="M3 9h4l5-4v14l-5-4H3zM16 9q4 3 0 6m3-9q7 6 0 12"/>':'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>';}
-function pauseSound(){revision++;audio?.pause();}
-function playSound(){if(!soundOn||!visible||document.hidden)return;const seq=++revision;if(!audio){audio=new Audio();audio.loop=true;audio.preload='none';audio.volume=.58;audio.setAttribute('playsinline','');audio.addEventListener('error',()=>{if(!soundOn)return;if(ai<audioSources.length){audio.src=audioSources[ai++];playSound();}else{labelSound(false);notice('Rain and thunder audio could not load. Tap to retry.');}});/* Prefer actual recorded audio, then the local MP3 for incompatible browsers. */ audio.src=audioSources[ai++];}audio.play().then(()=>{if(seq===revision&&(!soundOn||!visible||document.hidden))audio.pause();}).catch(()=>{if(seq!==revision||!soundOn)return;if(audio.error&&ai<audioSources.length){audio.src=audioSources[ai++];playSound();}else if(!audio.error){labelSound(false);notice('Tap the sound icon to enable playback.');}else{labelSound(false);notice('Rain and thunder audio could not load. Tap to retry.');}});}
-// Start with remote recordings, avoiding a 404 when the optional local files are absent.
-// Browser media support / autoplay are handled by the user-operated controls.
-sound.addEventListener('click',()=>{if(soundOn){labelSound(false);pauseSound();}else{if(audio?.error){audio=null;ai=0;}labelSound(true);playSound();}});
-function sync(){syncVideo();if(!visible||document.hidden)pauseSound();else if(soundOn)playSound();}
+<script id="storm-media-v16">
+(()=>{'use strict';
+const hero=document.querySelector('.cyclone-hero'),video=document.getElementById('cycloneVideo'),motion=document.getElementById('cycloneMotion'),sound=document.getElementById('cycloneSound'),status=document.getElementById('cycloneMediaStatus');if(!hero||!video||!motion||!sound)return;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let paused=reduced.matches,visible=true,wantsSound=false,revision=0;
+video.muted=true;video.defaultMuted=true;video.playsInline=true;video.volume=.8;
+function notice(msg){status.textContent=msg||'';status.hidden=!msg;}
+function render(){motion.setAttribute('aria-pressed',String(paused));motion.setAttribute('aria-label',paused?'Play storm animation':'Pause storm animation');motion.title=paused?'Play animation':'Pause animation';motion.querySelector('svg').innerHTML=paused?'<path d="m9 6 9 6-9 6Z"/>':'<path d="M9 6v12m6-12v12"/>';sound.setAttribute('aria-pressed',String(wantsSound&&!video.muted));sound.setAttribute('aria-label',wantsSound?'Mute storm sound':'Play storm sound');sound.title=wantsSound?'Mute storm sound':'Play storm sound';sound.querySelector('svg').innerHTML=wantsSound?'<path d="M3 9h4l5-4v14l-5-4H3zM16 9q4 3 0 6m3-9q7 6 0 12"/>':'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>';}
+function stop(){revision++;video.pause();}
+function play(){if(paused||!visible||document.hidden){stop();return;}const seq=++revision;video.muted=!wantsSound;render();let promise;try{promise=video.play();}catch(e){promise=Promise.reject(e);}Promise.resolve(promise).then(()=>{if(seq!==revision)return;if(paused||!visible||document.hidden)stop();else notice('');}).catch(()=>{if(seq!==revision)return;wantsSound=false;video.muted=true;paused=true;render();notice(video.error?'Storm media could not load. Check that media/ocean-storm.mp4 is uploaded.':'Tap play or sound to start the storm.');});}
+// Unmute and play synchronously in the click handler, satisfying mobile user-gesture requirements.
+sound.addEventListener('click',()=>{if(wantsSound){wantsSound=false;video.muted=true;render();return;}if(video.error){video.load();}wantsSound=true;paused=false;visible=true;video.muted=false;render();play();});
+motion.addEventListener('click',()=>{if(!paused){paused=true;wantsSound=false;video.muted=true;stop();render();}else{if(video.error)video.load();paused=false;render();play();}});
+video.addEventListener('error',()=>{stop();paused=true;wantsSound=false;video.muted=true;render();notice('Storm media could not load. Check that media/ocean-storm.mp4 is uploaded.');});
+video.addEventListener('playing',()=>{if(paused||!visible||document.hidden)stop();else notice('');});
+function sync(){if(!visible||document.hidden){stop();wantsSound=false;video.muted=true;render();}else play();}
 if('IntersectionObserver'in window)new IntersectionObserver(([entry])=>{if(visible===entry.isIntersecting)return;visible=entry.isIntersecting;sync();},{threshold:0}).observe(hero);
-document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',()=>{if(reduced.matches){paused=true;updateMotion();syncVideo();}});addEventListener('pagehide',()=>{video.pause();pauseSound();labelSound(false);});})();
+document.addEventListener('visibilitychange',sync);reduced.addEventListener?.('change',()=>{if(reduced.matches){paused=true;wantsSound=false;video.muted=true;stop();render();}});addEventListener('pagehide',()=>{stop();wantsSound=false;video.muted=true;render();});render();if(paused){video.removeAttribute('autoplay');stop();}else play();
+})();
 </script>
 </body>
 </html>
