@@ -174,6 +174,34 @@ body .site-header > .site-header-inner > nav {margin-inline-start: auto; justify
 @media(max-width:480px){.site-footer.compact-footer .footer-line{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "institutions" "privacy";justify-items:center;gap:12px;}.site-footer.compact-footer .footer-identity{align-items:center;text-align:center;}.site-footer.compact-footer .footer-identity .footer-credits{text-align:center;}.site-footer.compact-footer .footer-line>.footer-nav{justify-self:center;justify-content:center;}.site-footer.compact-footer .footer-nav #raalhu-analytics-settings{text-align:center;min-height:28px;}.site-footer.compact-footer .institution-logos{gap:8px;}.site-footer.compact-footer .institution-logo{width:58px;height:49px;}.site-footer.compact-footer .institution-logo--imperial{width:120px;}.site-footer.compact-footer .institution-logo--ndma{width:58px;}}
 @media(prefers-reduced-motion:reduce){.site-footer.compact-footer .institution-logo{transition:none;}.site-footer.compact-footer .institution-logo:hover{transform:none;}}
 </style>
+<style id="raalhu-fullwidth-footer-v24">
+/* Match the full-width header edge spacing; leave the rest of the page untouched. */
+body.ocean-page .site-footer.refined-footer.compact-footer,
+body.storm-page .site-footer.compact-footer {
+  box-sizing:border-box; width:100% !important; max-width:none !important; margin-inline:0 !important;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)) !important;
+}
+body .site-footer.compact-footer > .content-width,
+body .site-footer.compact-footer .footer-line {
+  box-sizing:border-box; width:100% !important; max-width:none !important; margin-inline:0 !important; padding-inline:0 !important;
+}
+body .site-footer.compact-footer .footer-identity .footer-note {max-width:480px;}
+@media (max-width:900px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width:600px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width:350px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+</style>
 </head>
 <body class="ocean-page about-page">
 <header class="site-header" id="top">
