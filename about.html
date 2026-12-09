@@ -116,6 +116,39 @@
 @media(max-width:600px){.site-header .site-header-inner.content-width{width:calc(100% - 20px);gap:7px;}.site-header nav{gap:clamp(5px,2vw,12px)!important;min-width:0;}.site-header nav>a,.site-header nav .nav-drop>summary{font-size:12px;white-space:nowrap;}.site-header .header-wordmark .raalhu-mark{width:clamp(70px,22vw,86px);}.site-footer.compact-footer .footer-line{gap:4px 10px;}.site-footer.compact-footer .footer-note{font-size:11px;}.ocean-page .hero-content{padding-bottom:76px!important;}}
 @media(prefers-reduced-motion:reduce){.hero-storm-text,.storm-intro h1,.storm-event-title{animation:none!important;}}
 </style>
+<style id="raalhu-fullwidth-header-v21">
+/* Header only: release the shared content-width constraint without changing page content. */
+body .site-header > .site-header-inner.content-width {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+body .site-header > .site-header-inner > .header-wordmark {flex: 0 0 auto;}
+body .site-header > .site-header-inner > nav {margin-inline-start: auto; justify-content: flex-end; min-width: 0;}
+@media (max-width: 900px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width: 600px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
+    gap: 7px;
+  }
+}
+@media (max-width: 350px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)) !important;
+    gap: 5px;
+  }
+}
+</style>
 </head>
 <body class="ocean-page about-page">
 <header class="site-header" id="top">

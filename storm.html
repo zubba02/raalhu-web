@@ -353,6 +353,39 @@ body.storm-page{position:relative!important;height:auto!important;max-height:non
 .storm-page .cyclone-shade{z-index:0;}
 @media(prefers-reduced-motion:reduce){#cycloneLightning{display:none!important;}}
 </style>
+<style id="raalhu-fullwidth-header-v21">
+/* Header only: release the shared content-width constraint without changing page content. */
+body .site-header > .site-header-inner.content-width {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+body .site-header > .site-header-inner > .header-wordmark {flex: 0 0 auto;}
+body .site-header > .site-header-inner > nav {margin-inline-start: auto; justify-content: flex-end; min-width: 0;}
+@media (max-width: 900px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width: 600px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
+    gap: 7px;
+  }
+}
+@media (max-width: 350px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)) !important;
+    gap: 5px;
+  }
+}
+</style>
 </head>
 <body class="storm-page">
 <header class="site-header">
