@@ -19,13 +19,21 @@ const RAMPS = {
   spread: ['#f4fbef', '#cdebc5', '#93d2a3', '#52b38c', '#2a8f84', '#1f6a78', '#1b4764'],
   power: ['#f7fcfd', '#e3f4f2', '#c5e8e2', '#9dd8d3', '#70c3cb', '#4aa8c6', '#3489bc', '#2c6aac', '#2b4d94', '#2a3373', '#221c4d'],
   bed: ['#f6f2fb', '#dcd1ef', '#bba9e0', '#9a80cf', '#7c5abb', '#613a9c', '#44246f'],
+  wind: ['#f4f9e9', '#d6efc2', '#a6dba0', '#6cc3a8', '#3ea6b8', '#2b80b8', '#3557a5', '#3f3a8c', '#3b1f63'],
   depth: ['#e8fbf6', '#b9ecea', '#84d3e3', '#55b0d8', '#3a88c4', '#2f62a5', '#274382', '#1c2a5c'],
 };
 
+const HS_TICKS = { m: [0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8], ft: [0, 0.5, 1, 2, 3, 5, 7, 10, 15, 20] };
 const LAYERS = [
   { id: 'hs', gl: 0, name: 'Wave height', short: 'Height', ramp: 'sea', kind: 'length', needs: 'hs', gamma: 0.5,
-    ticks: { m: [0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8], ft: [0, 0.5, 1, 2, 3, 5, 7, 10, 15, 20] },
+    ticks: HS_TICKS,
     note: 'Significant wave height. The colour scale is stretched at the low end to show the small waves inside the lagoon.' },
+  { id: 'swell', gl: 8, name: 'Swell', short: 'Swell', ramp: 'sea', kind: 'length', needs: 'swell', gamma: 0.5, ticks: HS_TICKS,
+    note: 'Height of the long ocean swell (waves longer than about 10 s) that travels in from distant storms and breaks on the outer reefs.' },
+  { id: 'windsea', gl: 9, name: 'Wind waves', short: 'Wind waves', ramp: 'sea', kind: 'length', needs: 'windsea', gamma: 0.5, ticks: HS_TICKS,
+    note: 'Height of the short, choppy waves raised by the local wind. Inside the lagoons these are usually what a boat feels.' },
+  { id: 'wind', gl: 10, name: 'Wind', short: 'Wind', ramp: 'wind', kind: 'speed', needs: 'wind',
+    note: 'Wind speed 10 m above the sea, from the global weather forecast that drives the wave model.' },
   { id: 'tm01', gl: 2, name: 'Mean period', short: 'Period', ramp: 'period', unit: 's', needs: 'tm01',
     note: 'Average time between wave crests. Short periods are local wind chop; long periods are ocean swell.' },
   { id: 'dir', gl: 3, name: 'Wave direction', short: 'Direction', ramp: 'cyclic', unit: '°', needs: 'dir',
@@ -43,19 +51,21 @@ const LAYER_INDEX = Object.fromEntries(LAYERS.map(l => [l.id, l.gl]));
 //   left  R = wave height   G = mean period  B = direction
 //   right R = peak period   G = spread       B = seabed motion
 // `px` is [r,g,b] of the left tile, `px2` of the right tile.
+// Newer atoll runs (encoding.right === 'swell') use the right tile for
+//   R = swell height   G = spread   B = wind speed
 function decode(px, px2, enc) {
   const s = px[0];
   if (s >= enc.land) return null;
   const hs = enc.hs_max * (s / 253) ** 2;
   const tm01 = px[1] * enc.period_step;
-  return {
-    hs, tm01,
-    dir: (px[2] / 256) * 360,
-    tp: px2[0] * enc.period_step,
-    dspr: px2[1] * enc.dspr_step,
-    urms: enc.urms_max * (px2[2] / 255) ** 2,
-    power: 0.49 * hs * hs * tm01,
-  };
+  const o = { hs, tm01, dir: (px[2] / 256) * 360, dspr: px2[1] * enc.dspr_step, power: 0.49 * hs * hs * tm01 };
+  if (enc.right === 'swell') {
+    const sw = Math.min(hs, enc.hs_max * (Math.min(px2[0], 253) / 253) ** 2);
+    o.swell = sw; o.windsea = Math.sqrt(Math.max(0, hs * hs - sw * sw)); o.wind = (enc.wind_max || enc.urms_max) * (px2[2] / 255) ** 2;
+  } else {
+    o.tp = px2[0] * enc.period_step; o.urms = enc.urms_max * (px2[2] / 255) ** 2;
+  }
+  return o;
 }
 
 // ---------------------------------------------------------------- UTM <-> WGS84
@@ -264,6 +274,9 @@ void tap(sampler2D tex, ivec2 ij, float w, inout Acc a) {
   else if (uLayer == 4) v = 0.49 * hs * hs * p.g * uEnc.y;
   else if (uLayer == 5) v = q.g * uEnc.z;
   else if (uLayer == 6) v = uEnc.w * (q.b / 255.0) * (q.b / 255.0);
+  else if (uLayer == 8) { float r = min(q.r, 253.) / 253.0; v = min(hs, uEnc.x * r * r); }
+  else if (uLayer == 9) { float r = min(q.r, 253.) / 253.0; float sw = min(hs, uEnc.x * r * r); v = sqrt(max(hs * hs - sw * sw, 0.)); }
+  else if (uLayer == 10) v = uEnc.w * (q.b / 255.0) * (q.b / 255.0);
   float ang = p.b / 256.0 * 6.28318530718;
   a.wet += w; a.v += w * v; a.d += w * vec2(sin(ang), cos(ang));
 }
@@ -671,6 +684,7 @@ class WaveMap {
       c.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + dx * 13, y + dy * 13); c.lineTo(x + dx * 19, y + dy * 19); } c.stroke();
       c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fillStyle = m; c.fill();
     }
+    this.hooks.onOverlay?.(c, this);
     // scale bar
     const km = niceStep(110 / this.view.s / 1000, 1), bw = km * 1000 * this.view.s, bx = W - lp.r - 16 - bw, by = H - lp.b - 30;
     c.lineWidth = 4; c.strokeStyle = halo; c.beginPath(); c.moveTo(bx, by - 5); c.lineTo(bx, by); c.lineTo(bx + bw, by); c.lineTo(bx + bw, by - 5); c.stroke();
@@ -788,7 +802,9 @@ const DATA = 'data/';
 const state = {
   index: null, atoll: null, date: null, grid: null, meta: null, places: [],
   t: 0, layer: 'hs', units: store.get('raalhu-units') === 'ft' ? 'ft' : 'm',
-  tab: 'point', sel: null, playing: false,
+  tab: 'point', sel: null, playing: false, islands: null,
+  route: { pts: [], adding: false, busy: false, result: null,
+    opt: { speed: +(store.get('raalhu-r-speed') || 15), comfort: +(store.get('raalhu-r-comfort') || 1.0), depth: +(store.get('raalhu-r-depth') || 2), stop: +(store.get('raalhu-r-stop') || 30), mode: store.get('raalhu-r-mode') || 'comfort', depart: null } },
 };
 let map, frames, depthBmp, selToken = 0;
 
@@ -854,12 +870,12 @@ function sample(bmp, wx, wy) {
   sx.drawImage(bmp, i, j, 2, 2, 0, 0, 2, 2);
   sx.drawImage(bmp, i + g.nx, j, 2, 2, 2, 0, 2, 2);
   const d = sx.getImageData(0, 0, 4, 2).data;
-  const acc = { hs: 0, tm01: 0, tp: 0, dspr: 0, urms: 0, power: 0 }; let wet = 0, sn = 0, cs = 0;
+  const acc = {}; let wet = 0, sn = 0, cs = 0;
   for (let k = 0; k < 4; k++) {
     const a = ((k >> 1) * 4 + (k & 1)) * 4, b = a + 8;
     const v = decode([d[a], d[a + 1], d[a + 2]], [d[b], d[b + 1], d[b + 2]], g.encoding);
     if (!v) continue;
-    wet += w[k]; for (const key in acc) acc[key] += w[k] * v[key];
+    wet += w[k]; for (const key in v) if (key !== 'dir') acc[key] = (acc[key] || 0) + w[k] * v[key];
     sn += w[k] * Math.sin(v.dir * Math.PI / 180); cs += w[k] * Math.cos(v.dir * Math.PI / 180);
   }
   if (wet < 0.5) return null;
@@ -895,6 +911,8 @@ function layerRange(id) {
     case 'dspr': return [Math.floor((r.dspr?.[0] ?? 10) / 5) * 5, Math.ceil((r.dspr?.[1] ?? 60) / 5) * 5];
     case 'urms': return [0, niceCeil(r.urms?.[1] ?? 0.5, [0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3])];
     case 'depth': return [0, 60];
+    case 'swell': case 'windsea': return [0, 2];
+    case 'wind': return [0, 15];
   }
   return [0, 1];
 }
@@ -941,7 +959,7 @@ function updateWind() {
   map.wind = v && v.speed != null && v.dir != null ? v : null;
   const el = $('#arrowNote');
   if (el) el.textContent = map.opts.motion === 'off' ? '' : map.opts.arrows === 'wind' && map.wind
-    ? `Arrows show the wind: ${Math.round(U.kn(v.speed))} kn from ${compass(v.dir)}, the same over the whole atoll.`
+    ? `Arrows show the wind: ${Math.round(U.kn(v.speed))} kn from ${compass(v.dir)}, ${state.meta.forcing?.wind_note ? state.meta.forcing.wind_note + ', drawn the same everywhere' : 'the same over the whole atoll'}.`
     : 'Arrows show the way the waves travel.';
 }
 function setTime(t, quiet) {
@@ -1013,20 +1031,20 @@ async function pick(wx, wy, spot, opts = {}) {
   const [lat, lon] = toLatLon(wx, wy, state.grid.utm_zone);
   const near = spot ? null : nearPlace(wx, wy);
   const sel = { x: wx, y: wy, lat, lon, name: spot ? spot.name : near ? `Near ${near.name}` : 'Selected point', spot, depth: depthAt(wx, wy), series: null, land: false };
-  if (spot && spot.hs) sel.series = { hs: spot.hs, tp: spot.tp || [], tm01: spot.tm01 || [], dir: spot.dir || [], dspr: spot.dspr || [], urms: [], power: spot.hs.map((h, i) => h == null || spot.tm01?.[i] == null ? null : 0.49 * h * h * spot.tm01[i]) };
+  if (spot && spot.hs) sel.series = { hs: spot.hs, tp: spot.tp || [], tm01: spot.tm01 || [], dir: spot.dir || [], dspr: spot.dspr || [], urms: [], swell: spot.swell || [], windsea: spot.windsea || [], wind: spot.wind || [], power: spot.hs.map((h, i) => h == null || spot.tm01?.[i] == null ? null : 0.49 * h * h * spot.tm01[i]) };
   state.sel = sel; map.setSelected(sel);
   if (!opts.keepTab) { state.tab = 'point'; setTabs(); }
   if (opts.fly) map.flyTo(wx, wy);
   if (matchMedia('(max-width: 860px)').matches && !opts.quiet && $('#panel').dataset.sheet === 'peek') $('#panel').dataset.sheet = 'half';
   renderPane(); syncHash();
-  const token = ++selToken, f = frames, keys = ['hs', 'tp', 'tm01', 'dir', 'dspr', 'urms', 'power'], out = Object.fromEntries(keys.map(k => [k, []]));
+  const token = ++selToken, f = frames, keys = ['hs', 'tp', 'tm01', 'dir', 'dspr', 'urms', 'power', 'swell', 'windsea', 'wind'], out = Object.fromEntries(keys.map(k => [k, []]));
   let any = false;
   for (let k = 0; k < nFrames(); k++) {
     let v = null;
     try { v = sample(await f.bitmap(k), wx, wy); } catch { /* frame missing */ }
     if (token !== selToken || f !== frames) return;
     any = any || !!v;
-    for (const key of keys) out[key].push(v ? v[key] : null);
+    for (const key of keys) out[key].push(v && v[key] != null ? v[key] : null);
   }
   sel.series = out; sel.land = !any;
   renderPane();
@@ -1069,6 +1087,9 @@ function panePoint() {
   const facts = [];
   if (s.series.tm01.length) facts.push(['Mean period', fmt(v.tm01), 's']);
   if (s.series.power.length) facts.push(['Wave power', fmt(v.power, v.power >= 10 ? 0 : 1), 'kW/m']);
+  if (v.swell != null) facts.push(['Swell', U.hs(v.swell, u), U.lenUnit(u)]);
+  if (v.windsea != null) facts.push(['Wind waves', U.hs(v.windsea, u), U.lenUnit(u)]);
+  if (v.wind != null) facts.push(['Wind', fmt(U.kn(v.wind), 0), 'kn']);
   if (s.series.dspr.length) facts.push(['Spread', fmt(v.dspr, 0), '°']);
   if (v.hs != null) facts.push(['Biggest waves', '~' + U.hs(v.hs * 1.9, u), U.lenUnit(u)]);
   h += `<dl class="facts">${facts.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('')}</dl>`;
@@ -1095,7 +1116,7 @@ function paneOffshore() {
   const f = state.meta.forcing, u = state.units;
   if (!f) return `<p class="empty">No wind or offshore swell data was published with this run.</p>`;
   const v = valuesAt({ ws: f.wind_speed, dir: f.wind_dir }, state.t), ms = tMs(state.t);
-  let h = `<div class="pt-head"><h2>Wind over the atoll</h2><p>From the global forecast that drives the model, at ${T.hm(ms)}</p></div>`;
+  let h = `<div class="pt-head"><h2>Wind ${f.wind_note ? esc(f.wind_note) : 'over the atoll'}</h2><p>From the global forecast that drives the model, at ${T.hm(ms)}</p></div>`;
   if (v.ws != null) {
     h += `<div class="wind">${rose(v.dir)}<div><div class="big">${fmt(U.kn(v.ws), 0)}<small>kn</small></div><p class="dirline">From ${compass(v.dir)} <span>${Math.round(v.dir)}°, ${fmt(v.ws)} m/s</span></p></div></div>`;
     h += chartBlock({ main: f.wind_speed.map(x => x == null ? null : U.kn(x)), dir: f.wind_dir });
@@ -1107,12 +1128,13 @@ function paneOffshore() {
     for (const s of b) { const q = valuesAt({ hs: s.hs, tp: s.tp, dir: s.dir }, state.t); h += `<tr><td>${esc(s.name)}</td><td><b>${U.hs(q.hs, u)}</b></td><td>${fmt(q.tp, 0)}</td><td>${q.dir == null ? '–' : arrowIcon(q.dir) + compass(q.dir)}</td></tr>`; }
     h += `</tbody></table>`;
   }
-  return h + `<p class="note">Source: NOAA GFS-Wave, ${esc(state.meta.cycle)} run. The model carries this swell and wind across the reefs and into the lagoon.</p>`;
+  return h + `<p class="note">Source: ${esc(f.source || 'NOAA GFS-Wave')}, ${esc(state.meta.cycle)} run. The model carries this swell and wind across the reefs and into the lagoon.</p>`;
 }
 function renderPane() {
   if (!state.meta) return;
   const p = $('#pane'), top = p.scrollTop;
-  p.innerHTML = state.tab === 'places' ? panePlaces() : state.tab === 'offshore' ? paneOffshore() : panePoint();
+  p.innerHTML = state.tab === 'places' ? panePlaces() : state.tab === 'offshore' ? paneOffshore()
+    : state.tab === 'islands' ? paneIslands() : state.tab === 'route' ? paneRoute() : panePoint();
   p.scrollTop = top;
   const s = state.sel, v = s?.series && !s.land ? valuesAt({ hs: s.series.hs }, state.t) : null;
   $('#grip').innerHTML = `<i></i><span>${s ? `${esc(s.name)}${v?.hs != null ? `: ${U.hs(v.hs, state.units)} ${U.lenUnit(state.units)}` : ''}` : 'Tap the map to read the forecast'}</span>`;
@@ -1122,13 +1144,254 @@ function setTabs() { for (const b of document.querySelectorAll('.tabs button')) 
 function downloadCsv() {
   const s = state.sel; if (!s?.series) return;
   const q = (v, d = 2) => v == null ? '' : v.toFixed(d);
-  const rows = [['time_maldives', 'wave_height_m', 'mean_period_s', 'direction_from_deg', 'spread_deg', 'wave_power_kw_per_m']];
+  const extra = (s.series.swell || []).some(x => x != null);
+  const rows = [['time_maldives', 'wave_height_m', 'mean_period_s', 'direction_from_deg', 'spread_deg', 'wave_power_kw_per_m', ...(extra ? ['swell_m', 'wind_waves_m', 'wind_kn'] : [])]];
   state.meta.hours.forEach((_, k) => { const ms = frameMs(k), d = new Date(ms + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
-    rows.push([d, q(s.series.hs[k]), q(s.series.tm01[k], 1), q(s.series.dir[k], 0), q(s.series.dspr[k], 0), q(s.series.power[k], 1)]); });
+    rows.push([d, q(s.series.hs[k]), q(s.series.tm01[k], 1), q(s.series.dir[k], 0), q(s.series.dspr[k], 0), q(s.series.power[k], 1),
+      ...(extra ? [q(s.series.swell[k]), q(s.series.windsea[k]), q(s.series.wind[k] == null ? null : U.kn(s.series.wind[k]), 0)] : [])]); });
   const head = `# Raalhu / MEWFS experimental forecast, ${state.atoll}, run ${state.date} ${state.meta.cycle}\n# ${s.name}, lat ${s.lat.toFixed(5)}, lon ${s.lon.toFixed(5)}\n# Not for navigation.\n`;
   save(new Blob([head + rows.map(r => r.join(',')).join('\n') + '\n'], { type: 'text/csv' }), `raalhu_${state.atoll}_${state.date}_${s.lat.toFixed(4)}N_${s.lon.toFixed(4)}E.csv`);
 }
 function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+
+
+// ------------------------------------------------------------------ islands: experimental overwash estimate
+const LEVEL_COL = { high: '#d7301f', moderate: '#f39c12', low: '#2e9e6a' };
+function levelOf(c) { const lv = state.islands?.counter?.levels || [0.05, 0.3]; return c >= lv[1] ? 'high' : c >= lv[0] ? 'moderate' : 'low'; }
+const pct = c => c == null ? '–' : c < 0.005 ? '<1%' : `${Math.round(c * 100)}%`;
+function islandsNow() {
+  const I = state.islands; if (!I) return [];
+  const k = Math.round(state.t);
+  return I.islands.map(i => ({ ...i, now: i.chance?.[k] ?? 0 }));
+}
+function paneIslands() {
+  const I = state.islands, u = state.units;
+  if (!I) return `<p class="empty">No island overwash estimate was published with this forecast.</p>`;
+  const k = Math.round(state.t), ms = tMs(state.t), C = I.counter;
+  const box = (lvl, n, sub) => `<div class="ow-box" style="--c:${LEVEL_COL[lvl]}"><b>${n}</b><span>${{ high: 'High', moderate: 'Moderate', low: 'Low' }[lvl]}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  let h = `<div class="pt-head"><h2>Island overwash check <span class="beta">experimental</span></h2><p>Chance that waves and tide wash over the island edge, at ${T.hm(ms)} ${T.day(ms)}</p></div>`;
+  h += `<div class="ow-count">${['high', 'moderate', 'low'].map(l => box(l, C.per_frame[l][k], '')).join('')}</div>`;
+  h += `<p class="ow-sum">Over the next 48 hours: <b style="color:${LEVEL_COL.high}">${C.worst.high}</b> islands reach high, <b style="color:${LEVEL_COL.moderate}">${C.worst.moderate}</b> moderate, of ${C.total} checked.</p>`;
+  if (I.atolls) {
+    const rows = Object.entries(I.atolls).map(([key, a]) => ({ key, name: a.name, now: a.per_frame.high[k] + a.per_frame.moderate[k], hi: a.worst.high, mod: a.worst.moderate, n: a.total }))
+      .sort((a, b) => b.hi - a.hi || b.mod - a.mod || b.now - a.now);
+    h += `<h3 class="sub">By atoll</h3><table class="tbl"><thead><tr><th>Atoll</th><th>Now</th><th>48 h high</th><th>48 h moderate</th></tr></thead><tbody>`;
+    h += rows.map(r => `<tr data-atoll="${esc(r.key)}" tabindex="0"><td>${esc(r.name)}</td><td>${r.now}</td><td>${r.hi}</td><td>${r.mod}</td></tr>`).join('');
+    h += `</tbody></table>`;
+  }
+  const list = islandsNow().sort((a, b) => b.now - a.now || b.max_chance - a.max_chance).slice(0, 40);
+  h += `<h3 class="sub">Islands most at risk <span>tap to find on the map</span></h3><table class="tbl"><thead><tr><th>Island</th><th>Now</th><th>48 h max</th><th>Side</th></tr></thead><tbody>`;
+  h += list.map(i => `<tr data-isl="${esc(i.id)}" tabindex="0"><td><i class="sw" style="background:${LEVEL_COL[levelOf(i.now)]}"></i>${esc(i.name)}${i.atoll ? `<small> ${esc(i.atoll.split(' (')[0])}</small>` : ''}</td>
+    <td><b>${pct(i.now)}</b></td><td>${pct(i.max_chance)}</td><td>${i.worst ? esc(i.worst[k]) : '–'}</td></tr>`).join('');
+  h += `</tbody></table>`;
+  const t = I.tide;
+  h += `<p class="note">How this works: the forecast wave height just off each side of the island, the tide${t?.station ? ` (${esc(t.station)}${t.from_table ? '' : ', not available, taken as zero'})` : ''} and the pressure effect give the level that broken waves reach at the shore. Island heights are not known for most islands, so the crest is assumed to lie between ${I.crest[0]} and ${I.crest[1]} m above mean sea level; the chance is the share of that range the water reaches. A screening estimate only, not a flood warning.</p>`;
+  return h;
+}
+function drawIslands(c, m) {
+  const I = state.islands; if (!I || !state.grid) return;
+  const k = Math.round(state.t), all = state.tab === 'islands', z = state.grid.utm_zone;
+  for (const i of I.islands) {
+    const ch = i.chance?.[k] ?? 0, lvl = levelOf(ch);
+    if (!all && lvl === 'low') continue;
+    const [x, y] = m.toScreen(...toUTM(i.lat, i.lon, z));
+    if (x < -10 || y < -10 || x > m.W + 10 || y > m.H + 10) continue;
+    c.beginPath(); c.arc(x, y, lvl === 'low' ? 3.2 : 5, 0, 7); c.fillStyle = LEVEL_COL[lvl]; c.fill();
+    c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke();
+  }
+}
+
+// ------------------------------------------------------------------ passage planner (experimental)
+// A least-cost route on the forecast grid: Dijkstra over 16 directions, where
+// each step costs its travel time, slowed down in bigger waves, plus a comfort
+// penalty that grows above the chosen wave-height limit. Land, water shallower
+// than the minimum depth and waves far above the limit are not crossed.
+const R = () => state.route;
+const routeCache = { grid: null, depth: null, hs: new Map() };
+function routeReset() { R().pts = []; R().result = null; R().adding = false; routeCache.grid = null; routeCache.hs.clear(); }
+function gridPixels(bmp, w, h, x0 = 0) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false;
+  x.drawImage(bmp, x0, 0, w, h, 0, 0, w, h);
+  return x.getImageData(0, 0, w, h).data;
+}
+function routeDepth() {
+  const g = state.grid;
+  if (routeCache.grid === g && routeCache.depth) return routeCache.depth;
+  routeCache.grid = g; routeCache.hs.clear();
+  const d = gridPixels(depthBmp, g.nx, g.ny), out = new Float32Array(g.nx * g.ny);
+  for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 2] === 0 ? (d[i * 4] * 256 + d[i * 4 + 1]) / 10 : NaN;
+  return (routeCache.depth = out);
+}
+async function routeHs(k) {
+  const key = `${state.date}/${k}`;
+  if (routeCache.hs.has(key)) return routeCache.hs.get(key);
+  const g = state.grid, e = g.encoding, d = gridPixels(await frames.bitmap(k), g.nx, g.ny), out = new Float32Array(g.nx * g.ny);
+  for (let i = 0; i < out.length; i++) { const s = d[i * 4]; out[i] = s >= e.land ? NaN : e.hs_max * (s / 253) ** 2; }
+  routeCache.hs.set(key, out);
+  return out;
+}
+class Heap {
+  constructor() { this.k = []; this.v = []; }
+  push(key, val) { const k = this.k, v = this.v; let i = k.length; k.push(key); v.push(val);
+    while (i > 0) { const p = (i - 1) >> 1; if (k[p] <= k[i]) break; [k[p], k[i]] = [k[i], k[p]]; [v[p], v[i]] = [v[i], v[p]]; i = p; } }
+  pop() { const k = this.k, v = this.v, top = v[0], n = k.length - 1; k[0] = k[n]; v[0] = v[n]; k.pop(); v.pop(); let i = 0;
+    for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < n && k[l] < k[m]) m = l; if (r < n && k[r] < k[m]) m = r; if (m === i) break; [k[m], k[i]] = [k[i], k[m]]; [v[m], v[i]] = [v[i], v[m]]; i = m; }
+    return top; }
+  get size() { return this.k.length; }
+}
+const STEPS16 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]];
+async function planRoute() {
+  const r = R(), o = r.opt, g = state.grid, n = nFrames();
+  if (r.pts.length < 2) return;
+  r.busy = true; r.result = null; renderPane();
+  await new Promise(res => setTimeout(res, 30));
+  try {
+    const depth = routeDepth(), HS = [];
+    for (let k = 0; k < n; k++) HS.push(await routeHs(k));
+    const t0f = frameMs(0), stepMs = n > 1 ? frameMs(1) - frameMs(0) : 3 * 3600e3;
+    const hsAt = (idx, ms) => { const f = clamp((ms - t0f) / stepMs, 0, n - 1), a = Math.floor(f), b = Math.min(n - 1, a + 1), w = f - a;
+      const x = HS[a][idx], y = HS[b][idx]; return x !== x ? y : y !== y ? x : x + (y - x) * w; };
+    const speed = o.speed / KN, hard = o.comfort * 1.75, W = o.mode === 'comfort' ? 4 : 0.6;
+    const ok = (idx, ms) => { const d = depth[idx]; if (!(d >= o.depth)) return false; const h = hsAt(idx, ms); return h === h && h <= hard; };
+    const ij = p => [clamp(Math.round((p.x - g.x0) / g.dx - 0.5), 0, g.nx - 1), clamp(Math.round((g.y1 - p.y) / g.dx - 0.5), 0, g.ny - 1)];
+    const snap = (p, ms) => { const [i, j] = ij(p); for (let rad = 0; rad <= 16; rad++) { let best = null, bd = 1e9;
+      for (let dj = -rad; dj <= rad; dj++) for (let di = -rad; di <= rad; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== rad) continue;
+        const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= g.nx || b >= g.ny) continue; const idx = b * g.nx + a;
+        if (ok(idx, ms) && di * di + dj * dj < bd) { bd = di * di + dj * dj; best = [a, b]; } }
+      if (best) return best; } return null; };
+    let ms = o.depart ?? frameMs(Math.round(state.t));
+    const legs = [], path = [];
+    for (let L = 0; L < r.pts.length - 1; L++) {
+      const A = snap(r.pts[L], ms), B = snap(r.pts[L + 1], ms);
+      if (!A || !B) throw new Error(`Point ${!A ? L + 1 : L + 2} is on land, on a reef or in water shallower than ${o.depth} m. Move it into open water.`);
+      const span = Math.max(Math.abs(A[0] - B[0]), Math.abs(A[1] - B[1])), pad = Math.max(24, Math.round(span * 0.35));
+      const i0 = Math.max(0, Math.min(A[0], B[0]) - pad), i1 = Math.min(g.nx - 1, Math.max(A[0], B[0]) + pad);
+      const j0 = Math.max(0, Math.min(A[1], B[1]) - pad), j1 = Math.min(g.ny - 1, Math.max(A[1], B[1]) + pad);
+      const bw = i1 - i0 + 1, bh = j1 - j0 + 1, N = bw * bh;
+      const cost = new Float64Array(N).fill(Infinity), tim = new Float64Array(N), prev = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+      const loc = (i, j) => (j - j0) * bw + (i - i0), start = loc(...A), goal = loc(...B);
+      cost[start] = 0; tim[start] = ms; const heap = new Heap(); heap.push(0, start);
+      while (heap.size) {
+        const c = heap.pop(); if (done[c]) continue; done[c] = 1; if (c === goal) break;
+        const ci = c % bw + i0, cj = Math.floor(c / bw) + j0;
+        for (const [di, dj] of STEPS16) {
+          const ni = ci + di, nj = cj + dj; if (ni < i0 || nj < j0 || ni > i1 || nj > j1) continue;
+          const nl = loc(ni, nj); if (done[nl]) continue;
+          const gidx = nj * g.nx + ni;
+          if (!ok(gidx, tim[c])) continue;
+          if (Math.abs(di) + Math.abs(dj) === 3 && !ok((cj + Math.round(dj / 2)) * g.nx + ci + Math.round(di / 2), tim[c])) continue;
+          if (Math.abs(di) === 1 && Math.abs(dj) === 1 && !ok(cj * g.nx + ni, tim[c]) && !ok(nj * g.nx + ci, tim[c])) continue;
+          const dist = Math.hypot(di, dj) * g.dx, h = hsAt(gidx, tim[c]);
+          const slow = clamp(1 - 0.15 * Math.max(0, h - 1), 0.4, 1), dt = dist / (speed * slow);
+          const pen = 1 + W * Math.max(0, h / o.comfort - 0.6) ** 2;
+          const nc = cost[c] + dt * pen;
+          if (nc < cost[nl]) { cost[nl] = nc; tim[nl] = tim[c] + dt * 1000; prev[nl] = c; heap.push(nc, nl); }
+        }
+      }
+      if (!done[goal]) throw new Error(`No route found for leg ${L + 1} within these limits. Try a higher wave limit, a smaller minimum depth, or (between atolls) the All Maldives map.`);
+      let cells = []; for (let c = goal; c >= 0; c = prev[c]) cells.push([c % bw + i0, Math.floor(c / bw) + j0]); cells.reverse();
+      // straighten: skip cells while the straight line stays in safe water
+      const clear = (a, b, t) => { const n2 = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2); for (let q = 1; q < n2; q++) { const u = q / n2;
+        const ii = Math.round(a[0] + (b[0] - a[0]) * u), jj = Math.round(a[1] + (b[1] - a[1]) * u); if (!ok(jj * g.nx + ii, t)) return false; } return true; };
+      const st = [cells[0]]; let a = 0;
+      while (a < cells.length - 1) { let b = cells.length - 1; while (b > a + 1 && !clear(cells[a], cells[b], ms)) b--; st.push(cells[b]); a = b; }
+      // timing along the straightened leg
+      const legStart = ms; let dist = 0, maxH = 0, rough = 0;
+      for (let q = 0; q < st.length; q++) {
+        const [ci, cj] = st[q], x = g.x0 + (ci + 0.5) * g.dx, y = g.y1 - (cj + 0.5) * g.dx;
+        if (q > 0) {
+          const [pi, pj] = st[q - 1], seg = Math.hypot(ci - pi, cj - pj) * g.dx, subs = Math.max(1, Math.ceil(seg / g.dx));
+          for (let z = 0; z < subs; z++) {
+            const u = (z + 0.5) / subs, idx = Math.round(pj + (cj - pj) * u) * g.nx + Math.round(pi + (ci - pi) * u);
+            const h = hsAt(idx, ms) || 0, sp = speed * clamp(1 - 0.15 * Math.max(0, h - 1), 0.4, 1), dt = seg / subs / sp * 1000;
+            maxH = Math.max(maxH, h); if (h > o.comfort) rough += dt; ms += dt; dist += seg / subs;
+          }
+        }
+        path.push({ x, y, ms, hs: q > 0 ? hsAt(cj * g.nx + ci, ms) : hsAt(cj * g.nx + ci, ms), leg: L });
+      }
+      legs.push({ from: L + 1, to: L + 2, depart: legStart, arrive: ms, dist, maxH, rough });
+      if (L < r.pts.length - 2) ms += o.stop * 60e3;
+    }
+    r.result = { legs, path, beyond: ms > frameMs(n - 1) };
+  } catch (e) { r.result = { error: e.message }; }
+  r.busy = false; map.dirty = true; renderPane();
+}
+function paneRoute() {
+  const r = R(), o = r.opt, u = state.units, n = nFrames();
+  const dep = o.depart ?? frameMs(Math.round(state.t));
+  let h = `<div class="pt-head"><h2>Passage planner <span class="beta">experimental</span></h2><p>Finds a calmer way between points using this forecast. ${state.meta.national ? 'You are on the All Maldives map, good for trips between atolls.' : 'For trips between atolls, choose All Maldives in the atoll list.'}</p></div>`;
+  h += `<div class="rt-pts">${r.pts.map((p, i) => { const [la, lo] = toLatLon(p.x, p.y, state.grid.utm_zone);
+    return `<div class="rt-pt"><b>${i === 0 ? 'Start' : i === r.pts.length - 1 ? 'End' : 'Stop ' + i}</b><span>${fmtLatLon(la, lo)}</span><button class="lnk" data-rm="${i}" aria-label="Remove point">✕</button></div>`; }).join('') || '<p class="empty">No points yet.</p>'}</div>`;
+  h += `<div class="acts"><button class="btn${r.adding ? ' on' : ''}" id="rtAdd">${r.adding ? 'Tap the map to add points… done' : 'Add points on the map'}</button><button class="btn" id="rtClear"${r.pts.length ? '' : ' disabled'}>Clear</button></div>`;
+  const times = state.meta.hours.map((_, k) => frameMs(k));
+  h += `<div class="rt-form">
+    <label>Leave at <select id="rtDepart">${times.map(ms => `<option value="${ms}"${Math.abs(ms - dep) < 60e3 ? ' selected' : ''}>${T.day(ms)} ${T.hm(ms)}</option>`).join('')}</select></label>
+    <label>Boat speed <span><input type="number" id="rtSpeed" min="2" max="45" step="1" value="${o.speed}"> kn</span></label>
+    <label>Wave limit <span><input type="number" id="rtComfort" min="0.2" max="4" step="0.1" value="${o.comfort}"> m</span></label>
+    <label>Min. depth <span><input type="number" id="rtDepth" min="0.5" max="20" step="0.5" value="${o.depth}"> m</span></label>
+    <label>Stop at each point <span><input type="number" id="rtStop" min="0" max="600" step="5" value="${o.stop}"> min</span></label>
+    <label>Prefer <select id="rtMode"><option value="comfort"${o.mode === 'comfort' ? ' selected' : ''}>Comfort (avoid waves)</option><option value="fast"${o.mode === 'fast' ? ' selected' : ''}>Speed (shortest time)</option></select></label>
+  </div>`;
+  h += `<div class="acts"><button class="btn primary" id="rtGo"${r.pts.length < 2 || r.busy ? ' disabled' : ''}>${r.busy ? 'Planning…' : 'Plan route'}</button></div>`;
+  const res = r.result;
+  if (res?.error) h += `<p class="empty">${esc(res.error)}</p>`;
+  else if (res) {
+    const tot = res.legs.reduce((a, l) => a + l.dist, 0), dur = res.legs.at(-1).arrive - res.legs[0].depart, mx = Math.max(...res.legs.map(l => l.maxH)), rough = res.legs.reduce((a, l) => a + l.rough, 0);
+    const hm = m => `${Math.floor(m / 3600e3)} h ${String(Math.round(m / 60e3) % 60).padStart(2, '0')} min`;
+    h += `<dl class="facts"><div><dt>Distance</dt><dd>${fmt(tot / 1852)}<small>nm</small></dd></div><div><dt>Time</dt><dd>${hm(dur)}</dd></div>
+      <div><dt>Highest waves</dt><dd>${U.hs(mx, u)}<small>${U.lenUnit(u)}</small></dd></div><div><dt>Above limit</dt><dd>${Math.round(rough / 60e3)}<small>min</small></dd></div></dl>`;
+    h += `<table class="tbl"><thead><tr><th>Leg</th><th>Leave</th><th>Arrive</th><th>nm</th><th>Max ${U.lenUnit(u)}</th></tr></thead><tbody>${res.legs.map(l => `<tr><td>${l.from}→${l.to}</td><td>${T.hm(l.depart)}</td><td>${T.hm(l.arrive)}</td><td>${fmt(l.dist / 1852)}</td><td style="color:${l.maxH > o.comfort ? LEVEL_COL.high : 'inherit'}">${U.hs(l.maxH, u)}</td></tr>`).join('')}</tbody></table>`;
+    if (rough > 0) h += `<p class="note warn">Part of this route goes through waves above your limit. Consider another departure time.</p>`;
+    if (res.beyond) h += `<p class="note warn">The trip ends after the forecast does; the last forecast hour is used for the rest.</p>`;
+  }
+  h += `<p class="note">The route line is coloured green (well under your wave limit), amber (near it) and red (above it). It avoids land, reefs and water shallower than your minimum depth as far as the ${Math.round(state.grid.dx)} m map grid can see them; narrow passes and single coral heads are not resolved. <b>Experimental. Not for navigation:</b> always use charts, local knowledge and the official weather forecast.</p>`;
+  return h;
+}
+function drawRoute(c, m) {
+  const r = R(), o = r.opt;
+  const path = r.result?.path;
+  if (path && path.length > 1) {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.lineWidth = 7; c.strokeStyle = 'rgba(255,255,255,.85)'; c.beginPath();
+    path.forEach((p, i) => { const [x, y] = m.toScreen(p.x, p.y); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+    for (let i = 1; i < path.length; i++) {
+      const a = m.toScreen(path[i - 1].x, path[i - 1].y), b = m.toScreen(path[i].x, path[i].y), h = path[i].hs || 0;
+      c.lineWidth = 3.6; c.strokeStyle = h > o.comfort ? LEVEL_COL.high : h > 0.7 * o.comfort ? LEVEL_COL.moderate : LEVEL_COL.low;
+      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+    }
+  }
+  r.pts.forEach((p, i) => {
+    const [x, y] = m.toScreen(p.x, p.y);
+    c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = '#0d2b3e'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+    c.fillStyle = '#fff'; c.font = `700 11px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), x, y + 0.5);
+  });
+}
+function bindRoute() {
+  const pane = $('#pane'), r = R(), o = r.opt;
+  const num = (id, key, lo, hi) => { const el = $(id); if (el) el.onchange = () => { o[key] = clamp(+el.value || o[key], lo, hi); store.set('raalhu-r-' + key, o[key]); r.result = null; map.dirty = true; renderPane(); }; };
+  pane.addEventListener('click', e => {
+    if (state.tab !== 'route') return;
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'rtAdd') { r.adding = !r.adding; renderPane(); }
+    else if (t.id === 'rtClear') { r.pts = []; r.result = null; map.dirty = true; renderPane(); }
+    else if (t.id === 'rtGo') planRoute();
+    else if (t.dataset.rm != null) { r.pts.splice(+t.dataset.rm, 1); r.result = null; map.dirty = true; renderPane(); }
+  });
+  pane.addEventListener('change', e => {
+    if (state.tab !== 'route') return;
+    const id = e.target.id;
+    if (id === 'rtDepart') { o.depart = +e.target.value; r.result = null; renderPane(); }
+    else if (id === 'rtMode') { o.mode = e.target.value; store.set('raalhu-r-mode', o.mode); r.result = null; renderPane(); }
+    else { num('#rtSpeed', 'speed', 2, 45); num('#rtComfort', 'comfort', 0.2, 4); num('#rtDepth', 'depth', 0.5, 20); num('#rtStop', 'stop', 0, 600); $('#' + id)?.onchange?.(); }
+  });
+}
+function routePick(wx, wy) {
+  const r = R();
+  if (state.tab !== 'route' || !r.adding) return false;
+  r.pts.push({ x: wx, y: wy }); r.result = null; map.dirty = true; renderPane();
+  return true;
+}
 
 // ------------------------------------------------------------------ address bar
 let hashTimer = 0;
@@ -1170,6 +1433,7 @@ async function loadAtoll(name) {
   state.grid = grid;
   state.places = (grid.places || []).map(p => { const [x, y] = toUTM(p.lat, p.lon, grid.utm_zone); return { ...p, x, y }; });
   map.setGrid(grid, depthBmp);
+  routeReset();
 }
 async function loadDay(date, hash = {}) {
   const wasPlaying = state.playing; if (wasPlaying) setPlaying(false);
@@ -1182,6 +1446,8 @@ async function loadDay(date, hash = {}) {
   state.date = date; state.meta = meta;
   frames = new Frames(base, meta.frames, encodeURIComponent(meta.generated || date));
   const fr = frames;
+  state.islands = null; R().result = null; R().opt.depart = null; routeCache.hs.clear();
+  getData(base + 'islands', encodeURIComponent(meta.generated || date)).then(d => { if (fr === frames) { state.islands = d; map.dirty = true; if (state.tab === 'islands') renderPane(); } }).catch(() => {});
   map.setFrames(k => fr.bitmap(k), meta.frames.length);
   map.setPlaces(state.places, meta.spots || []);
   if (hash.l && LAYERS.some(l => l.id === hash.l)) state.layer = hash.l;
@@ -1269,7 +1535,7 @@ function bindUI() {
   });
 
   // side panel
-  document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { state.tab = b.dataset.tab; setTabs(); renderPane(); $('#pane').scrollTop = 0; } };
+  document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { state.tab = b.dataset.tab; if (state.tab !== 'route') R().adding = false; setTabs(); renderPane(); map.dirty = true; $('#pane').scrollTop = 0; } };
   $('#grip').onclick = () => { const p = $('#panel'); p.dataset.sheet = { peek: 'half', half: 'full', full: 'peek' }[p.dataset.sheet]; };
   const pane = $('#pane'); let cdrag = false;
   const chartT = e => { const c = e.target.closest('#chart'); if (!c || !chartMap) return null; const r = c.getBoundingClientRect(); return chartMap((e.clientX - r.left) / r.width * c.querySelector('svg').viewBox.baseVal.width); };
@@ -1278,10 +1544,15 @@ function bindUI() {
   pane.addEventListener('click', e => {
     const row = e.target.closest('tr[data-i]');
     if (row) { const s = state.meta.spots[+row.dataset.i]; pick(s.x, s.y, s, { fly: true }); return; }
+    const ir = e.target.closest('tr[data-isl]');
+    if (ir) { const i = state.islands?.islands.find(x => String(x.id) === ir.dataset.isl); if (i) map.flyTo(...toUTM(i.lat, i.lon, state.grid.utm_zone), 6); return; }
+    const ar = e.target.closest('tr[data-atoll]');
+    if (ar && state.index.atolls[ar.dataset.atoll]) { const key = ar.dataset.atoll; loadAtoll(key).then(() => { state.tab = 'islands'; setTabs(); return loadDay(state.index.atolls[key].dates.includes(state.date) ? state.date : state.index.atolls[key].dates.at(-1)); }); return; }
     if (e.target.id === 'csvBtn') downloadCsv();
     if (e.target.id === 'copyLink') { clearTimeout(hashTimer); const b = e.target; navigator.clipboard?.writeText(location.href).then(() => { b.textContent = 'Link copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy link to this point'; }, 1600); }, () => { b.textContent = 'Copy the address from your browser'; }); }
   });
-  pane.addEventListener('keydown', e => { if (e.key === 'Enter') e.target.closest('tr[data-i]')?.click(); });
+  pane.addEventListener('keydown', e => { if (e.key === 'Enter') e.target.closest('tr[data-i], tr[data-isl], tr[data-atoll]')?.click(); });
+  bindRoute();
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (state.meta) { renderTimeline(); renderPane(); } }, 150); });
 }
 
@@ -1300,6 +1571,9 @@ function hover(h) {
     else if (l.id === 'dspr') main = `${fmt(v.dspr, 0)}° spread`;
     else if (l.id === 'urms') main = `${fmt(U.speed(v.urms, u), 2)} ${U.speedUnit(u)}`;
     else if (l.id === 'tm01') main = `${fmt(v.tm01)} s mean`;
+    else if (l.id === 'swell' && v.swell != null) main = `${U.hs(v.swell, u)} ${U.lenUnit(u)} swell`;
+    else if (l.id === 'windsea' && v.windsea != null) main = `${U.hs(v.windsea, u)} ${U.lenUnit(u)} wind waves`;
+    else if (l.id === 'wind' && v.wind != null) main = `${fmt(U.kn(v.wind), 0)} kn wind`;
     tip.innerHTML = `${h.spot ? `<small>${esc(h.spot.name)}</small><br>` : ''}<b>${main}</b><br><small>${l.id === 'hs' || l.id === 'dir' ? '' : `${U.hs(v.hs, u)} ${U.lenUnit(u)}, `}${fmt(v.tm01, 0)} s from ${compass(v.dir)}</small>`;
     tip.hidden = false;
     const flip = h.sx > map.W - 170;
@@ -1309,7 +1583,11 @@ function hover(h) {
 
 async function boot() {
   const th = store.get('raalhu-theme'); if (th) document.documentElement.dataset.theme = th;
-  map = new WaveMap($('#map'), { onPick: (x, y, spot) => pick(x, y, spot), onHover: hover });
+  map = new WaveMap($('#map'), {
+    onPick: (x, y, spot) => { if (!routePick(x, y)) pick(x, y, spot); },
+    onHover: hover,
+    onOverlay: (c, m) => { drawIslands(c, m); drawRoute(c, m); },
+  });
   map.resize();
   const motion = store.get('raalhu-motion') || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'arrows' : 'streaks');
   map.setOptions({ motion }); const r = document.querySelector(`input[name=motion][value=${motion}]`); if (r) r.checked = true;

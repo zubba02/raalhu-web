@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raalhu wave forecast</title>
-<meta name="description" content="Interactive daily wave forecast for Laamu Atoll, Maldives, from the Maldives Experimental Wave Forecast System (MEWFS). Tap the map to read wave height, period and direction at any point.">
+<meta name="description" content="Interactive daily 48-hour wave forecast for every Maldivian atoll, from the Maldives Experimental Wave Forecast System (MEWFS). Tap the map to read wave height, period and direction at any point.">
 <meta property="og:title" content="Raalhu: Maldives experimental wave forecast">
-<meta property="og:description" content="Hourly wave height, period and direction for Laamu Atoll. Tap the map to read the forecast at any point.">
+<meta property="og:description" content="Wave height, swell, wind waves and wind for every atoll of the Maldives. Tap the map to read the forecast at any point.">
 <meta name="theme-color" content="#101b20">
 <script>try{const t=localStorage.getItem("raalhu-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -102,6 +102,7 @@
 <link rel="stylesheet" href="css/raalhu-theme.css?v=8">
 <link rel="stylesheet" href="css/raalhu-workspace.css?v=9">
 <link rel="stylesheet" href="css/storm-nav.css?v=3">
+<link rel="stylesheet" href="css/raalhu-extras.css?v=1">
 <script defer src="js/raalhu-analytics.js?v=2"></script>
 <style id="raalhu-polish-v11">
 /* Raalhu refinement: consistent 44px controls, compact navigation and footer. */
@@ -426,6 +427,8 @@ body .site-footer.compact-footer .footer-identity .footer-note {max-width:480px;
         <button role="tab" data-tab="point" aria-selected="true">This point</button>
         <button role="tab" data-tab="places" aria-selected="false">Places</button>
         <button role="tab" data-tab="offshore" aria-selected="false">Wind and swell</button>
+        <button role="tab" data-tab="islands" aria-selected="false">Islands</button>
+        <button role="tab" data-tab="route" aria-selected="false">Passage planner</button>
       </div>
       </details>
       <div class="pane" id="pane" data-tab="point"></div>
@@ -455,7 +458,7 @@ body .site-footer.compact-footer .footer-identity .footer-note {max-width:480px;
 </dialog>
 
 <noscript><p style="padding:2rem">This forecast map needs JavaScript.</p></noscript>
-<script src="js/raalhu.js?v=workspace9"></script>
+<script src="js/raalhu.js?v=atolls1"></script>
 <script>
 /* Layout labels only; the forecast engine remains the source of truth. */
 (function(){
