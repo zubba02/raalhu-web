@@ -1,0 +1,83 @@
+/* Raalhu: passage-planner feature, map shortcut and the buoy check section. Uses the theme variables. */
+
+/* header links */
+.site-header nav .nav-ext{display:inline-flex;align-items:center;gap:4px}
+.site-header nav .nav-ext span{font-size:.85em;opacity:.7}
+.site-header nav .nav-planner{color:var(--sea)!important;font-weight:600}
+@media (max-width:760px){.site-header nav .nav-optional{display:none}}
+
+/* hero: second button */
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero-action.hero-action--planner{background:transparent;color:#f2f7f5;border:1px solid rgba(242,247,245,.55)}
+.hero-action.hero-action--planner:hover{background:rgba(242,247,245,.12)}
+
+/* feature section */
+.planner-feature{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center;padding:64px 0;border-top:1px solid var(--line)}
+.planner-feature .kicker,.buoy-section .kicker{font-family:inherit;font-weight:600;font-size:11px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;color:var(--sea);margin:0 0 10px}
+.planner-feature .kicker b,.planner-tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:99px;font-size:10px;letter-spacing:.08em;background:var(--warn-soft);color:var(--warn)}
+.planner-feature h2,.buoy-section h2{font-size:clamp(30px,3.8vw,50px);line-height:1.08;letter-spacing:-.03em;margin:0 0 16px;color:var(--ink)}
+.planner-feature p{color:var(--ink2);line-height:1.7;font-size:15px;max-width:520px;margin:0 0 18px}
+.planner-steps{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:12px}
+.planner-steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;color:var(--ink);font-size:14.5px;line-height:1.5}
+.planner-steps li i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sea-soft);color:var(--sea);font-weight:700;font-size:13px}
+.planner-steps li span small{display:block;color:var(--ink3);font-size:12.5px}
+.planner-cta{display:inline-flex;align-items:center;gap:14px;background:var(--accent-fill);color:var(--accent-ink);border:0;border-radius:6px;padding:15px 22px;font-family:inherit;font-weight:600;font-size:15px;line-height:1;cursor:pointer;text-decoration:none;box-shadow:var(--shadow);transition:transform .2s,filter .2s}
+.planner-cta:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.planner-cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.planner-note{display:block;margin-top:12px;font-size:12px;color:var(--ink3)}
+.planner-art{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:var(--shadow)}
+.planner-art svg{display:block;width:100%;height:auto}
+.planner-art .sea{fill:var(--mapbg)}
+.planner-art .reef{fill:none;stroke:var(--sea);stroke-opacity:.45;stroke-width:1.5;stroke-dasharray:3 3}
+.planner-art .isl{fill:#efe3bd;stroke:#0d2b3e;stroke-width:1}
+.planner-art .route{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.planner-art .stop{fill:#fff;stroke:#0d2b3e;stroke-width:2}
+.planner-art text{font-family:inherit;font-weight:600;font-size:11px;line-height:1;fill:var(--ink)}
+@media (max-width:860px){.planner-feature{grid-template-columns:1fr;gap:26px;padding:44px 0}}
+
+/* shortcut on the map */
+.planner-fab{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:56px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:10px 16px;background:var(--accent-fill);color:var(--accent-ink);font-family:inherit;font-weight:600;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.planner-fab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.planner-fab:hover{filter:brightness(1.08)}
+.tabs button[data-tab="route"]::after{content:"New";margin-left:6px;padding:1px 6px;border-radius:99px;font-size:9.5px;font-weight:700;letter-spacing:.06em;vertical-align:1px;background:var(--warn-soft);color:var(--warn)}
+
+/* buoy check */
+.buoy-section{padding:64px 0 72px;border-top:1px solid var(--line)}
+.buoy-head{max-width:760px;margin-bottom:26px}
+.buoy-head p{color:var(--ink2);line-height:1.7;font-size:15px;margin:0 0 8px}
+.buoy-head .buoy-updated{font-size:12.5px;color:var(--ink3)}
+.buoy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.buoy-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;box-shadow:var(--shadow);min-width:0}
+.buoy-card-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
+.buoy-card h3{margin:0;font-size:20px;color:var(--ink)}
+.buoy-sub{margin:3px 0 0;font-size:12px;color:var(--ink3)}
+.buoy-stats{display:flex;gap:16px;margin:0}
+.buoy-stats div{text-align:right}
+.buoy-stats dt{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.buoy-stats dd{margin:2px 0 0;font-size:19px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.buoy-runs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.buoy-runs button{border:1px solid var(--line);background:var(--raise);color:var(--ink2);border-radius:7px;padding:6px 10px;font-family:inherit;font-weight:600;font-size:12px;line-height:1.2;cursor:pointer;text-align:left}
+.buoy-runs button small{display:block;font-weight:500;font-size:10.5px;color:var(--ink3)}
+.buoy-runs button[aria-pressed="true"]{border-color:var(--sea);background:var(--sea-soft);color:var(--ink)}
+.buoy-chart{display:block;width:100%;height:auto}
+.buoy-chart .gx,.buoy-chart .gy{stroke:var(--line2);stroke-width:1}
+.buoy-chart .ax{fill:var(--ink3);font-size:11px}
+.buoy-chart .ax.small{font-size:10px}
+.buoy-chart .future{fill:var(--raise);opacity:.55}
+.buoy-chart .obs{fill:var(--ink);opacity:.55}
+.buoy-chart .run{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.buoy-chart .run.old{stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:4 4;opacity:.55}
+.buoy-chart .run.sel{stroke:#e07b39;stroke-width:2.6}
+.buoy-chart .runpt{fill:#e07b39;stroke:var(--surface);stroke-width:1.2}
+.buoy-key{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--ink2);margin:6px 0 0}
+.buoy-key span::before{content:"";display:inline-block;vertical-align:middle;margin-right:6px}
+.buoy-key .k-obs::before{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.55}
+.buoy-key .k-sel::before{width:18px;height:3px;background:#e07b39}
+.buoy-key .k-old::before{width:18px;border-top:2px dashed var(--ink3)}
+.buoy-verdict{margin:10px 0 0;font-size:13.5px;color:var(--ink)}
+.buoy-empty{color:var(--ink3)}
+/* the site sets a stroke on every svg; these drawings set their own */
+.buoy-chart,.planner-art svg{stroke:none;fill:none;stroke-width:1}
+.buoy-chart .ax{font-size:12px}
+.planner-art .isl{stroke:#6b5a2e;stroke-width:1}
+.planner-fab[hidden]{display:none}

@@ -254,7 +254,7 @@ in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 
 const FRAG = `#version 300 es
 precision highp float; precision highp int;
-uniform sampler2D uF0, uF1, uDepth, uLut;
+uniform sampler2D uF0, uF1, uDepth, uLut, uMask; uniform float uVec;
 uniform vec2 uRes; uniform vec3 uView; uniform vec3 uGrid; uniform ivec2 uN;
 uniform float uT; uniform int uLayer; uniform vec2 uRange; uniform vec4 uEnc;
 uniform float uContours, uGamma, uAlpha, uBase; uniform float uLevels[12]; uniform int uNLev; uniform vec3 uLand, uShore;
@@ -298,6 +298,25 @@ void main() {
   frame(uF0, gc, 1. - uT, a);
   if (uT > 0.001) frame(uF1, gc, uT, a);
   float lf = a.land / max(a.land + a.wet, 1e-5);
+  if (uVec > .5) {
+    // island outlines come from a sharp vector mask; cells the coarse model grid
+    // calls land but that are sea in reality take the nearest sea values
+    lf = texture(uMask, gc / n).r;
+    if (a.wet < 1e-4) {
+      Acc b = Acc(0., 0., 0., 0., vec2(0.));
+      for (int r = 1; r <= 4; r++) {
+        for (int k = 0; k < 8; k++) {
+          vec2 o = vec2(cos(float(k) * .7853982), sin(float(k) * .7853982)) * float(r);
+          vec2 q = clamp(gc + o, vec2(0.), n);
+          frame(uF0, q, 1. - uT, b);
+          if (uT > 0.001) frame(uF1, q, uT, b);
+        }
+        if (b.wet > 1e-4) break;
+      }
+      a.wet = b.wet; a.v = b.v; a.d = b.d;
+      if (b.wet < 1e-4) lf = 1.;
+    }
+  }
   vec3 dp = texture(uDepth, gc / n).rgb * 255.;
   float depth = (dp.r * 256. + dp.g) / 10.;
   float landm0 = step(.5, lf);
@@ -321,6 +340,7 @@ void main() {
   float aa = fwidth(lf) * 1.1 + 1e-4;
   float landm = smoothstep(.5 - aa, .5 + aa, lf);
   float shore = (1. - smoothstep(0., aa * 2.2, abs(lf - .5))) * step(0.002, a.land);
+  if (uVec > .5) shore = 1. - smoothstep(.6, 1.6, abs(lf - .5) / max(fwidth(lf), 1e-4));   // ~1.5 px coastline
   if (!inside || a.outside > .5) { frag = vec4(0.); return; }
   float al = 1.;
   if (uBase > .5) al = mix(uAlpha, 0., landm);     // real map shows through, and fully on land
@@ -380,9 +400,9 @@ class WaveMap {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
-    for (const n of ['uF0', 'uF1', 'uDepth', 'uLut', 'uRes', 'uView', 'uGrid', 'uN', 'uT', 'uLayer', 'uRange', 'uEnc', 'uGamma', 'uLevels', 'uNLev', 'uContours', 'uAlpha', 'uBase', 'uLand', 'uShore'])
+    for (const n of ['uF0', 'uF1', 'uDepth', 'uLut', 'uMask', 'uVec', 'uRes', 'uView', 'uGrid', 'uN', 'uT', 'uLayer', 'uRange', 'uEnc', 'uGamma', 'uLevels', 'uNLev', 'uContours', 'uAlpha', 'uBase', 'uLand', 'uShore'])
       this.u[n] = gl.getUniformLocation(pr, n);
-    gl.uniform1i(this.u.uF0, 0); gl.uniform1i(this.u.uF1, 1); gl.uniform1i(this.u.uDepth, 2); gl.uniform1i(this.u.uLut, 3);
+    gl.uniform1i(this.u.uF0, 0); gl.uniform1i(this.u.uF1, 1); gl.uniform1i(this.u.uDepth, 2); gl.uniform1i(this.u.uLut, 3); gl.uniform1i(this.u.uMask, 4);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -411,8 +431,35 @@ class WaveMap {
     this.grid = grid;
     this.x1 = grid.x0 + grid.nx * grid.dx; this.y0 = grid.y1 - grid.ny * grid.dx;
     if (this.ok) { if (this.depthTex) this.gl.deleteTexture(this.depthTex); this.depthTex = this._texFrom(depthBitmap, this.gl.LINEAR); }
+    this._buildMask();
     this.clearFrames();
     this.fit();
+  }
+  /** island outlines: [[lon, lat], ...] rings. Drawn into a fine land mask so coasts are sharp. */
+  setCoast(rings) { this.coast = rings; if (this.grid) this._buildMask(); this.dirty = true; }
+  _buildMask() {
+    const g = this.grid; this.maskOK = false;
+    if (!this.ok || !g || !this.coast || !this.coast.length || g.coast === false) return;
+    const k = Math.max(1, Math.min(8, Math.floor(4096 / Math.max(g.nx, g.ny)))), W = g.nx * k, H = g.ny * k;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff';
+    const [lo0, la0, lo1, la1] = g.bounds || [-180, -90, 180, 90], m = 0.05;
+    let n = 0;
+    x.beginPath();
+    for (const r of this.coast) {
+      const p = r[0];
+      if (p[0] < lo0 - m || p[0] > lo1 + m || p[1] < la0 - m || p[1] > la1 + m) continue;
+      r.forEach((q, i) => {
+        const [wx, wy] = toUTM(q[1], q[0], g.utm_zone), px = (wx - g.x0) / g.dx * k, py = (g.y1 - wy) / g.dx * k;
+        i ? x.lineTo(px, py) : x.moveTo(px, py);
+      });
+      x.closePath(); n++;
+    }
+    x.fill('nonzero');
+    if (!n) return;
+    if (this.maskTex) this.gl.deleteTexture(this.maskTex);
+    this.maskTex = this._texFrom(c, this.gl.LINEAR);
+    this.maskOK = true;
   }
   /** provider(k) -> Promise<ImageBitmap> */
   setFrames(provider, count) { this.clearFrames(); this.provider = provider; this.count = count; }
@@ -608,6 +655,9 @@ class WaveMap {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.depthTex);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this._lut(this.ramp || 'sea'));
+    const vec = this.maskOK && this.opts.coast !== false;
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, vec ? this.maskTex : this.depthTex);
+    gl.uniform1f(u.uVec, vec ? 1 : 0);
     const e = g.encoding, v = this.view;
     gl.uniform2f(u.uRes, this.gl_c.width, this.gl_c.height);
     gl.uniform3f(u.uView, v.cx, v.cy, v.s * this.dpr);
@@ -1599,6 +1649,8 @@ async function boot() {
   const hash = readHash(), names = Object.keys(state.index.atolls);
   if (!names.length) { message('No forecast has been published yet', 'The first model run will appear here once it is uploaded.'); return; }
   const atoll = names.includes(hash.a) ? hash.a : names[0], dates = state.index.atolls[atoll].dates;
+  getData('coast', state.index.coast || 'c1')
+    .then(d => map.setCoast(d.rings || d)).catch(() => {});      // sharp island outlines (optional file)
   try {
     await loadAtoll(atoll);
     await loadDay(dates.includes(hash.d) ? hash.d : dates.at(-1), hash);
