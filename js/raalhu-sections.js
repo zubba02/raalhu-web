@@ -120,6 +120,7 @@
       el.innerHTML = `
         <div class="rx-side">
           <div><h3>${esc(b.name)}</h3><p class="rx-id">Spotter ${esc(b.id)} · ${b.lat.toFixed(3)}°N ${b.lon.toFixed(3)}°E</p></div>
+          ${b.note ? `<p class="rx-note"><b>About this site.</b> ${esc(b.note)}</p>` : ''}
           <dl class="rx-big">
             <div><dt>Average error</dt><dd>${st.n ? sign(st.bias) : '–'}<small>${st.n ? ' m' : ''}</small></dd></div>
             <div><dt>Typical error</dt><dd>${st.n ? st.rmse.toFixed(2) : '–'}<small>${st.n ? ' m' : ''}</small></dd></div>

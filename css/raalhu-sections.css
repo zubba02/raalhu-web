@@ -89,3 +89,6 @@
 .rx-empty{color:var(--ink3)}
 .rx-foot{margin:14px 2px 0;font-size:12.5px;color:var(--ink3)}
 @media (max-width:900px){.rx-buoy{grid-template-columns:1fr}.rx-side{border-right:0;border-bottom:1px solid var(--line)}.rx-buoys{padding-top:56px}}
+
+.rx-note{margin:0;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--ink2);font-size:12.8px;line-height:1.55}
+.rx-note b{color:var(--ink)}
