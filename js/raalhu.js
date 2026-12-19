@@ -2,6 +2,7 @@
 // when index.html is opened straight from disk.
 (function () {
 'use strict';
+const MIN_ROUTE_DEPTH = 20; // passage planner never routes through water shallower than this (m)
 
 // ===================== codec =====================
 // Shared constants and helpers: value decoding, map projection, colour ramps,
@@ -854,7 +855,7 @@ const state = {
   t: 0, layer: 'hs', units: store.get('raalhu-units') === 'ft' ? 'ft' : 'm',
   tab: 'point', sel: null, playing: false, islands: null,
   route: { pts: [], adding: false, busy: false, result: null,
-    opt: { speed: +(store.get('raalhu-r-speed') || 15), comfort: +(store.get('raalhu-r-comfort') || 1.0), depth: +(store.get('raalhu-r-depth') || 2), stop: +(store.get('raalhu-r-stop') || 30), mode: store.get('raalhu-r-mode') || 'comfort', depart: null } },
+    opt: { speed: +(store.get('raalhu-r-speed') || 15), comfort: +(store.get('raalhu-r-comfort') || 1.0), depth: Math.max(MIN_ROUTE_DEPTH, +(store.get('raalhu-r-depth') || MIN_ROUTE_DEPTH)), stop: +(store.get('raalhu-r-stop') || 30), mode: store.get('raalhu-r-mode') || 'comfort', depart: null } },
 };
 let map, frames, depthBmp, selToken = 0;
 
@@ -1303,18 +1304,25 @@ async function planRoute() {
     const hsAt = (idx, ms) => { const f = clamp((ms - t0f) / stepMs, 0, n - 1), a = Math.floor(f), b = Math.min(n - 1, a + 1), w = f - a;
       const x = HS[a][idx], y = HS[b][idx]; return x !== x ? y : y !== y ? x : x + (y - x) * w; };
     const speed = o.speed / KN, hard = o.comfort * 1.75, W = o.mode === 'comfort' ? 4 : 0.6;
-    const ok = (idx, ms) => { const d = depth[idx]; if (!(d >= o.depth)) return false; const h = hsAt(idx, ms); return h === h && h <= hard; };
+    const minD = Math.max(MIN_ROUTE_DEPTH, o.depth);
+    const ok = (idx, ms) => { const d = depth[idx]; if (!(d >= minD)) return false; const h = hsAt(idx, ms); return h === h && h <= hard; };
     const ij = p => [clamp(Math.round((p.x - g.x0) / g.dx - 0.5), 0, g.nx - 1), clamp(Math.round((g.y1 - p.y) / g.dx - 0.5), 0, g.ny - 1)];
-    const snap = (p, ms) => { const [i, j] = ij(p); for (let rad = 0; rad <= 16; rad++) { let best = null, bd = 1e9;
+    const reach = Math.max(16, Math.ceil(3000 / g.dx));
+    const snap = (p, ms) => { const [i, j] = ij(p); for (let rad = 0; rad <= reach; rad++) { let best = null, bd = 1e9;
       for (let dj = -rad; dj <= rad; dj++) for (let di = -rad; di <= rad; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== rad) continue;
         const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= g.nx || b >= g.ny) continue; const idx = b * g.nx + a;
         if (ok(idx, ms) && di * di + dj * dj < bd) { bd = di * di + dj * dj; best = [a, b]; } }
       if (best) return best; } return null; };
     let ms = o.depart ?? frameMs(Math.round(state.t));
-    const legs = [], path = [];
+    const legs = [], path = [], moved = [];
     for (let L = 0; L < r.pts.length - 1; L++) {
       const A = snap(r.pts[L], ms), B = snap(r.pts[L + 1], ms);
-      if (!A || !B) throw new Error(`Point ${!A ? L + 1 : L + 2} is on land, on a reef or in water shallower than ${o.depth} m. Move it into open water.`);
+      if (!A || !B) throw new Error(`Point ${!A ? L + 1 : L + 2} has no water ${minD} m deep within 3 km. Move it towards a channel or the open lagoon.`);
+      for (const [k, P, C] of [[L, r.pts[L], A], [L + 1, r.pts[L + 1], B]]) {
+        if (moved.some(q => q.k === k)) continue;
+        const x = g.x0 + (C[0] + 0.5) * g.dx, y = g.y1 - (C[1] + 0.5) * g.dx, dd = Math.hypot(x - P.x, y - P.y);
+        if (dd > g.dx) moved.push({ k, from: P, to: { x, y }, d: dd });
+      }
       const span = Math.max(Math.abs(A[0] - B[0]), Math.abs(A[1] - B[1])), pad = Math.max(24, Math.round(span * 0.35));
       const i0 = Math.max(0, Math.min(A[0], B[0]) - pad), i1 = Math.min(g.nx - 1, Math.max(A[0], B[0]) + pad);
       const j0 = Math.max(0, Math.min(A[1], B[1]) - pad), j1 = Math.min(g.ny - 1, Math.max(A[1], B[1]) + pad);
@@ -1339,7 +1347,7 @@ async function planRoute() {
           if (nc < cost[nl]) { cost[nl] = nc; tim[nl] = tim[c] + dt * 1000; prev[nl] = c; heap.push(nc, nl); }
         }
       }
-      if (!done[goal]) throw new Error(`No route found for leg ${L + 1} within these limits. Try a higher wave limit, a smaller minimum depth, or (between atolls) the All Maldives map.`);
+      if (!done[goal]) throw new Error(`No route found for leg ${L + 1} in water at least ${minD} m deep within these limits. Try a higher wave limit, or (between atolls) the All Maldives map.`);
       let cells = []; for (let c = goal; c >= 0; c = prev[c]) cells.push([c % bw + i0, Math.floor(c / bw) + j0]); cells.reverse();
       // straighten: skip cells while the straight line stays in safe water
       const clear = (a, b, t) => { const n2 = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2); for (let q = 1; q < n2; q++) { const u = q / n2;
@@ -1363,7 +1371,7 @@ async function planRoute() {
       legs.push({ from: L + 1, to: L + 2, depart: legStart, arrive: ms, dist, maxH, rough });
       if (L < r.pts.length - 2) ms += o.stop * 60e3;
     }
-    r.result = { legs, path, beyond: ms > frameMs(n - 1) };
+    r.result = { legs, path, moved, minD, beyond: ms > frameMs(n - 1) };
   } catch (e) { r.result = { error: e.message }; }
   r.busy = false; map.dirty = true; renderPane();
 }
@@ -1379,7 +1387,7 @@ function paneRoute() {
     <label>Leave at <select id="rtDepart">${times.map(ms => `<option value="${ms}"${Math.abs(ms - dep) < 60e3 ? ' selected' : ''}>${T.day(ms)} ${T.hm(ms)}</option>`).join('')}</select></label>
     <label>Boat speed <span><input type="number" id="rtSpeed" min="2" max="45" step="1" value="${o.speed}"> kn</span></label>
     <label>Wave limit <span><input type="number" id="rtComfort" min="0.2" max="4" step="0.1" value="${o.comfort}"> m</span></label>
-    <label>Min. depth <span><input type="number" id="rtDepth" min="0.5" max="20" step="0.5" value="${o.depth}"> m</span></label>
+    <label>Min. depth <span><input type="number" id="rtDepth" min="${MIN_ROUTE_DEPTH}" max="100" step="5" value="${o.depth}"> m</span></label>
     <label>Stop at each point <span><input type="number" id="rtStop" min="0" max="600" step="5" value="${o.stop}"> min</span></label>
     <label>Prefer <select id="rtMode"><option value="comfort"${o.mode === 'comfort' ? ' selected' : ''}>Comfort (avoid waves)</option><option value="fast"${o.mode === 'fast' ? ' selected' : ''}>Speed (shortest time)</option></select></label>
   </div>`;
@@ -1393,9 +1401,10 @@ function paneRoute() {
       <div><dt>Highest waves</dt><dd>${U.hs(mx, u)}<small>${U.lenUnit(u)}</small></dd></div><div><dt>Above limit</dt><dd>${Math.round(rough / 60e3)}<small>min</small></dd></div></dl>`;
     h += `<table class="tbl"><thead><tr><th>Leg</th><th>Leave</th><th>Arrive</th><th>nm</th><th>Max ${U.lenUnit(u)}</th></tr></thead><tbody>${res.legs.map(l => `<tr><td>${l.from}→${l.to}</td><td>${T.hm(l.depart)}</td><td>${T.hm(l.arrive)}</td><td>${fmt(l.dist / 1852)}</td><td style="color:${l.maxH > o.comfort ? LEVEL_COL.high : 'inherit'}">${U.hs(l.maxH, u)}</td></tr>`).join('')}</tbody></table>`;
     if (rough > 0) h += `<p class="note warn">Part of this route goes through waves above your limit. Consider another departure time.</p>`;
+    if (res.moved?.length) h += `<p class="note">${res.moved.map(q => `${q.k === 0 ? 'Start' : q.k === r.pts.length - 1 ? 'End' : 'Stop ' + q.k} is in water shallower than ${res.minD} m, so the route begins or ends ${fmt(q.d / 1000)} km away at the nearest ${res.minD} m water (dashed line). Use local knowledge for that part.`).join(' ')}</p>`;
     if (res.beyond) h += `<p class="note warn">The trip ends after the forecast does; the last forecast hour is used for the rest.</p>`;
   }
-  h += `<p class="note">The route line is coloured green (well under your wave limit), amber (near it) and red (above it). It avoids land, reefs and water shallower than your minimum depth as far as the ${Math.round(state.grid.dx)} m map grid can see them; narrow passes and single coral heads are not resolved. <b>Experimental. Not for navigation:</b> always use charts, local knowledge and the official weather forecast.</p>`;
+  h += `<p class="note">The route line is coloured green (well under your wave limit), amber (near it) and red (above it). It only uses water at least ${Math.max(MIN_ROUTE_DEPTH, o.depth)} m deep (never less than ${MIN_ROUTE_DEPTH} m), avoiding land and reefs as far as the ${Math.round(state.grid.dx)} m map grid can see them; narrow passes and single coral heads are not resolved. <b>Experimental. Not for navigation:</b> always use charts, local knowledge and the official weather forecast.</p>`;
   return h;
 }
 function drawRoute(c, m) {
@@ -1410,6 +1419,10 @@ function drawRoute(c, m) {
       c.lineWidth = 3.6; c.strokeStyle = h > o.comfort ? LEVEL_COL.high : h > 0.7 * o.comfort ? LEVEL_COL.moderate : LEVEL_COL.low;
       c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
     }
+  }
+  for (const q of r.result?.moved || []) {
+    const a = m.toScreen(q.from.x, q.from.y), b = m.toScreen(q.to.x, q.to.y);
+    c.setLineDash([5, 5]); c.lineWidth = 2.5; c.strokeStyle = 'rgba(13,43,62,.8)'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.setLineDash([]);
   }
   r.pts.forEach((p, i) => {
     const [x, y] = m.toScreen(p.x, p.y);
@@ -1433,7 +1446,7 @@ function bindRoute() {
     const id = e.target.id;
     if (id === 'rtDepart') { o.depart = +e.target.value; r.result = null; renderPane(); }
     else if (id === 'rtMode') { o.mode = e.target.value; store.set('raalhu-r-mode', o.mode); r.result = null; renderPane(); }
-    else { num('#rtSpeed', 'speed', 2, 45); num('#rtComfort', 'comfort', 0.2, 4); num('#rtDepth', 'depth', 0.5, 20); num('#rtStop', 'stop', 0, 600); $('#' + id)?.onchange?.(); }
+    else { num('#rtSpeed', 'speed', 2, 45); num('#rtComfort', 'comfort', 0.2, 4); num('#rtDepth', 'depth', MIN_ROUTE_DEPTH, 100); num('#rtStop', 'stop', 0, 600); $('#' + id)?.onchange?.(); }
   });
 }
 function routePick(wx, wy) {
