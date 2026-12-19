@@ -1,0 +1,24 @@
+/* Islands (overwash) and passage planner panes. */
+#app .pane .beta{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;vertical-align:middle;background:rgba(243,156,18,.16);color:#c77c02;}
+#app .ow-count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px;}
+#app .ow-box{border:1px solid var(--workspace-line,rgba(127,127,127,.25));border-top:4px solid var(--c);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;}
+#app .ow-box b{font-size:24px;line-height:1.1;color:var(--c);}
+#app .ow-box span{font-size:12px;opacity:.8;}
+#app .ow-sum{font-size:13px;margin:6px 0 4px;}
+#app .tbl small{opacity:.65;font-size:10.5px;}
+#app .tbl tr[data-isl],#app .tbl tr[data-atoll]{cursor:pointer;}
+#app .rt-pts{display:grid;gap:6px;margin:8px 0;}
+#app .rt-pt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:12.5px;padding:6px 8px;border:1px solid var(--workspace-line,rgba(127,127,127,.25));border-radius:8px;}
+#app .rt-pt b{font-weight:600;}
+#app .rt-pt .lnk{border:0;background:none;color:inherit;cursor:pointer;font-size:13px;opacity:.6;min-width:28px;min-height:28px;}
+#app .rt-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0;}
+#app .rt-form label{display:flex;flex-direction:column;gap:3px;font-size:12px;opacity:.95;}
+#app .rt-form label span{display:flex;align-items:center;gap:6px;}
+#app .rt-form input,#app .rt-form select{width:100%;min-height:34px;box-sizing:border-box;padding:4px 8px;border-radius:8px;border:1px solid var(--workspace-line,rgba(127,127,127,.35));background:transparent;color:inherit;font:inherit;}
+#app .rt-form select option{color:#0d2b3e;}
+#app .rt-form input{max-width:90px;}
+#app .btn.on{outline:2px solid #f39c12;}
+#app .btn.primary{font-weight:600;}
+#app .note.warn{color:#d7301f;}
+@media(max-width:600px){#app .rt-form{grid-template-columns:minmax(0,1fr);}}
+#app .panel .pane[data-tab="islands"],#app .panel .pane[data-tab="route"]{max-height:760px;overflow:auto;overscroll-behavior:auto;}

@@ -1,0 +1,1 @@
+(window.RAALHU_DATA=window.RAALHU_DATA||{})["storm/index"]={"events":[{"id":"2026-12-storm","name":"Severe Cyclonic Storm Kaani","window":["2026-12-10 00:00","2026-12-13 00:00"],"generated":"2026-12-11T04:45:41Z"}]};
