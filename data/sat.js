@@ -1,0 +1,1 @@
+(window.RAALHU_DATA=window.RAALHU_DATA||{})["sat"]={"updated":null,"map":"maldives","seg_km":20,"block":3,"open_km":15.0,"source":"Copernicus Marine Service, WAVE_GLO_PHY_SWH_L3_NRT_014_001","summary":{"open":{"n":0},"near":{"n":0},"by_sat":[],"by_week":[],"by_lead":[],"passes":0,"first":null,"last":null},"passes":[]};

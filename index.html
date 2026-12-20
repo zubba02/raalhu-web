@@ -104,6 +104,7 @@
 <link rel="stylesheet" href="css/storm-nav.css?v=3">
 <link rel="stylesheet" href="css/raalhu-extras.css?v=1">
 <link rel="stylesheet" href="css/raalhu-sections.css?v=3">
+<link rel="stylesheet" href="css/raalhu-sat.css?v=1">
 <script defer src="js/raalhu-analytics.js?v=2"></script>
 <style id="raalhu-polish-v11">
 /* Raalhu refinement: consistent 44px controls, compact navigation and footer. */
@@ -294,6 +295,7 @@ body .site-footer.compact-footer .footer-identity .footer-note {max-width:480px;
         <div class="nav-menu"><a href="storm.html">Storm overview</a></div>
       </details>
       <a class="nav-optional" href="#buoys">Buoy check</a>
+      <a class="nav-optional" href="#satellite">Satellite check</a>
       <a class="nav-ext" href="https://zubba02.github.io/atholhu/" target="_blank" rel="noopener" title="atholhu: more geophysical apps for the Maldives">atholhu <span aria-hidden="true">↗</span></a>
       <a href="about.html">About</a>
       <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 1 0 6.5 6.5A5 5 0 0 1 8 1.5Z"/></svg></button>
@@ -472,6 +474,15 @@ body .site-footer.compact-footer .footer-identity .footer-note {max-width:480px;
   <div class="rx-buoy-list" id="buoyGrid"><p class="rx-empty">Loading the buoy comparison…</p></div>
   <p class="rx-foot" id="buoyUpdated"></p>
 </section>
+<section class="rx-sat content-width" id="satellite" aria-labelledby="sat-title">
+  <div class="rx-head">
+    <p class="rx-kicker">Forecast check</p>
+    <h2 id="sat-title">Seen from space</h2>
+    <p class="rx-lede">Satellites carrying radar altimeters measure the wave height straight below them as they cross the Maldives, several times a day. For every pass we take the forecast at the same places and time, from the run that was current then, and show both, good or bad.</p>
+  </div>
+  <div class="sx-card" id="satCard"><p class="rx-empty">Loading the satellite check…</p></div>
+  <p class="rx-foot" id="satUpdated"></p>
+</section>
 <section class="model-section content-width editorial-intro" id="model" aria-labelledby="intro-title">
   <h2 class="editorial-heading" id="intro-title">About the model</h2>
   <p>Raalhu is the public face of the Maldives Experimental Wave Forecast System (MEWFS), a research project that runs a nearshore wave model for Maldivian atolls every day and publishes the result as a map you can explore.</p>
@@ -496,6 +507,7 @@ body .site-footer.compact-footer .footer-identity .footer-note {max-width:480px;
 <noscript><p style="padding:2rem">This forecast map needs JavaScript.</p></noscript>
 <script src="js/raalhu.js?v=depth20"></script>
 <script src="js/raalhu-sections.js?v=3"></script>
+<script src="js/raalhu-sat.js?v=1"></script>
 <script>
 /* Layout labels only; the forecast engine remains the source of truth. */
 (function(){
