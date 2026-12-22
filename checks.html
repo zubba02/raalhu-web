@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+(()=>{let t;try{t=localStorage.getItem('raalhu-theme')}catch{}
+document.documentElement.dataset.theme=t==='light'?'light':'dark';
+})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forecast checks · Raalhu</title>
+<meta name="description" content="Interactive daily 48-hour wave forecast for every Maldivian atoll, from the Maldives Experimental Wave Forecast System (MEWFS). Tap the map to read wave height, period and direction at any point.">
+<meta property="og:title" content="Raalhu: Maldives experimental wave forecast">
+<meta property="og:description" content="Wave height, swell, wind waves and wind for every atoll of the Maldives. Tap the map to read the forecast at any point.">
+<meta name="theme-color" content="#101b20">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/raalhu-layout.css?v=story1">
+  <link rel="stylesheet" href="css/raalhu-dropdown-motion.css?v=4">
+<link rel="stylesheet" href="css/raalhu-alive.css?v=2">
+<link rel="stylesheet" href="css/raalhu-story.css?v=brand5">
+<style id="raalhu-upright-logo-v6">
+.site-header .header-wordmark .raalhu-mark,.site-footer .footer-brand .raalhu-mark {display:block; height:auto; max-width:100%; flex:none; overflow:visible; stroke:none; fill:currentColor; transform:none!important; font-style:normal!important;}
+.site-header .header-wordmark .raalhu-mark {width:clamp(91px,10vw,128px);}
+.site-footer .footer-brand .raalhu-mark {width:150px;}
+@media(max-width:600px){.site-header .header-wordmark .raalhu-mark {width:85px;}}
+@media(max-width:350px){.site-header .header-wordmark .raalhu-mark {width:76px;}}
+</style>
+<style id="raalhu-mobile-v7">
+/* Raalhu v7: final responsive layout; no model or canvas code changes. */
+.ocean-page .footer-crest {display:none!important;}
+.ocean-page .site-footer.refined-footer.compact-footer{display:block;width:100%;max-width:none;margin:0;padding:18px max(20px,calc((100% - 1120px)/2));background:var(--footer)!important;border-top:1px solid var(--line)!important;color:#c6d5d3;box-sizing:border-box;}
+.compact-footer .footer-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;}
+.site-footer.compact-footer .footer-brand .raalhu-mark{width:82px;}
+.site-footer.compact-footer .footer-brand{color:#e9f3ef;line-height:1;min-height:36px;display:inline-flex!important;align-items:center;}
+.compact-footer .footer-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;}
+.compact-footer .footer-nav a{font:500 12px/1.4 var(--font);text-decoration:none;color:#c6d5d3;min-height:36px;display:inline-flex;align-items:center;}
+.compact-footer .footer-note{margin:7px 0 0;font:400 11px/1.55 var(--font);color:#bbc9c6;overflow-wrap:anywhere;}
+.compact-footer .footer-note a{text-decoration:underline;color:#d1e6df;}
+:root[data-theme="light"] .ocean-page .site-footer.compact-footer{background:var(--page)!important;color:var(--ink);}
+:root[data-theme="light"] .compact-footer .footer-brand,:root[data-theme="light"] .compact-footer .footer-nav a,:root[data-theme="light"] .compact-footer .footer-note,:root[data-theme="light"] .compact-footer .footer-note a{color:var(--ink2);}
+.ocean-page main,.ocean-page .content-width,.ocean-page .hero-shell,#app,#app > *{min-width:0;box-sizing:border-box;}
+.ocean-page .hero-content{width:100%;min-width:0;}
+.ocean-page .hero-content h1{max-width:100%;}
+.ocean-hero .hero-wordmark.hero-statement,.ocean-hero .about-title{white-space:normal;max-width:100%;overflow-wrap:normal;}
+.ocean-hero .hero-statement>span{display:block;white-space:normal;}
+#app .panel .pane img,#app .panel .pane svg{max-width:100%;}
+#app .panel .tbl{width:100%;table-layout:fixed;}
+#app .panel .tbl th,#app .panel .tbl td{overflow-wrap:anywhere;white-space:normal;}
+#app .bar-pick .run{display:block;}
+#app .bar-pick .run:empty{display:none;}
+@media(max-width:1050px){#app > .bar{grid-template-columns:minmax(0,1fr);gap:10px;}#app .bar-end{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;}#app .bar-pick{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);}}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-areas:'header' 'map' 'timeline' 'insights';}#app > .panel{height:auto!important;max-height:none!important;overflow:visible!important;}#app .panel .pane,#app .panel .pane[data-tab="point"]{display:block;}}
+@media(max-width:600px){
+ .ocean-page .site-header{height:60px;}
+ .ocean-page .site-header-inner{width:calc(100% - 24px);gap:8px;}
+ .ocean-page .site-header nav{gap:8px;justify-content:flex-end;flex:1 1 auto;}
+ .ocean-page .site-header nav a{font-size:12px;white-space:nowrap;}
+ .ocean-page .site-header #themeBtn{width:36px;height:36px;flex:0 0 36px;}
+ .ocean-page .site-header .header-wordmark .raalhu-mark{width:clamp(70px,21vw,85px);}
+ .ocean-page .hero-shell,.ocean-page .content-width{width:calc(100% - 28px);}
+ .ocean-page .ocean-hero{min-height:clamp(360px,68svh,540px);}
+ .ocean-page .hero-content{padding:44px 0 96px;}
+.ocean-page .ocean-hero{position:relative;overflow:hidden;}
+ .ocean-hero .hero-wordmark.hero-statement,.ocean-hero .about-title{font-size:clamp(32px,8.9vw,52px)!important;line-height:1.1;letter-spacing:-.045em;max-width:100%;text-wrap:balance;}
+ .ocean-hero .hero-statement>span{display:inline;}
+ .ocean-page .hero-actions{margin-top:22px;padding:0;}
+ .ocean-page .ocean-hero .ocean-sound-fab{position:absolute;right:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,20px);z-index:6;touch-action:manipulation;}
+ .ocean-page .editorial-intro{padding:25px 0;margin-bottom:18px;}
+ .ocean-page .forecast-section{width:calc(100% - 16px);padding-bottom:28px;}
+ #app{padding:6px;gap:8px;--map-height:clamp(300px,55svh,440px);border-radius:10px;}
+ #app > .bar{padding:4px;gap:8px;}
+ #app .bar-pick{grid-template-columns:minmax(0,1fr);gap:8px;}
+ #app .bar-end{justify-content:space-between;}
+ #app .stage .map-toolbar{padding:6px;gap:6px;}
+ #app .stage .layer-picker{flex:1 1 100%;}
+ #app .stage .map-toolbar .tools{width:100%;justify-content:flex-end;}
+ #app .stage .map-toolbar .tools > .ib{flex:0 0 44px;}
+ #app .legend-strip{padding:8px;gap:6px;}
+ #app .legend-help span{display:none;}
+ #app > .time{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px;}
+ #app .time .tnow{max-width:120px;overflow-wrap:anywhere;}
+ #app .time .track{margin-inline:5px;width:calc(100% - 10px);}
+ #app .panel .pane,#app .panel .pane[data-tab="point"]{padding:12px;}
+ #app .panel .insights-picker{margin-inline:12px;}
+ #app .panel .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;}
+ #app .panel .tbl{font-size:11px;}
+ #app .panel .tbl td,#app .panel .tbl th{padding-inline:3px;}
+ #app .panel .acts{display:flex;flex-wrap:wrap;}
+ #app .panel .acts .btn{flex:1 1 120px;}
+ .about-page .about-intro{padding:24px 0;}
+ .about-page .about-layout{gap:18px;}
+ .about-page .about-toc{gap:6px;}
+ .about-page .about-toc a{font-size:12px;}
+ .ocean-page .site-footer.refined-footer.compact-footer{padding:12px 14px 15px;}
+ .compact-footer .footer-line{gap:4px 12px;}
+ .compact-footer .footer-nav{gap:5px 14px;}
+ .compact-footer .footer-note{margin-top:5px;}
+}
+@media(max-width:350px){.ocean-page .site-header-inner{gap:6px;width:calc(100% - 18px);}.ocean-page .site-header nav{gap:6px;}.ocean-page .site-header nav a{font-size:11px;}.ocean-page .site-header #themeBtn{width:34px;height:34px;flex-basis:34px;}#app .bar-end{gap:5px;}#app .seg button{min-width:38px;}#app .stage .map-toolbar .tools{justify-content:space-between;}}
+@media(max-height:480px) and (orientation:landscape){.ocean-page .ocean-hero{min-height:340px;}.ocean-page .hero-content{padding:32px 0 66px;}#app{--map-height:340px;}}
+</style>
+<link rel="stylesheet" href="css/raalhu-theme.css?v=8">
+<link rel="stylesheet" href="css/raalhu-workspace.css?v=9">
+<link rel="stylesheet" href="css/storm-nav.css?v=3">
+<link rel="stylesheet" href="css/raalhu-extras.css?v=1">
+<link rel="stylesheet" href="css/raalhu-sections.css?v=3">
+<link rel="stylesheet" href="css/raalhu-sat.css?v=1">
+
+<style id="raalhu-polish-v11">
+/* Raalhu refinement: consistent 44px controls, compact navigation and footer. */
+:root{--control-height:44px;}
+.site-header #themeBtn{width:44px!important;height:44px!important;flex:0 0 44px!important;}
+.site-header nav>a,.site-header .nav-drop>summary{min-height:44px;display:inline-flex;align-items:center;}
+.site-header .nav-menu .live,.site-header .nav-menu .live::before{display:none!important;}
+.site-footer.compact-footer .footer-line{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;}
+.site-footer.compact-footer .footer-note{margin:4px 0 0;max-width:none;font-size:12px;line-height:1.5;}
+.site-footer.compact-footer .footer-nav:empty{display:none;}
+.site-footer.compact-footer #raalhu-analytics-settings{font-size:11px;min-height:36px;}
+.ocean-page .ocean-hero{position:relative;}
+.ocean-page .ocean-hero>.ocean-sound-fab{position:absolute!important;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;z-index:10;display:grid;place-items:center;touch-action:manipulation;pointer-events:auto;transform:none!important;}
+.ocean-page .ocean-hero>.ocean-sound-fab svg{width:20px;height:20px;}
+.ocean-page .hero-action,.ocean-page .read-more,.ocean-page .about-return{min-height:44px;box-sizing:border-box;}
+@media(max-width:600px){.site-header .site-header-inner.content-width{width:calc(100% - 20px);gap:7px;}.site-header nav{gap:clamp(5px,2vw,12px)!important;min-width:0;}.site-header nav>a,.site-header nav .nav-drop>summary{font-size:12px;white-space:nowrap;}.site-header .header-wordmark .raalhu-mark{width:clamp(70px,22vw,86px);}.site-footer.compact-footer .footer-line{gap:4px 10px;}.site-footer.compact-footer .footer-note{font-size:11px;}.ocean-page .hero-content{padding-bottom:76px!important;}}
+@media(prefers-reduced-motion:reduce){.hero-storm-text,.storm-intro h1,.storm-event-title{animation:none!important;}}
+
+#app{grid-template-areas:'header header' 'map insights' 'timeline timeline' 'daily daily';}
+#app>.bar{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 14px;}
+#app .bar-pick{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 12px;align-items:end;}
+#app .bar-end{grid-column:2;grid-row:1;align-self:end;justify-content:flex-end;}
+#app .forecast-status{grid-column:1/-1;grid-row:2;}
+#app .forecast-status .run:not(:empty)::before,#app .panel-section-label::before,#app .signal-dot,#app .status-ping{display:none!important;content:none!important;}
+#app .bar-pick .select-trigger,#app .stage .layer-picker>summary,#app .panel .insights-picker>summary,#app .legend-help,#app .forecast-status .tag,#app .btn,#app .bar-end .seg button{min-height:44px;box-sizing:border-box;}
+#app .stage .map-toolbar .tools>.ib,#app .time .tctl>.ib,#app .time .play{width:44px;height:44px;min-height:44px;flex:0 0 44px;}
+#app .datepick .ib{min-height:44px;width:44px;flex:0 0 44px;}
+#app .bar-end .seg button{min-width:44px;}
+#app .datepick .sel{min-width:0;flex:1;}
+@media(max-width:960px){#app{grid-template-areas:'header' 'map' 'timeline' 'insights' 'daily';}}
+@media(max-width:700px){#app>.bar{grid-template-columns:minmax(0,1fr);gap:8px;}#app .bar-pick{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr);gap:8px;}#app .bar-end{grid-column:1;grid-row:2;justify-content:flex-start;}#app .forecast-status{grid-row:3;}#app .datepick .ib{width:44px;flex-basis:44px;}#app .bar-pick .select-trigger{font-size:13px;}}
+@media(max-width:600px){#app .stage .map-toolbar .tools{justify-content:flex-end;}#app .time .tctl{gap:3px;}}
+</style>
+<style id="raalhu-layout-v12">
+/* The announcement lives in normal flow above the landing headline. */
+.ocean-page .ocean-hero .hero-content{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;}
+.ocean-page .hero-storm-notice{display:flex;align-items:center;gap:0;max-width:100%;width:max-content;min-width:0;margin:0 0 clamp(18px,2.5vw,30px);padding:0 4px 0 0;box-sizing:border-box;border:1px solid #eaf5f44d;border-radius:12px;background:#081a29a6;color:#f6faf9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.ocean-page .hero-storm-entry{display:flex;align-items:center;gap:14px;min-width:0;max-width:100%;padding:9px 13px;text-decoration:none;color:inherit;box-sizing:border-box;}
+.ocean-page .storm-notice-copy{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.ocean-page .storm-entry-kicker{font:600 10px/1.3 var(--font);letter-spacing:.075em;text-transform:uppercase;color:#bce9df;}
+.ocean-page .storm-ticker-window{display:block;height:2.6em;overflow:hidden;min-width:0;width:clamp(170px,31vw,300px);max-width:100%;font:600 clamp(13px,1.25vw,16px)/1.3 var(--font);}
+.ocean-page .storm-ticker-track{display:flex;flex-direction:column;transform:translateY(0);}
+.ocean-page .storm-ticker-line{display:flex;align-items:center;flex:0 0 2.6em;height:2.6em;white-space:normal;overflow-wrap:anywhere;}
+.ocean-page .hero-storm-notice.has-event .storm-ticker-track{animation:raalhu-storm-ticker 12s cubic-bezier(.3,.7,.3,1) infinite;}
+.ocean-page .hero-storm-notice.is-paused .storm-ticker-track,.ocean-page .hero-storm-notice:hover .storm-ticker-track,.ocean-page .hero-storm-notice:focus-within .storm-ticker-track{animation-play-state:paused;}
+.ocean-page .hero-storm-notice.is-paused .storm-ticker-track{animation:none;transform:none;}
+@keyframes raalhu-storm-ticker{0%,39%{transform:translateY(0)}45%,82%{transform:translateY(-2.6em)}88%,100%{transform:translateY(-5.2em)}}
+.ocean-page .storm-notice-arrow,.ocean-page .storm-ticker-toggle svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.ocean-page .storm-ticker-toggle{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:#c4ded9;cursor:pointer;touch-action:manipulation;}
+.ocean-page .storm-ticker-toggle[hidden]{display:none!important;}.ocean-page .storm-ticker-toggle:hover,.ocean-page .hero-storm-entry:hover{color:#fff;}.ocean-page .hero-storm-entry:focus-visible,.ocean-page .storm-ticker-toggle:focus-visible{outline:2px solid #bce9df;outline-offset:1px;}
+@media(max-width:600px){.ocean-page .hero-storm-entry{gap:8px;padding:8px 10px;}.ocean-page .storm-ticker-window{width:clamp(130px,48vw,245px);font-size:13px;}.ocean-page .storm-entry-kicker{font-size:9px;letter-spacing:.035em;}.ocean-page .hero-storm-notice{margin-bottom:18px;}.ocean-page .storm-ticker-toggle{flex-basis:44px;}.ocean-page .storm-notice-arrow{width:15px;height:15px;}}
+@media(prefers-reduced-motion:reduce){.ocean-page .hero-storm-notice .storm-ticker-track{animation:none!important;transform:none!important;}.ocean-page .storm-ticker-toggle{display:none!important;}}
+/* Equal-height map and insights: the canvas fills available space instead of leaving an empty area. */
+#app{height:auto!important;grid-template-rows:auto auto auto auto;}
+@media(min-width:1101px){
+ #app{grid-template-columns:minmax(0,1fr) minmax(295px,32%);grid-template-areas:'header header' 'map insights' 'timeline timeline' 'daily daily';align-items:start;}
+ #app>.stage{display:flex;flex-direction:column;align-self:stretch;height:auto!important;min-height:0;min-width:0;}
+ #app .stage>.map-toolbar,#app .stage>.legend-strip{flex:0 0 auto;}
+ #app .stage>.mapwrap{flex:1 0 var(--map-height);height:auto!important;min-height:var(--map-height);width:100%;}
+ #app>.panel{align-self:stretch;min-height:0;height:auto!important;max-height:none!important;overflow:visible!important;}
+ #app .panel .pane[data-tab="places"]{max-height:700px;overflow:auto;overscroll-behavior:auto;}
+ #app:has(>#dailyPanel[hidden]){grid-template-areas:'header header' 'map insights' 'timeline timeline';grid-template-rows:auto auto auto;}
+}
+@media(max-width:1100px){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-areas:'header' 'map' 'timeline' 'insights' 'daily';grid-template-rows:auto auto auto auto auto;}
+ #app>.stage{align-self:start;display:block;height:auto!important;}
+ #app .stage>.mapwrap{height:var(--map-height);min-height:0;}
+ #app>.panel{align-self:start;max-height:none!important;height:auto!important;overflow:visible!important;}
+ #app .panel .pane{max-height:none;overflow:visible;}
+ #app:has(>#dailyPanel[hidden]){grid-template-areas:'header' 'map' 'timeline' 'insights';grid-template-rows:auto auto auto auto;}
+}
+</style>
+<style id="storm-watch-v15">
+.ocean-page .storm-watch{display:flex;width:100%;min-width:0;background:#101b29;color:#fff;border-block:1px solid #41505c;min-height:54px;overflow:hidden;}
+.storm-watch-link{display:flex;flex:1;align-items:stretch;min-width:0;color:inherit;text-decoration:none;}
+.storm-watch-label{display:flex;align-items:center;justify-content:center;flex:none;padding:12px clamp(12px,2.3vw,32px);background:#f3ca43;color:#17212a;white-space:nowrap;font:750 clamp(11px,1.4vw,19px)/1.25 var(--font);letter-spacing:.035em;}
+.storm-watch-window{position:relative;display:flex;align-items:center;min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);}
+.storm-watch-track{display:flex;flex:none;width:max-content;align-items:center;animation:watch-scroll var(--watch-duration,22s) linear infinite;will-change:transform;}
+.storm-watch-message{display:block;flex:none;padding-inline:28px 80px;white-space:nowrap;font:600 clamp(12px,1.3vw,17px)/1.45 var(--font);letter-spacing:.025em;}
+.storm-watch-static{display:none;padding:10px 12px;font:600 13px/1.5 var(--font);}
+.storm-watch-arrow,.storm-watch-pause svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.storm-watch-arrow{align-self:center;flex:none;margin:0 12px;color:#f3ca43;}
+.storm-watch-pause{width:44px;min-width:44px;min-height:44px;display:grid;place-items:center;border:0;border-left:1px solid #41505c;background:transparent;color:#dce7ef;padding:0;}
+.storm-watch-link:hover,.storm-watch-pause:hover{background:#1c2a3a;color:#fff;}.storm-watch-link:focus-visible,.storm-watch-pause:focus-visible{outline:2px solid #f3ca43;outline-offset:-3px;}
+.storm-watch:hover .storm-watch-track,.storm-watch:focus-within .storm-watch-track{animation-play-state:paused;}
+.storm-watch.is-paused .storm-watch-track{display:none;}.storm-watch.is-paused .storm-watch-static{display:block;}.storm-watch.is-paused .storm-watch-window{mask-image:none;}
+@keyframes watch-scroll{to{transform:translateX(-50%);}}
+@media(max-width:600px){.ocean-page .storm-watch{min-height:48px;}.storm-watch-label{padding-inline:10px;font-size:11px;}.storm-watch-arrow{width:16px;margin-inline:6px;}.storm-watch-message{font-size:12px;padding-inline:16px 48px;}.storm-watch-pause{width:44px;min-width:44px;}.storm-watch-static{font-size:11px;}}
+@media(prefers-reduced-motion:reduce){.storm-watch-track{display:none;}.storm-watch-static{display:block;}.storm-watch-window{mask-image:none;}.storm-watch-pause{display:none;}}
+</style>
+<style id="raalhu-fullwidth-header-v21">
+/* Header only: release the shared content-width constraint without changing page content. */
+body .site-header > .site-header-inner.content-width {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+body .site-header > .site-header-inner > .header-wordmark {flex: 0 0 auto;}
+body .site-header > .site-header-inner > nav {margin-inline-start: auto; justify-content: flex-end; min-width: 0;}
+@media (max-width: 900px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width: 600px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
+    gap: 7px;
+  }
+}
+@media (max-width: 350px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)) !important;
+    gap: 5px;
+  }
+}
+</style>
+<style id="raalhu-institution-footer-v23">
+/* A single aligned footer row: brand and safety note / institutional marks / preferences. */
+.site-footer.compact-footer .footer-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"identity institutions privacy";align-items:center;gap:16px 24px;margin:0;}
+.site-footer.compact-footer .footer-identity{grid-area:identity;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
+.site-footer.compact-footer .footer-identity .footer-brand{display:inline-flex!important;align-items:center;min-height:0;margin:0;}
+.site-footer.compact-footer .footer-identity .footer-brand .raalhu-mark{width:82px;height:auto;}
+.site-footer.compact-footer .footer-identity .footer-note{margin:0;max-width:340px;font-size:11px;line-height:1.5;}
+.site-footer.compact-footer .footer-identity .footer-credits{margin:0;max-width:340px;}
+.site-footer.compact-footer .footer-identity .footer-credits summary{padding:0;font-size:11px;line-height:1.5;}
+.site-footer.compact-footer .footer-line>.footer-nav{grid-area:privacy;justify-self:end;justify-content:flex-end;min-width:0;margin:0;}
+.site-footer.compact-footer .footer-nav #raalhu-analytics-settings{font-size:11px;white-space:normal;text-align:right;}
+.site-footer.compact-footer .institution-logos{grid-area:institutions;justify-self:center;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;max-width:100%;padding:0;margin:0;background:none;border:0;box-sizing:border-box;}
+.site-footer.compact-footer .institution-logo{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:64px;height:54px;padding:4px 6px;margin:0;background:#fff;border:1px solid rgba(122,145,144,.20);border-radius:5px;overflow:hidden;color:#173b4a!important;text-decoration:none;transition:transform .2s ease,border-color .2s ease;}
+.site-footer.compact-footer .institution-logo--imperial{width:134px;}
+.site-footer.compact-footer .institution-logo--ndma{width:64px;}
+.site-footer.compact-footer .institution-logo:hover{transform:translateY(-2px);border-color:#80aaa4;}
+.site-footer.compact-footer .institution-logo:focus-visible{outline:2px solid #80aaa4;outline-offset:3px;}
+.site-footer.compact-footer .institution-logo img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;margin:0;max-width:100%;filter:none!important;opacity:1!important;}
+.site-footer.compact-footer .institution-fallback{display:none;font:600 10px/1.2 var(--font,system-ui);text-align:center;overflow-wrap:anywhere;}
+.site-footer.compact-footer .institution-logo img[hidden]{display:none!important;}
+.site-footer.compact-footer .institution-logo img[hidden]+.institution-fallback{display:block;}
+@media(max-width:860px){.site-footer.compact-footer .footer-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity privacy" "institutions institutions";gap:15px 12px;}.site-footer.compact-footer .footer-identity .footer-note{max-width:100%;}}
+@media(max-width:480px){.site-footer.compact-footer .footer-line{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "institutions" "privacy";justify-items:center;gap:12px;}.site-footer.compact-footer .footer-identity{align-items:center;text-align:center;}.site-footer.compact-footer .footer-identity .footer-credits{text-align:center;}.site-footer.compact-footer .footer-line>.footer-nav{justify-self:center;justify-content:center;}.site-footer.compact-footer .footer-nav #raalhu-analytics-settings{text-align:center;min-height:28px;}.site-footer.compact-footer .institution-logos{gap:8px;}.site-footer.compact-footer .institution-logo{width:58px;height:49px;}.site-footer.compact-footer .institution-logo--imperial{width:120px;}.site-footer.compact-footer .institution-logo--ndma{width:58px;}}
+@media(prefers-reduced-motion:reduce){.site-footer.compact-footer .institution-logo{transition:none;}.site-footer.compact-footer .institution-logo:hover{transform:none;}}
+</style>
+<style id="raalhu-fullwidth-footer-v24">
+/* Match the full-width header edge spacing; leave the rest of the page untouched. */
+body.ocean-page .site-footer.refined-footer.compact-footer,
+body.storm-page .site-footer.compact-footer {
+  box-sizing:border-box; width:100% !important; max-width:none !important; margin-inline:0 !important;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)) !important;
+}
+body .site-footer.compact-footer > .content-width,
+body .site-footer.compact-footer .footer-line {
+  box-sizing:border-box; width:100% !important; max-width:none !important; margin-inline:0 !important; padding-inline:0 !important;
+}
+body .site-footer.compact-footer .footer-identity .footer-note {max-width:480px;}
+@media (max-width:900px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width:600px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width:350px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+</style>
+<link rel="stylesheet" href="flow/site.css"><script defer src="flow/site.js"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="ocean-page fl-checks"><header id="flowNav"><a class="flbrand" href="index.html">Raalhu</a>
+<nav aria-label="Main navigation" id="flowLinks">
+<details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
+<a href="storm.html">Storm</a><a href="atholhu.html">Atholhu</a><a aria-current="page" href="checks.html">Checks</a><a href="about.html">About</a></nav>
+<button id="themeBtn" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><g class="flsun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path class="flmoon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg></button>
+<button id="flmenu" aria-controls="flowLinks" aria-expanded="false">Menu</button></header><main><div class="flheading"><small>Model validation</small><h1>Forecast checks</h1></div><nav class="flquick"><a href="#buoys">Buoy check</a><a href="#satellite">Satellite check</a></nav><section class="rx-buoys content-width" id="buoys" aria-labelledby="buoy-title">
+  <div class="rx-head">
+    <p class="rx-kicker">Forecast check</p>
+    <h2 id="buoy-title">How close was the forecast?</h2>
+    <p class="rx-lede">Grey dots are the wave height a buoy measured. The line is the forecast for that same day, taken from the run made for that day. Pick a day to see how it did.</p>
+  </div>
+  <div class="rx-buoy-list" id="buoyGrid"><p class="rx-empty">Loading the buoy comparison…</p></div>
+  <p class="rx-foot" id="buoyUpdated"></p>
+</section>
+<section class="rx-sat content-width" id="satellite" aria-labelledby="sat-title">
+  <div class="rx-head">
+    <p class="rx-kicker">Forecast check</p>
+    <h2 id="sat-title">Seen from space</h2>
+    <p class="rx-lede">Satellites carrying radar altimeters measure the wave height straight below them as they cross the Maldives, several times a day. For every pass we take the forecast at the same places and time, from the run that was current then, and show both, good or bad.</p>
+  </div>
+  <div class="sx-card" id="satCard"><p class="rx-empty">Loading the satellite check…</p></div>
+  <p class="rx-foot" id="satUpdated"></p>
+</section>
+</main><footer id="flfoot"><div class="flrow"><div><a class="flbrand" href="index.html">Raalhu</a><p>Maldives Experimental Wave Forecast System</p><p>Research use only. Do not use for navigation or safety decisions.</p></div>
+<div><b>Explore</b><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a><a href="storm.html">Storm</a><a href="atholhu.html">Atholhu</a></div>
+<div><b>Research</b><a href="checks.html#buoys">Buoy check</a><a href="checks.html#satellite">Satellite check</a><a href="about.html">About</a><a href="about.html#disclaimer">Disclaimer</a></div>
+<div><b>Official warnings</b><a href="https://www.meteorology.gov.mv/">Maldives Meteorological Service ↗</a><a href="https://ndma.gov.mv/">NDMA ↗</a></div></div>
+<div class="flend"><div class="institution-logos" role="group" aria-label="Institutional references"><a class="institution-logo institution-logo--mnu" href="https://mnu.edu.mv/" target="_blank" rel="noopener noreferrer" aria-label="The Maldives National University"><img src="flow/mnu.png" alt="The Maldives National University" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">The Maldives National University</span></a><a class="institution-logo institution-logo--imperial" href="https://www.imperial.ac.uk/" target="_blank" rel="noopener noreferrer" aria-label="Imperial College London"><img src="flow/imperial.png" alt="Imperial College London" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">Imperial College London</span></a><a class="institution-logo institution-logo--ndma" href="https://ndma.gov.mv/en/logo-and-slogan" target="_blank" rel="noopener noreferrer" aria-label="National Disaster Management Authority"><img src="flow/ndma.png" alt="National Disaster Management Authority" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">National Disaster Management Authority</span></a></div><nav class="footer-nav" aria-label="Privacy preferences"></nav><a href="#flowTop">Back to top ↑</a></div></footer><script src="js/raalhu-sections.js?v=3"></script>
+<script src="js/raalhu-sat.js?v=1"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "df9f7934b2b841af8f23d47ba005a438"}'></script><!-- End Cloudflare Web Analytics -->
+
+</body></html>

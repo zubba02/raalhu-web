@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+(()=>{let t;try{t=localStorage.getItem('raalhu-theme')}catch{}
+document.documentElement.dataset.theme=t==='light'?'light':'dark';
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atholhu · Raalhu</title>
+<meta name="description" content="Free wave, weather, sea temperature and satellite tools for the Maldives.">
+<meta property="og:title" content="atholhu. Your atoll, in forecasts and maps">
+<meta property="og:description" content="Waves, rain, coral heat stress, shorelines and the seabed in 3D for every Maldivian atoll. Free.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23061638'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='8' fill='%2319c3c9'/%3E%3Cellipse cx='16' cy='16' rx='6' ry='4.5' fill='%23b8fff2'/%3E%3C/svg%3E">
+
+
+
+<script type="importmap">{ "imports": { "three": "./flow/vendor/three-three.module.js", "three/addons/controls/OrbitControls.js": "./flow/vendor/three-OrbitControls.js" } }</script>
+<style>
+:root{
+ --abyss:#061638;--deep:#0a2a63;--reef:#1479d4;--lagoon:#19c3c9;--shallow:#b8fff2;--sand:#f6e7c1;
+ --paper:#f2f7fc;--panel:#fff;--ink:#0b1c3a;--ink2:#46597b;--ink3:#7b8ba6;--line:#dbe4f0;--link:#1565d8;
+ --c-wave:#1e7bff;--c-storm:#7b4dff;--c-rain:#00a9cc;--c-heat:#ff3d6e;--c-shore:#f2a20c;--c-depth:#10b99a;--c-sea:#3f51e8;--c-green:#3fae49;--c-sun:#f5c400;
+ --font:'DM Sans',system-ui,-apple-system,"Segoe UI",sans-serif;
+ --headfont:'Manrope','DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 15.5px/1.55 var(--font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+a{color:var(--link);text-underline-offset:2px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:3px solid var(--lagoon);outline-offset:2px}
+
+/* bar */
+.bar{position:absolute;top:0;left:0;right:0;z-index:20;color:#e6f0ff}
+.bar .wrap{display:flex;align-items:center;gap:20px;min-height:66px;flex-wrap:wrap}
+.brand{color:#fff;text-decoration:none;font:800 25px/1 var(--headfont);letter-spacing:-.07em}
+.brand i{font-style:normal;color:var(--lagoon)}
+.bar nav{margin-left:auto;display:flex;gap:22px;font-size:14px}
+.bar nav a{color:#c7d8f2;text-decoration:none}
+.bar nav a:hover{color:#fff;text-decoration:underline}
+
+/* hero with live 3D atoll */
+.hero{position:relative;min-height:min(820px,100vh);background:radial-gradient(90% 80% at 72% 45%,#0e3f8a 0%,#08245a 45%,#041030 100%);color:#e6f0ff;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#scene:active{cursor:grabbing}
+.hero-in{position:relative;z-index:2;pointer-events:none;padding-top:120px;padding-bottom:40px;min-height:min(820px,100vh);display:flex;flex-direction:column}
+.hero-in > *{pointer-events:auto}
+.hero-copy{max-width:540px}
+.hero h1{font:800 clamp(34px,4.6vw,58px)/1.02 var(--headfont);letter-spacing:-.045em;color:#fff;margin-bottom:16px;text-shadow:0 2px 24px rgba(4,16,48,.6)}
+.hero h1 span{background:linear-gradient(90deg,#b8fff2,#19c3c9 50%,#5aa8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lede{font-size:17px;color:#c7d8f2;max-width:46ch;margin-bottom:22px;text-shadow:0 1px 12px rgba(4,16,48,.7)}
+
+.search{position:relative;max-width:520px}
+.search label{display:block;font-size:13px;font-weight:600;color:#9fd8ff;margin-bottom:7px;letter-spacing:.01em}
+.search input{width:100%;height:56px;border-radius:14px;border:2px solid rgba(184,255,242,.35);background:rgba(4,16,48,.72);backdrop-filter:blur(6px);color:#fff;padding:0 18px 0 50px;font-size:17px}
+.search input::placeholder{color:#8fa6c8}
+.search input:focus{outline:none;border-color:var(--lagoon);background:rgba(4,16,48,.88)}
+.search svg{position:absolute;left:17px;top:44px;width:20px;height:20px;fill:none;stroke:#b8fff2;stroke-width:2.2;stroke-linecap:round}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 18px 40px rgba(4,16,48,.35);overflow:hidden;z-index:30;max-height:320px;overflow-y:auto}
+.sugg button{display:flex;width:100%;justify-content:space-between;gap:12px;border:0;background:none;padding:11px 16px;text-align:left;font-size:15px}
+.sugg button small{color:var(--ink3)}
+.sugg button[aria-selected="true"],.sugg button:hover{background:#e8f6fb}
+.tries{margin-top:10px;font-size:13.5px;color:#9fb3d3}
+.tries button{border:0;background:none;color:#d6f6ff;text-decoration:underline;text-underline-offset:2px;padding:0 3px}
+
+.hero-foot{margin-top:auto;padding-top:34px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px}
+.fly{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#9fb3d3}
+.fly button{border:1px solid rgba(184,255,242,.3);background:rgba(4,16,48,.6);color:#e6f0ff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.fly button[aria-pressed="true"]{background:var(--lagoon);border-color:var(--lagoon);color:#03263a}
+.fly select{border:1px solid rgba(184,255,242,.3);background:rgba(4,16,48,.6);color:#e6f0ff;border-radius:999px;padding:6px 10px;font-size:13px}
+.scene-cap{font-size:12.5px;color:#b9c9e2;text-align:right;max-width:380px;background:rgba(4,16,48,.72);backdrop-filter:blur(6px);padding:10px 14px;border-radius:12px}
+.scene-cap b{color:#fff}
+.scene-cap a{color:#b8fff2}
+.ramp{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:7px 0 3px;width:220px;margin-left:auto}
+.ramp i{flex:1}
+.ramp-l{display:flex;justify-content:space-between;width:220px;margin-left:auto;font-size:11px}
+#loading{position:absolute;right:24px;top:84px;z-index:3;font-size:12.5px;color:#b8fff2;background:rgba(4,16,48,.6);padding:5px 10px;border-radius:999px}
+
+/* island result */
+#island{display:none;background:linear-gradient(180deg,#041030,#08245a);color:#e6f0ff;padding:34px 0 40px}
+#island.on{display:block}
+.is-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 18px;margin-bottom:18px}
+.is-head h2{font:800 32px/1.1 var(--headfont);letter-spacing:-.035em;color:#fff}
+.is-head span{color:#9fb3d3}
+.is-head button{margin-left:auto;border:1px solid rgba(184,255,242,.35);background:none;color:#d6f6ff;border-radius:999px;padding:6px 14px;font-size:13px}
+/* island snapshot */
+.snap{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-bottom:26px}
+.sn{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px 14px;color:#fff;background:var(--g);min-height:150px;display:flex;flex-direction:column;text-decoration:none}
+.sn:after{content:'';position:absolute;inset:0;background:radial-gradient(110% 80% at 100% 0%,rgba(255,255,255,.2),transparent 55%);pointer-events:none}
+a.sn:hover{filter:brightness(1.07)}
+.sn small{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85;position:relative;z-index:1}
+.sn .big{font:800 44px/1 var(--headfont);letter-spacing:-.04em;margin:8px 0 2px;position:relative;z-index:1;display:flex;align-items:baseline;gap:6px}
+.sn .big u{text-decoration:none;font-size:17px;font-weight:700;opacity:.85;letter-spacing:0}
+.sn .sub{font-size:13.5px;color:#fff;opacity:.92;position:relative;z-index:1;max-width:none;margin:0}
+.sn .sub b{font-weight:700}
+.sn svg.spark{position:relative;z-index:1;margin-top:auto;width:100%;height:46px;display:block}
+.sn .src{position:relative;z-index:1;font-size:11px;opacity:.7;margin-top:6px}
+.sn .arrow{display:inline-block;width:26px;height:26px;margin-left:4px;vertical-align:-4px}
+.sn.load .big{opacity:.4}
+.sn.w6{grid-column:span 6}.sn.w4{grid-column:span 4}.sn.w3{grid-column:span 3}
+.sn .pitches{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto;position:relative;z-index:1}
+.sn .pitches i{width:9px;height:6px;border-radius:1px;background:rgba(255,255,255,.75)}
+.sn .pitches i.part{background:rgba(255,255,255,.35)}
+.lvlchip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.22)}
+.is-sub{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9fb3d3;margin:0 0 10px}
+@media (max-width:1000px){.snap .sn{grid-column:span 6!important}}
+@media (max-width:560px){.snap{grid-template-columns:1fr}.snap .sn{grid-column:auto!important}.sn .big{font-size:38px}}
+.is-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.is-card{display:block;text-decoration:none;color:#e6f0ff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-left:5px solid var(--c);border-radius:12px;padding:15px 16px}
+a.is-card:hover,button.is-card:hover{background:rgba(255,255,255,.11)}
+button.is-card{width:100%;text-align:left;font:inherit;cursor:pointer}
+.is-card small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c);filter:brightness(1.35);margin-bottom:4px}
+.is-card b{display:block;font:700 17px/1.25 var(--headfont);color:#fff;margin-bottom:4px}
+.is-card p{font-size:14px;color:#b9c9e2}
+.is-card .go{display:inline-block;margin-top:8px;font-weight:700;font-size:13.5px;color:#fff}
+.is-card.soon{opacity:.7;border-left-style:dashed}
+.lvl{display:inline-block;padding:0 6px;border-radius:3px;font-size:12.5px;font-weight:700}
+
+/* questions */
+section{padding:64px 0 10px}
+.eyeq{font:800 clamp(28px,3.4vw,42px)/1.08 var(--headfont);letter-spacing:-.04em;margin-bottom:10px}
+.sub{color:var(--ink2);max-width:62ch;margin-bottom:22px;font-size:16px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:24px}
+.who > span{font-weight:600;margin-right:4px}
+.who button{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--ink2)}
+.who button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.q{position:relative;display:flex;flex-direction:column;min-height:210px;text-decoration:none;color:#fff;border-radius:18px;padding:20px 20px 18px;background:var(--c);overflow:hidden;transition:opacity .25s,transform .25s}
+.q:after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.28),transparent 55%);pointer-events:none}
+.q .art{position:absolute;right:-10px;bottom:-12px;width:150px;height:110px;opacity:.28}
+.q .art *{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.q small{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.85}
+.q b{display:block;font:800 22px/1.15 var(--headfont);letter-spacing:-.025em;margin:8px 0 8px;max-width:15ch}
+.q p{font-size:14px;opacity:.92;max-width:28ch}
+.q .go{margin-top:auto;padding-top:14px;font-weight:700;font-size:14px;position:relative;z-index:1}
+.q.soon{background:var(--panel);color:var(--ink);border:2px dashed var(--c)}
+.q.soon:after{display:none}
+.q.soon small{color:var(--c);opacity:1}
+.q.soon .art *{stroke:var(--c)}
+.q.soon .go{color:var(--ink3)}
+.q.dim{opacity:.32}
+.q .any{display:inline-block;white-space:nowrap;margin-top:3px;font-style:normal;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 7px;margin-left:4px;letter-spacing:.04em}
+.q.soon .any{background:var(--paper)}
+a.q:hover{transform:translateY(-3px)}
+.q.dark-ink{color:#1d1600}
+.q.dark-ink .art *{stroke:#1d1600}
+
+/* works anywhere */
+.world{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center;background:linear-gradient(120deg,#e6fbf6,#e8f0ff 60%,#fdf2e3);border:1px solid var(--line);border-radius:22px;padding:34px}
+.world .sub{margin-bottom:0}
+.wlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wlist a{display:block;background:#fff;border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink);border-left:5px solid var(--c)}
+.wlist a:hover{box-shadow:0 6px 18px rgba(11,28,58,.1)}
+.wlist b{display:block;font:800 16px/1.2 var(--headfont);letter-spacing:-.04em;color:var(--c);filter:brightness(.85);word-break:break-word}
+.wlist span{font-size:13.5px;color:var(--ink2)}
+@media (max-width:900px){.world{grid-template-columns:1fr;padding:24px}.wlist{grid-template-columns:1fr}}
+/* live */
+.live{background:var(--abyss);color:#e6f0ff;margin-top:70px;padding:60px 0}
+.live .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
+.live .eyeq{color:#fff}
+.live .sub{color:#b9c9e2}
+.tiles3{display:grid;grid-template-columns:1fr;gap:10px;max-width:620px}
+.lt{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);text-decoration:none;color:inherit}
+.lt:hover{background:rgba(255,255,255,.09)}
+.lt i{width:52px;height:52px;border-radius:12px;background:var(--c);display:grid;place-items:center;font:800 13px var(--headfont);color:#fff;letter-spacing:-.03em}
+.lt b{display:block;color:#fff;font-weight:700}
+.lt span{font-size:14px;color:#b9c9e2}
+.key{margin-top:22px;font-size:12.5px;color:#9fb3d3}
+.key span{display:inline-flex;align-items:center;gap:6px;margin:0 12px 6px 0;color:#c9d7ec}
+.key i{display:inline-block;width:10px;height:10px}
+figure.map{margin:0}
+.map svg{display:block;width:100%;height:auto;max-height:800px}
+.map .isl{fill:none;stroke:#d8e6ff;stroke-linecap:round}
+.map .ab{fill:transparent;stroke:transparent;cursor:pointer}
+.map .ab.on{fill:rgba(25,195,201,.1);stroke:#19c3c9;stroke-dasharray:3 2}
+.map .lead{stroke:#24406e;stroke-width:.8}
+.map .lab{font:500 12px var(--font);fill:#b9c9e2;cursor:pointer}
+.map .lab.on{fill:#fff;font-weight:700}
+.map .sq{stroke:#061638;stroke-width:.6}
+.map .wm{fill:none;stroke:#19c3c9;stroke-width:1.4}
+.map .pin{fill:#ff3d6e;stroke:#fff;stroke-width:1.5}
+.map figcaption{font-size:12.5px;color:#9fb3d3;margin-top:10px;min-height:3em}
+.map figcaption b{color:#fff}
+
+/* researchers */
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.rbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;border-top:5px solid var(--c)}
+.rbox h3{font:700 18px/1.25 var(--headfont);margin-bottom:10px}
+.rbox p,.rbox li{font-size:14.5px;color:var(--ink2)}
+.rbox ul{padding-left:18px}
+.rbox li+li{margin-top:5px}
+table.ds{width:100%;border-collapse:collapse;font-size:13.5px}
+table.ds td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+table.ds td:first-child{font-weight:600;color:var(--ink);width:38%;padding-right:10px}
+.ref{font-size:14px;color:var(--ink2);margin-bottom:12px}
+.copy{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--ink2);margin-top:6px}
+.copy.ok{background:#dff7ee;border-color:#9fe0c4;color:#11603f}
+
+/* updates */
+ul.log{list-style:none;padding:0;max-width:780px}
+ul.log li{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+ul.log time{color:var(--ink3);font-size:14px}
+ul.log b{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+
+/* I-Hex dialog */
+dialog#ihex{margin:auto;max-width:600px;width:calc(100% - 32px);border:0;border-radius:20px;padding:0;color:var(--ink);box-shadow:0 30px 80px rgba(4,16,48,.5)}
+dialog#ihex::backdrop{background:rgba(4,16,48,.6);backdrop-filter:blur(3px)}
+dialog#ihex form{padding:28px 30px 24px;background:linear-gradient(180deg,#e6fbf6 0,#fff 130px)}
+dialog#ihex .kick{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0f8f86;margin-bottom:6px}
+dialog#ihex h2{font:800 26px/1.15 var(--headfont);letter-spacing:-.03em;margin-bottom:12px}
+dialog#ihex p{font-size:15px;color:var(--ink2);margin-bottom:10px}
+dialog#ihex dl{display:grid;grid-template-columns:100px 1fr;gap:8px 14px;font-size:14px;margin:12px 0 18px;padding:14px 16px;background:var(--paper);border-radius:12px}
+dialog#ihex dt{font-weight:700}
+dialog#ihex dd{margin:0;color:var(--ink2)}
+.dlg-btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end}
+.dlg-btns a{font-weight:600;font-size:14px}
+.dlg-btns button{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:11px 18px;font-weight:700}
+.linkish{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;text-underline-offset:2px;font:inherit;cursor:pointer}
+footer .linkish{color:#9fd8ff}
+@media (max-width:520px){dialog#ihex dl{grid-template-columns:1fr;gap:2px}dialog#ihex dt{margin-top:6px}}
+/* footer, logos as on raalhu storm */
+footer{margin-top:70px;background:var(--abyss);color:#a6b6cf;font-size:13.5px;padding:30px 0 38px}
+footer a{color:#9fd8ff}
+footer b{color:#fff}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 30px;align-items:center}
+.foot p+p{margin-top:8px;color:#8296b6}
+.institution-logos{display:flex;align-items:center;gap:10px}
+.institution-logo{display:flex;align-items:center;justify-content:center;flex:none;width:64px;height:54px;padding:4px 6px;background:#fff;border-radius:5px;overflow:hidden;color:#0b1d38;text-decoration:none;font-size:9px;line-height:1.15;text-align:center;font-weight:600}
+.institution-logo--imperial{width:134px}
+.institution-logo img{display:block;width:100%;height:100%;object-fit:contain}
+.institution-logo img[hidden]{display:none}
+.institution-fallback{display:none}
+.institution-logo img[hidden]+.institution-fallback{display:block}
+
+@media (max-width:900px){
+ .live .wrap{grid-template-columns:1fr}
+ figure.map{max-width:400px}
+ .foot{grid-template-columns:1fr}
+ .hero-in{padding-top:96px}
+ .hero-copy{background:linear-gradient(180deg,rgba(4,16,48,.82),rgba(4,16,48,.6));border-radius:16px;padding:16px;margin:0 -12px}
+ .scene-cap,.ramp,.ramp-l{text-align:left;margin-left:0}
+}
+@media (max-width:600px){
+ .bar nav{display:none}
+ .hero{min-height:760px}
+ .hero h1{font-size:36px}
+ ul.log li{grid-template-columns:1fr;gap:0}
+ .institution-logo{width:58px;height:49px}.institution-logo--imperial{width:120px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.q{transition:none}}
+</style>
+<link rel="stylesheet" href="flow/site.css"><script defer src="flow/site.js"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="island-page fl-atholhu"><header id="flowNav"><a class="flbrand" href="index.html">Raalhu</a>
+<nav aria-label="Main navigation" id="flowLinks">
+<details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
+<a href="storm.html">Storm</a><a aria-current="page" href="atholhu.html">Atholhu</a><a href="checks.html">Checks</a><a href="about.html">About</a></nav>
+<button id="themeBtn" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><g class="flsun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path class="flmoon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg></button>
+<button id="flmenu" aria-controls="flowLinks" aria-expanded="false">Menu</button></header><div class="hero" id="top">
+ <canvas id="scene" aria-label="3D model of the seabed around a Maldivian atoll. Drag to turn it, scroll to zoom."></canvas>
+ <div id="loading" hidden>Loading seabed…</div>
+ <div class="wrap hero-in">
+  <div class="hero-copy">
+   <small>Atholhu</small><h1>Your atoll, <span>above and below the water</span></h1>
+   <p class="lede">Waves, rain, coral heat, shorelines and the seabed for every island in the Maldives. Free to use.</p>
+   <div class="search">
+    <label for="isl">Start with your island</label>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
+    <input id="isl" type="text" autocomplete="off" placeholder="Type an island, e.g. Fonadhoo" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+    <div class="sugg" id="sugg" role="listbox" hidden></div>
+   </div>
+   <p class="tries">Try <button data-try="Malé">Malé</button>, <button data-try="Fonadhoo">Fonadhoo</button>, <button data-try="Fuvahmulah">Fuvahmulah</button> or <button data-try="Hithadhoo|S">Hithadhoo</button></p>
+  </div>
+
+  <div class="hero-foot">
+   <div class="fly" role="group" aria-label="Show an atoll in 3D">
+    <span>Fly to</span>
+    <button data-atoll="L" aria-pressed="true">Laamu</button>
+    <button data-atoll="K">Malé Atoll</button>
+    <button data-atoll="B">Baa</button>
+    <button data-atoll="S">Addu</button>
+    <button data-atoll="Gn">Fuvahmulah</button>
+    <label class="vh" for="anyAtoll">Any atoll</label>
+    <select id="anyAtoll"><option value="">Any atoll…</option></select>
+   </div>
+   <div class="scene-cap">
+    <b id="capName">Laamu Atoll</b> in 3D from 10 m satellite-derived bathymetry, depths exaggerated. Drag to turn, scroll to zoom. <a href="https://zubba02.github.io/funmin-web/">Explore it properly in funmin.</a>
+    <div class="ramp" aria-hidden="true"><i style="background:#f6e7c1"></i><i style="background:#b8fff2"></i><i style="background:#4fe0d4"></i><i style="background:#19b2c8"></i><i style="background:#1479d4"></i><i style="background:#0d4ea0"></i><i style="background:#0a2f6e"></i><i style="background:#061a40"></i></div>
+    <div class="ramp-l"><span>reef top</span><span>lagoon</span><span>2,000 m+</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<section id="island" aria-live="polite">
+ <div class="wrap">
+  <div class="is-head"><h2 id="isName"></h2><span id="isWhere"></span><button id="isClose">Clear</button></div>
+  <div class="snap" id="isSnap"></div>
+  <h3 class="is-sub">Explore related tools · ↗ opens a partner site</h3>
+  <div class="is-grid" id="isGrid"></div>
+ </div>
+</section>
+
+<section id="ask">
+ <div class="wrap">
+  <h2 class="eyeq">What do you want to find out?</h2>
+  <p class="sub">Pick a question and we'll take you to the right tool. Tell us who you are and the most useful ones come first.</p>
+  <div class="who" role="group" aria-label="Who are you?">
+   <span>I'm…</span>
+   <button data-who="all" aria-pressed="true">just curious</button>
+   <button data-who="sea">a fisher or boat crew</button>
+   <button data-who="reef">a diver or at a resort</button>
+   <button data-who="council">on an island council</button>
+   <button data-who="research">a student or researcher</button>
+  </div>
+  <div class="qs" id="qs"></div>
+ </div>
+</section>
+
+<section id="anywhere">
+ <div class="wrap">
+  <div class="world">
+   <div>
+    <h2 class="eyeq">Not just the Maldives</h2>
+    <p class="sub">Several tools work for any island, coast or place on Earth. Researchers in Sri Lanka, Lakshadweep, Chagos, the Pacific or anywhere else can use them as they are, for free.</p>
+   </div>
+   <div class="wlist">
+    <a href="https://zubba02.github.io/vodun-web/" style="--c:var(--c-shore)"><b>vodun.</b><span>Shoreline change for any island or coast, from Sentinel-2 and Landsat</span></a>
+    <a href="https://zubba02.github.io/fehikan-web/" style="--c:var(--c-green)"><b>fehikan.</b><span>Vegetation cover for any island, year by year</span></a>
+    <a href="https://zubba02.github.io/kureege_moosun-web/" style="--c:#c0352b"><b>kureege_moosun.</b><span>Climate since 1940 at any point you click</span></a>
+    <a href="https://zubba02.github.io/musthaqbalge_moosun-web/" style="--c:#be185d"><b>musthaqbalge_moosun.</b><span>Climate projections to 2050 at any point you click</span></a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div class="live" id="live">
+ <div class="wrap">
+  <div>
+   <h2 class="eyeq">Right now across the Maldives</h2>
+   <p class="sub">Read live from each tool when you open this page.</p>
+   <div class="tiles3">
+    <a class="lt" href="forecast.html" style="--c:var(--c-wave)"><i>raalhu</i><span><b>Waves</b><span id="tWaves">Daily SWAN forecast for the whole Maldives.</span></span></a>
+    <a class="lt" href="https://zubba02.github.io/hoonu-web/" style="--c:var(--c-heat)"><i>hoonu</i><span><b>Coral heat stress</b><span id="tSst">Bleaching alert level for every atoll.</span></span></a>
+    <a class="lt" href="https://zubba02.github.io/vai-web/" style="--c:var(--c-rain)"><i>vai</i><span><b>Rain, wind and haze</b><span>ECMWF-IFS 9km res 48-hour forecast, refreshed twice a day.</span></span></a>
+   </div>
+   <div class="key">Map colours, coral heat stress (NOAA Coral Reef Watch):<br>
+    <span><i style="background:#d6eedf"></i>No stress</span><span><i style="background:#fff0a6"></i>Watch</span><span><i style="background:#ffc56b"></i>Warning</span><span><i style="background:#ef7440"></i>Alert 1</span><span><i style="background:#c4231b"></i>Alert 2</span>
+   </div>
+  </div>
+  <figure class="map">
+   <svg id="map" viewBox="0 0 330 860" role="img" aria-label="Map of the Maldives with each atoll's coral heat-stress level"></svg>
+   <figcaption id="cap">Every dot is an island. Point at an atoll for its heat stress; click to see it in 3D.</figcaption>
+  </figure>
+ </div>
+</div>
+
+<section id="research">
+ <div class="wrap">
+  <h2 class="eyeq">For researchers and students</h2>
+  <p class="sub">The data behind the tools, how it was made, and how to cite it. Everything is open; if you use it in a paper, thesis or class, we'd like to hear about it.</p>
+  <div class="res">
+   <div class="rbox" style="--c:var(--c-depth)">
+    <h3>Datasets</h3>
+    <table class="ds">
+     <tr><td>Bathymetry</td><td>Satellite-derived, ~10.8 m, MSL, EPSG:4326, whole Maldives</td></tr>
+     <tr><td>Waves</td><td>SWAN: all-Maldives grid, atoll nests and a reef-resolving Laamu mesh; GFS-Wave boundaries; daily since Oct 2026</td></tr>
+     <tr><td>Sea temperature</td><td>NOAA CoralTemp 5 km, 1985 to now; DHW and alert levels</td></tr>
+     <tr><td>Rain, wind, haze</td><td>ECMWF IFS 9 km, 48 h; CAMS particulates</td></tr>
+     <tr><td>Shorelines</td><td>Sentinel-2 10 m since 2017, Landsat 30 m since 1990</td></tr>
+     <tr><td>Sea level</td><td>IPCC AR6 projections for the Maldives, with extreme-water-level return periods</td></tr>
+     <tr><td>Climate</td><td>ERA5 since 1940; CMIP6 high-resolution projections to 2050</td></tr>
+     <tr><td>Earthquakes</td><td>USGS catalogue; indicative tsunami travel times and heights</td></tr>
+     <tr><td>Night lights</td><td>NASA Black Marble VIIRS, monthly, per island</td></tr>
+    </table>
+   </div>
+   <div class="rbox" style="--c:var(--c-sea)">
+    <h3>Papers</h3>
+    <p class="ref">Rasheed, S., Warder, S. C., Plancherel, Y. and Piggott, M. D. (2021). An improved gridded bathymetric data set and tidal model for the Maldives archipelago. <i>Earth and Space Science</i>, 8(5). <a href="https://doi.org/10.1029/2020EA001207">doi:10.1029/2020EA001207</a><br><button class="copy" data-bib="rasheed2021">Copy BibTeX</button></p>
+    <p class="ref">Tsunami scenarios for the Maldives on high-resolution bathymetry. <i>Natural Hazards and Earth System Sciences</i>, 24, 737 (2024). <a href="https://doi.org/10.5194/nhess-24-737-2024">doi:10.5194/nhess-24-737-2024</a></p>
+    <p class="ref" style="font-size:13px">Wave forecast supported by NDMA and Imperial College London.</p>
+   </div>
+   <div class="rbox" style="--c:var(--c-wave)">
+    <h3>Data feeds and code</h3>
+    <ul>
+     <li><a href="https://zubba02.github.io/hoonu-web/warnings.json">Heat-stress levels by atoll</a> (JSON, daily)</li>
+     <li><a href="https://zubba02.github.io/vai-web/forecast_point.csv">Rain and wind point forecast</a> (CSV)</li>
+     <li><a href="https://github.com/zubba02/raalhu-web/tree/main/data">Wave forecast archive</a></li>
+     <li>Code: <a href="https://github.com/zubba02/raalhu-web">raalhu</a>, <a href="https://github.com/zubba02/vai-web">vai</a>, <a href="https://github.com/zubba02/hoonu-web">hoonu</a>, <a href="https://github.com/zubba02/vodun-web">vodun</a>, <a href="https://github.com/zubba02/funmin-web">funmin</a>, <a href="https://github.com/zubba02/rei_ali-web">rei_ali</a>, <a href="https://github.com/zubba02/fehikan-web">fehikan</a>, <a href="https://github.com/zubba02/lonugandu_ufulun-web">lonugandu_ufulun</a>, <a href="https://github.com/zubba02/kureege_moosun-web">kureege_moosun</a>, <a href="https://github.com/zubba02/musthaqbalge_moosun-web">musthaqbalge_moosun</a>, <a href="https://github.com/zubba02/gudun-web">gudun</a></li>
+    </ul>
+   </div>
+   <div class="rbox" style="--c:var(--c-shore)">
+    <h3>Help us check the models</h3>
+    <p>Do you have wave or tide records, beach profiles, drone surveys, or photos from a storm? We validate the forecasts against real observations, and every dataset helps. Students looking for a project are welcome too.</p>
+    <p style="margin-top:10px"><a href="mailto:shuaib.rasheed@mnu.edu.mv?subject=atholhu%20observations">Get in touch</a></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="updates">
+ <div class="wrap">
+  <h2 class="eyeq">Updates</h2>
+  <ul class="log">
+   <li><time datetime="2026-12-16">16 Dec 2026</time><span><b style="background:#0b1c3a">atholhu.</b>Pick an island for a live snapshot: its size, waves and overwash risk from raalhu., wind, rain and air quality from vai., and sea temperature from hoonu.</span></li>
+   <li><time datetime="2026-12-15">15 Dec 2026</time><span><b style="background:#0b1c3a">atholhu.</b>Every tool now shares one look and menu, and opens at your island from here. rei_ali night lights load by themselves, with nothing to upload.</span></li>
+   <li><time datetime="2026-12-14">14 Dec 2026</time><span><b style="background:var(--c-wave)">raalhu</b>Wave forecast extended to the whole Maldives, with detailed nests for 11 atolls.</span></li>
+   <li><time datetime="2026-12-12">12 Dec 2026</time><span><b style="background:var(--c-sea)">lonugandu_ufulun</b><b style="background:var(--c-green)">fehikan</b><b style="background:#c0352b">kureege_moosun</b><b style="background:#be185d">musthaqbalge_moosun</b><b style="background:#475569">gudun</b>Sea level, vegetation, past and future climate, and earthquake and tsunami tools made public.</span></li>
+   <li><time datetime="2026-12-12">12 Dec 2026</time><span><b style="background:#3b2f8f">rei_ali</b>Night lights of every island made public.</span></li>
+   <li><time datetime="2026-12-12">12 Dec 2026</time><span><b style="background:var(--c-depth)">funmin</b>Bathymetry explorer made public.</span></li>
+   <li><time datetime="2026-12-12">12 Dec 2026</time><span><b style="background:var(--c-shore)">vodun</b>Shoreline change explorer made public.</span></li>
+   <li><time datetime="2026-12-11">11 Dec 2026</time><span><b style="background:var(--c-storm)">storm</b>Final Kaani run with the observed track (IMD Advisory 20).</span></li>
+   <li><time datetime="2026-12-10">10 Dec 2026</time><span><b style="background:var(--c-storm)">storm</b>Kaani reruns as IMD bulletins 17, 20 and 22 moved the track.</span></li>
+   <li><time datetime="2026-12-09">9 Dec 2026</time><span><b style="background:var(--c-storm)">storm</b>Storm page opened for Cyclonic Storm Kaani.</span></li>
+   <li><time datetime="2026-11-26">26 Nov 2026</time><span><b style="background:var(--c-heat)">hoonu</b>Sea temperature site first published.</span></li>
+   <li><time datetime="2026-11-19">19 Nov 2026</time><span><b style="background:var(--c-rain)">vai</b>Rain and wind forecast first published.</span></li>
+   <li><time datetime="2026-10-13">13 Oct 2026</time><span><b style="background:var(--c-wave)">raalhu</b>First daily wave forecast for Laamu Atoll.</span></li>
+     <li><time datetime="2021">2021</time><span><b style="background:#0b1c3a">I-Hex</b>The <a href="https://i-hex.github.io/">I-Hex Island Health Explorer</a> launched on Google Earth Engine, where this work began. <button class="linkish" data-open-ihex>Who made it</button></span></li>
+  </ul>
+ </div>
+</section>
+
+<dialog id="ihex" aria-labelledby="ihexT">
+ <form method="dialog">
+  <p class="kick">Since 2021</p>
+  <h2 id="ihexT">atholhu. is the next chapter of I-Hex</h2>
+  <p>This work began in 2021 as the <a href="https://i-hex.github.io/" target="_blank" rel="noopener">I-Hex Island Health Explorer</a>, a free Google Earth Engine tool for island climate, geomorphology and ocean data across the central Indian Ocean. atholhu. rebuilds it as fast, free web tools that need no account, adds daily forecasts, and brings the seabed into 3D.</p>
+  <p>We thank everyone who built I-Hex:</p>
+  <dl>
+   <dt>Advisors</dt><dd>Dr Yves Plancherel, Prof. Matthew Piggott, Dr Phillippa J. Mason, Dr Emma Ransome</dd>
+   <dt>Developers</dt><dd>Shuaib Rasheed (lead), Ellyess Benmoufok, Hayley Firth, Ophélie Meuriot; Sequoia Trevorrow (reviewer)</dd>
+   <dt>Partners</dt><dd>Imperial College London and the Banyan Tree Foundation, with funding from Research England's Strategic Priorities Fund</dd>
+  </dl>
+  <div class="dlg-btns"><a href="https://i-hex.github.io/" target="_blank" rel="noopener">Visit the original I-Hex</a><button value="ok" autofocus>Explore atholhu.</button></div>
+ </form>
+</dialog>
+
+<div class="wrap flcredits">   <p><b>atholhu.</b> Contact <a href="mailto:shuaib.rasheed@mnu.edu.mv">shuaib.rasheed@mnu.edu.mv</a></p>
+   <p>Built on the <a href="https://i-hex.github.io/">I-Hex Island Health Explorer</a> (2021). <button class="linkish" data-open-ihex>Acknowledgements</button></p>
+   <p>Research products for guidance only, not for navigation or safety-critical use. For official warnings follow the <a href="https://www.meteorology.gov.mv/">Maldives Meteorological Service</a> and NDMA.</p>
+</div><nav class="flquick">   <a href="#ask">What can I do?</a>
+   <a href="#live">Right now</a>
+   <a href="#research">For researchers</a>
+   <a href="#updates">Updates</a>
+</nav><footer id="flfoot"><div class="flrow"><div><a class="flbrand" href="index.html">Raalhu</a><p>Maldives Experimental Wave Forecast System</p><p>Research use only. Do not use for navigation or safety decisions.</p></div>
+<div><b>Explore</b><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a><a href="storm.html">Storm</a><a href="atholhu.html">Atholhu</a></div>
+<div><b>Research</b><a href="checks.html#buoys">Buoy check</a><a href="checks.html#satellite">Satellite check</a><a href="about.html">About</a><a href="about.html#disclaimer">Disclaimer</a></div>
+<div><b>Official warnings</b><a href="https://www.meteorology.gov.mv/">Maldives Meteorological Service ↗</a><a href="https://ndma.gov.mv/">NDMA ↗</a></div></div>
+<div class="flend"><div class="institution-logos" role="group" aria-label="Institutional references"><a class="institution-logo institution-logo--mnu" href="https://mnu.edu.mv/" target="_blank" rel="noopener noreferrer" aria-label="The Maldives National University"><img src="flow/mnu.png" alt="The Maldives National University" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">The Maldives National University</span></a><a class="institution-logo institution-logo--imperial" href="https://www.imperial.ac.uk/" target="_blank" rel="noopener noreferrer" aria-label="Imperial College London"><img src="flow/imperial.png" alt="Imperial College London" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">Imperial College London</span></a><a class="institution-logo institution-logo--ndma" href="https://ndma.gov.mv/en/logo-and-slogan" target="_blank" rel="noopener noreferrer" aria-label="National Disaster Management Authority"><img src="flow/ndma.png" alt="National Disaster Management Authority" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">National Disaster Management Authority</span></a></div><nav class="footer-nav" aria-label="Privacy preferences"></nav><a href="#flowTop">Back to top ↑</a></div></footer>
+
+<script>
+/* ---------- shared data ---------- */
+const BASE = 'https://zubba02.github.io';
+const FUNMIN = BASE + '/funmin-web';
+const MAP = {"W":145,"H":848,"d1":"M37.4 225.3h0M46.3 221.0h0M59.9 42.1h0M81.6 150.6h0M77.6 133.7h0M40.5 31.5h0M94.0 358.8h0M95.9 353.2h0M77.6 155.8h0M102.4 545.3h0M106.2 436.3h0M34.5 235.1h0M95.1 314.3h0M86.1 457.8h0M86.2 336.8h0M109.9 307.5h0M117.1 302.9h0M60.5 219.3h0M51.0 186.2h0M52.6 208.4h0M94.8 330.3h0M68.9 524.9h0M98.4 725.0h0M83.8 730.3h0M89.9 376.5h0M17.5 387.9h0M94.1 358.0h0M57.1 732.3h0M47.4 447.4h0M86.0 147.2h0M89.1 167.0h0M72.2 115.7h0M47.6 718.1h0M75.4 157.4h0M100.7 319.7h0M103.4 317.2h0M112.2 194.3h0M51.1 210.7h0M50.2 210.6h0M125.5 399.8h0M102.7 396.5h0M104.2 720.9h0M45.2 27.2h0M80.6 154.5h0M32.1 479.7h0M39.9 30.1h0M92.9 151.3h0M81.2 573.2h0M58.3 827.4h0M82.5 156.3h0M107.5 281.3h0M89.0 295.6h0M103.8 399.1h0M43.5 186.4h0M59.7 138.4h0M60.3 735.6h0M23.2 323.9h0M84.8 317.2h0M27.1 23.6h0M31.7 174.8h0M45.0 36.7h0M84.1 311.0h0M115.4 289.3h0M83.2 314.1h0M47.1 475.7h0M45.8 197.5h0M34.0 215.1h0M93.2 346.8h0M102.2 702.8h0M59.8 735.0h0M66.5 703.7h0M94.5 359.1h0M28.8 185.7h0M63.7 212.7h0M77.7 518.9h0M56.6 703.0h0M107.7 210.8h0M111.4 209.8h0M52.3 129.6h0M97.1 321.1h0M114.6 202.8h0M40.6 192.7h0M41.8 176.0h0M30.4 184.6h0M91.6 468.1h0M42.4 381.3h0M67.7 673.9h0M60.2 735.3h0M104.7 312.5h0M97.7 725.4h0M78.5 152.3h0M92.3 690.6h0M49.4 470.1h0M73.3 498.6h0M91.8 467.6h0M82.4 148.2h0M50.2 533.9h0M95.8 205.8h0M48.0 533.6h0M106.5 458.9h0M44.2 188.8h0M90.5 471.5h0M27.9 323.0h0M42.7 454.1h0M87.7 296.7h0M41.7 238.0h0M71.9 670.8h0M114.6 288.9h0M86.9 307.6h0M94.1 351.3h0M21.7 395.7h0M32.8 456.4h0M67.9 125.9h0M31.9 238.4h0M88.3 333.1h0M59.8 830.0h0M66.7 699.8h0M53.2 730.1h0M82.1 167.2h0M92.9 466.0h0M44.7 186.1h0M92.6 185.0h0M45.8 450.3h0M85.0 291.2h0M92.1 724.3h0M18.0 382.9h0M90.7 342.5h0M91.0 319.6h0M82.5 732.0h0M38.3 201.8h0M102.9 539.2h0M93.9 706.6h0M105.3 277.2h0M84.8 356.0h0M62.8 711.1h0M79.8 154.4h0M55.4 731.3h0M68.3 149.4h0M105.7 716.5h0M71.8 111.4h0M48.3 533.7h0M92.1 330.6h0M52.4 533.6h0M94.4 356.5h0M83.2 573.3h0M99.3 311.3h0M45.5 477.1h0M49.4 725.0h0M108.8 309.1h0M50.0 727.8h0M86.8 139.1h0M34.7 455.8h0M69.3 819.5h0M48.4 449.3h0M86.6 298.4h0M99.0 330.6h0M86.4 341.7h0M78.0 572.1h0M95.8 330.3h0M102.3 551.3h0M51.5 129.2h0M107.2 280.7h0M62.8 494.4h0M101.1 333.9h0M54.5 704.8h0M93.7 465.3h0M98.9 346.1h0M108.1 310.0h0M58.3 733.7h0M73.2 560.7h0M49.5 727.4h0M98.4 385.4h0M56.3 731.7h0M50.1 728.0h0M84.3 513.6h0M87.7 569.6h0M50.8 188.0h0M46.6 114.0h0M60.5 140.1h0M111.8 305.6h0M43.1 159.3h0M83.4 312.3h0M102.0 273.4h0M49.4 469.3h0M93.6 271.4h0M102.6 462.4h0M95.5 414.4h0M69.2 735.8h0M109.7 193.2h0M43.6 175.7h0M58.5 733.8h0M98.5 706.6h0M95.7 727.1h0M59.4 734.3h0M77.8 116.0h0M34.8 171.5h0M101.4 330.9h0M84.0 549.4h0M72.1 668.4h0M107.9 281.9h0M31.5 163.9h0M44.5 198.4h0M88.4 276.9h0M41.3 62.2h0M87.7 341.7h0M87.0 337.4h0M78.8 696.3h0M47.9 312.2h0M55.8 133.2h0M103.4 721.4h0M45.7 706.5h0M52.9 729.8h0M82.1 732.6h0M49.4 468.2h0M43.4 531.1h0M90.0 727.8h0M94.1 352.1h0M49.1 472.7h0M17.6 390.6h0M100.3 271.2h0M89.1 279.9h0M9.4 102.0h0M37.8 452.7h0M102.8 555.5h0M110.9 444.6h0M45.3 172.2h0M49.4 468.7h0M52.4 729.4h0M46.8 446.8h0M85.4 287.8h0M90.5 279.7h0M41.2 451.1h0M45.2 451.7h0M95.1 330.5h0M95.4 330.7h0M82.3 515.1h0M49.7 727.8h0M46.5 187.8h0M92.2 689.3h0M45.6 707.5h0M18.4 355.2h0M43.5 208.3h0M94.5 358.6h0M15.0 94.0h0M100.7 700.0h0M62.7 216.6h0M50.0 232.6h0M41.9 379.2h0M100.5 330.7h0M81.9 573.2h0M83.5 195.8h0M106.1 716.3h0M98.7 697.3h0M71.1 164.7h0M54.7 132.7h0M100.9 411.5h0M21.1 333.2h0M69.3 827.7h0M126.1 400.9h0M38.9 366.5h0M44.1 531.7h0M49.2 471.5h0M85.8 731.4h0M104.5 313.8h0M87.8 278.6h0M30.7 169.5h0M56.0 731.6h0M98.0 319.3h0M55.2 731.2h0M106.8 310.1h0M89.7 727.1h0M91.3 679.4h0M47.1 714.7h0M27.9 28.3h0M46.6 712.5h0M113.9 205.5h0M81.6 667.1h0M63.5 211.3h0M34.1 231.0h0M86.2 726.0h0M41.4 342.5h0M48.0 719.0h0M88.1 312.9h0M45.7 202.5h0M82.7 703.0h0M36.6 199.4h0M102.8 704.9h0M56.4 698.2h0M99.9 334.5h0M60.0 735.2h0M93.9 314.5h0M87.4 169.4h0M60.1 211.4h0M100.1 322.7h0M100.5 324.1h0M62.8 211.9h0M101.3 332.5h0M101.7 395.3h0M35.7 213.4h0M17.3 383.1h0M96.1 727.0h0M29.2 29.1h0M91.2 468.7h0M42.3 179.2h0M36.5 387.0h0M31.3 478.8h0M38.4 339.2h0M86.5 342.0h0M90.8 187.9h0M86.2 316.2h0M68.4 670.4h0M52.6 729.5h0M125.8 402.2h0M39.0 94.0h0M102.5 553.4h0M95.5 351.8h0M73.2 521.9h0M100.2 188.1h0M90.7 311.0h0M73.2 566.9h0M36.5 34.2h0M103.0 705.8h0M83.9 353.3h0M22.5 324.4h0M52.0 729.1h0M64.9 737.6h0M45.0 76.3h0M92.4 686.0h0M50.9 728.0h0M105.8 714.1h0M28.2 379.4h0M82.1 515.5h0M35.1 473.2h0M48.3 719.3h0M47.4 717.5h0M86.0 317.3h0M113.8 289.2h0M64.5 737.5h0M79.9 722.0h0M91.1 313.6h0M100.1 330.6h0M27.1 342.5h0M102.3 712.2h0M115.5 290.5h0M29.7 421.9h0M85.1 717.7h0M98.6 315.8h0M55.8 731.5h0M97.0 330.4h0M106.9 280.1h0M99.2 346.6h0M70.9 497.7h0M35.8 251.5h0M56.5 731.9h0M62.1 706.1h0M102.0 546.0h0M85.1 304.9h0M89.4 362.7h0M49.3 726.9h0M102.8 316.4h0M33.8 31.8h0M83.6 574.0h0M34.8 191.2h0M49.3 210.6h0M34.6 385.5h0M18.8 365.4h0M53.9 202.4h0M75.5 520.5h0M23.3 377.9h0M64.6 707.7h0M98.8 272.8h0M88.6 342.3h0M46.7 712.2h0M76.3 683.6h0M65.4 495.2h0M37.3 513.2h0M49.3 462.1h0M66.5 669.1h0M56.1 821.1h0M84.4 513.3h0M63.7 219.7h0M64.2 214.7h0M102.4 544.9h0M37.4 387.5h0M49.3 720.7h0M77.0 519.4h0M107.4 310.3h0M98.7 311.2h0M87.4 720.9h0M31.8 232.6h0M60.2 38.9h0M102.8 556.2h0M56.7 732.0h0M42.3 170.6h0M65.4 671.2h0M35.8 172.6h0M84.6 381.0h0M100.3 330.4h0M18.4 383.6h0M49.4 725.4h0M58.1 733.5h0M89.6 322.4h0M69.2 705.2h0M87.0 573.4h0M78.8 552.3h0M37.7 347.5h0M69.5 524.2h0M82.6 693.7h0M60.5 220.2h0M42.0 200.0h0M49.4 467.9h0M19.0 364.3h0M26.6 184.2h0M83.0 313.5h0M81.7 729.2h0M105.1 718.7h0M59.6 702.9h0M35.1 335.6h0M88.6 188.7h0M76.3 685.0h0M59.4 734.5h0M36.3 61.8h0M41.1 335.9h0M87.5 293.1h0M88.9 286.8h0M78.4 518.4h0M37.1 89.9h0M47.6 718.3h0M96.7 330.4h0M73.2 668.3h0M115.4 294.7h0M75.2 569.8h0M33.9 158.0h0M45.9 705.4h0M76.3 519.9h0M49.3 726.6h0M88.0 313.3h0M98.3 348.5h0M27.7 354.9h0M34.7 32.3h0M59.2 734.4h0M49.5 727.6h0M99.3 346.1h0M105.0 710.6h0M102.3 462.5h0M20.4 330.5h0M57.2 732.6h0M76.0 569.5h0M46.1 705.4h0M34.1 251.9h0M70.3 497.1h0M39.2 180.5h0M44.5 421.9h0M49.4 469.0h0M113.2 409.8h0M102.0 395.9h0M47.7 312.7h0M89.9 311.3h0M54.8 206.3h0M93.5 243.5h0M102.5 704.0h0M49.5 723.8h0M74.9 569.2h0M79.4 500.2h0M45.4 496.0h0M89.1 278.3h0M68.3 674.7h0M33.3 191.5h0M63.2 215.4h0M84.2 195.0h0M65.0 495.1h0M46.3 210.4h0M21.3 320.3h0M38.3 175.5h0M49.4 467.6h0M63.0 143.5h0M94.6 355.1h0M36.4 384.0h0M82.2 733.1h0M97.3 310.8h0M42.0 356.1h0M91.8 186.9h0M76.4 570.9h0M32.4 173.7h0M70.2 523.5h0M81.4 572.8h0M42.8 517.2h0M97.3 380.1h0M47.2 715.4h0M58.2 137.1h0M83.0 665.9h0M46.5 426.4h0M89.1 200.8h0M35.1 475.2h0M49.4 720.9h0M50.0 231.8h0M102.4 545.1h0M31.8 238.6h0M60.8 38.7h0M73.0 559.6h0M61.1 214.7h0M34.4 342.9h0M40.3 330.8h0M41.0 221.3h0M70.1 676.6h0M79.8 146.9h0M18.9 370.3h0M34.6 478.0h0M71.8 165.5h0M89.1 166.4h0M102.7 544.1h0M74.9 568.6h0M38.8 173.8h0M94.5 356.9h0M49.4 723.5h0M68.0 525.5h0M50.7 120.6h0M75.8 570.2h0M66.0 738.6h0M98.0 725.4h0M49.4 721.8h0M41.1 181.3h0M36.2 196.8h0M53.8 132.1h0M34.0 181.8h0M65.4 738.0h0M74.4 687.6h0M105.9 716.8h0M20.7 323.8h0M53.0 729.9h0M113.7 195.8h0M115.0 203.4h0M67.7 688.0h0M42.1 382.8h0M75.6 569.2h0M37.2 512.5h0M100.4 213.8h0M49.1 720.3h0M54.1 731.2h0M73.4 567.4h0M97.4 207.6h0M82.6 166.9h0M99.3 345.6h0M58.2 824.8h0M57.3 821.8h0M94.6 352.9h0M102.8 540.1h0M9.9 92.7h0M44.9 477.7h0M57.5 45.6h0M79.2 499.7h0M85.9 381.6h0M24.9 396.8h0M42.2 344.3h0M73.9 556.3h0M48.8 210.5h0M32.0 237.9h0M67.6 729.1h0M30.5 477.0h0M31.4 174.4h0M62.7 217.7h0M74.1 521.3h0M71.0 523.0h0M29.8 232.7h0M28.9 362.0h0M83.7 348.5h0M94.3 357.2h0M43.3 237.6h0M83.2 302.2h0M94.2 330.3h0M106.2 716.0h0M49.2 720.5h0M106.0 211.1h0M98.4 719.6h0M49.9 195.0h0M23.9 382.8h0M85.4 470.7h0M74.4 521.1h0M88.8 167.8h0M38.3 29.9h0M48.7 433.2h0M76.7 571.0h0M89.6 163.0h0M102.3 543.7h0M102.4 544.4h0M52.2 729.2h0M68.0 674.7h0M48.7 162.4h0M69.9 523.8h0M107.5 454.9h0M84.9 689.6h0M87.3 293.2h0M92.4 408.5h0M72.9 673.3h0M91.0 424.1h0M93.3 726.7h0M59.5 829.7h0M66.7 214.5h0M34.7 181.8h0M34.3 349.1h0M92.2 184.2h0M47.6 432.8h0M49.5 455.1h0M67.9 50.4h0M68.3 671.1h0M21.0 362.4h0M69.8 819.6h0M45.2 183.4h0M39.0 61.1h0M104.3 461.7h0M113.4 439.9h0M35.7 159.4h0M37.1 178.8h0M87.4 200.0h0M81.6 166.7h0M52.6 221.8h0M40.0 174.2h0M91.0 202.2h0M35.1 173.6h0M42.9 237.7h0M65.7 831.1h0M45.6 707.1h0M85.2 350.7h0M86.2 299.8h0M109.2 409.2h0M51.5 728.9h0M70.5 523.3h0M71.3 522.8h0M51.3 128.5h0M16.7 364.2h0M39.3 420.3h0M89.3 304.7h0M36.6 377.5h0M31.2 185.8h0M37.1 185.1h0M62.2 822.9h0M85.8 452.7h0M36.1 414.3h0M49.5 466.6h0M70.2 738.8h0M110.2 307.5h0M44.0 531.4h0M44.9 518.5h0M49.4 459.4h0M53.3 534.1h0M65.5 671.5h0M102.9 722.2h0M47.9 419.4h0M102.0 546.4h0M40.3 251.1h0M85.1 469.6h0M68.4 160.8h0M87.1 437.6h0M55.6 226.2h0M27.1 340.7h0M19.0 328.8h0M80.4 400.0h0M85.8 359.8h0M99.0 182.9h0M49.3 726.3h0M106.8 457.1h0M85.0 469.3h0M50.5 728.2h0M57.9 733.3h0M81.6 166.5h0M89.4 337.4h0M49.5 464.8h0M97.2 267.2h0M32.3 178.0h0M82.5 167.2h0M95.6 353.9h0M86.1 445.2h0M76.4 393.8h0M111.0 444.0h0M44.0 251.4h0M73.6 567.6h0M40.9 183.3h0M57.0 220.7h0M119.8 397.1h0M16.2 376.0h0M65.3 671.0h0M42.7 455.2h0M75.6 570.2h0M114.7 304.5h0M38.4 163.1h0M42.1 208.0h0M37.8 176.6h0M47.2 717.5h0M99.2 345.6h0M31.3 30.2h0M69.2 675.8h0M71.0 733.1h0M85.0 465.4h0M87.2 341.7h0M47.2 314.6h0M75.6 570.3h0M85.9 440.6h0M86.1 444.6h0M90.7 315.6h0M66.7 728.7h0M30.1 172.3h0M30.9 478.0h0M34.6 320.8h0M38.0 201.5h0M55.8 821.1h0M35.3 354.7h0M40.3 160.3h0M68.9 739.1h0M74.8 520.9h0M88.8 277.1h0M102.5 317.3h0M22.9 368.4h0M45.7 175.9h0M88.7 728.0h0M68.2 819.2h0M85.0 469.1h0M35.4 258.3h0M46.1 208.2h0M65.6 738.1h0M73.6 521.5h0M40.4 56.3h0M106.0 457.2h0M47.5 718.0h0M48.1 533.5h0M58.5 62.4h0M85.4 548.3h0M36.4 384.5h0M47.2 717.3h0M47.2 716.2h0M102.6 704.4h0M47.2 715.7h0M49.4 467.3h0M65.3 670.0h0M81.1 685.8h0M107.0 280.4h0M46.5 712.0h0M49.4 464.8h0M47.3 717.9h0M59.5 734.7h0M84.8 358.9h0M103.5 317.0h0M97.6 181.5h0M108.0 210.4h0M46.9 315.1h0M67.8 674.4h0M107.8 210.5h0M90.1 470.2h0M66.7 214.1h0M45.8 236.2h0M98.7 182.6h0M38.7 251.3h0M40.3 56.8h0M50.1 220.4h0M86.9 341.6h0M30.0 475.8h0M43.7 39.0h0M90.1 362.8h0M114.0 409.6h0M98.6 409.6h0M111.1 193.8h0M33.2 397.4h0M41.7 519.1h0M49.3 421.5h0M69.7 826.4h0M99.0 346.4h0M46.8 315.6h0M98.8 345.3h0M85.1 350.6h0M94.7 354.9h0M96.6 150.0h0M76.2 394.4h0M105.6 310.8h0M108.6 310.0h0M115.9 304.1h0M29.4 177.9h0M40.4 523.3h0M90.2 690.2h0M88.4 669.6h0M62.5 213.5h0M96.7 181.2h0M89.7 335.5h0M96.8 726.2h0M105.5 711.4h0M26.2 396.5h0M88.3 313.6h0M29.1 180.0h0M69.5 739.0h0M104.6 462.0h0M108.6 308.8h0M51.3 127.7h0M94.3 464.9h0M104.1 540.7h0M108.4 309.6h0M115.0 204.6h0M44.2 198.8h0M35.0 251.6h0M102.0 546.7h0M39.8 220.1h0M49.0 195.8h0M51.7 533.6h0M55.6 205.2h0M85.2 470.4h0M27.3 23.1h0M46.5 712.4h0M56.0 821.4h0M94.6 347.8h0M30.0 475.4h0M40.6 330.8h0M65.5 671.7h0M85.0 466.2h0M85.0 465.0h0M85.9 441.4h0M101.2 323.4h0M103.9 462.4h0M50.5 121.9h0M98.6 389.8h0M37.8 357.9h0M44.4 223.8h0M49.8 727.4h0M115.2 290.2h0M31.5 170.4h0M36.1 353.3h0M89.9 362.4h0M90.8 402.8h0M115.1 290.2h0M44.5 225.3h0M77.9 572.3h0M115.3 290.3h0M59.0 734.3h0M100.3 567.4h0M115.0 290.1h0M21.7 364.1h0M49.9 432.6h0M68.7 40.0h0M84.9 467.0h0M88.3 669.6h0M102.8 462.1h0M106.9 436.3h0M38.6 217.7h0M47.6 313.9h0M51.1 172.7h0M53.0 730.0h0M89.3 470.0h0M89.7 672.9h0M96.1 149.3h0M37.4 394.3h0M49.5 532.6h0M104.1 312.7h0M112.9 439.3h0M104.0 313.4h0M33.9 200.8h0M41.4 343.3h0M45.9 447.3h0M46.0 447.3h0M102.6 544.5h0M31.9 215.5h0M71.1 678.0h0M30.8 232.9h0M32.9 161.4h0M33.2 179.8h0M49.4 727.2h0M49.4 727.1h0M66.6 213.9h0M78.5 389.5h0M99.7 411.6h0M103.1 540.4h0M107.2 309.9h0M111.6 305.4h0M30.2 476.5h0M32.1 460.9h0M108.9 409.8h0M73.5 567.6h0M98.4 389.0h0M112.7 438.5h0M39.1 178.0h0M43.7 237.4h0M62.0 823.0h0M89.6 166.1h0M90.2 471.1h0M43.4 159.2h0M96.9 181.5h0M63.0 494.1h0M84.4 313.7h0M84.9 467.3h0M90.7 675.8h0M106.8 281.3h0M47.7 718.9h0M104.4 461.8h0M110.1 306.9h0M30.3 476.7h0M80.5 399.9h0M88.7 670.5h0M110.5 306.6h0M47.9 718.4h0M61.4 823.2h0M114.9 289.5h0M38.2 201.5h0M40.5 383.6h0M53.8 532.8h0M73.0 567.1h0M83.5 157.3h0M85.3 170.7h0M89.5 165.8h0M102.6 541.2h0M109.4 409.2h0M89.4 166.5h0M92.1 406.9h0M110.5 306.5h0M49.4 722.4h0M59.3 734.2h0M106.7 281.3h0M33.4 397.4h0M38.1 383.7h0M49.5 467.3h0M76.5 665.5h0M77.6 518.7h0M102.3 545.5h0M108.0 210.6h0M44.2 251.2h0M66.4 703.9h0M75.2 569.0h0M103.0 540.7h0M64.4 737.6h0M99.9 271.3h0M101.2 323.6h0M114.9 289.6h0M53.1 729.8h0M92.4 243.6h0M37.6 347.0h0M41.3 348.1h0M42.0 519.1h0M43.3 159.1h0M78.2 390.2h0M84.9 467.2h0M93.4 243.7h0M102.9 274.9h0M111.0 209.7h0M41.3 335.9h0M47.0 714.0h0M52.8 729.6h0M34.3 325.6h0M43.0 381.3h0M87.5 342.0h0M39.1 221.5h0M107.2 191.8h0M33.4 397.3h0M42.4 138.9h0M54.9 203.2h0M108.5 309.9h0M48.0 158.6h0M101.4 543.0h0M108.6 309.4h0M42.1 379.8h0M51.7 727.6h0M67.6 671.0h0M101.7 542.9h0M104.9 211.8h0M42.4 138.7h0M84.7 356.3h0M99.0 387.0h0M43.0 368.5h0M53.8 532.7h0M75.1 569.1h0M79.3 672.2h0M91.3 407.9h0M93.9 145.0h0M107.1 309.7h0M74.5 568.9h0M38.0 393.6h0M56.1 531.4h0M75.2 569.1h0M84.4 313.6h0M89.6 163.3h0M89.9 163.5h0M91.0 313.6h0M92.7 243.8h0M115.1 294.8h0M26.9 184.0h0M38.1 393.6h0M53.0 200.8h0M75.1 569.1h0M77.2 155.9h0M95.9 353.5h0M101.0 325.3h0M101.1 325.2h0M101.3 325.1h0M101.4 325.1h0M104.3 312.2h0M88.9 286.9h0M92.0 319.8h0M101.5 325.0h0M40.7 251.0h0M40.7 251.1h0M26.8 184.0h0M26.8 184.0h0","d2":"M103.7 707.2h0M52.2 57.6h0M35.8 33.7h0M101.9 337.7h0M107.1 456.1h0M89.4 159.5h0M39.1 22.5h0M100.9 565.7h0M91.9 680.6h0M84.5 192.8h0M41.8 78.0h0M58.0 103.7h0M39.5 90.5h0M62.2 529.4h0M62.8 49.0h0M85.0 573.7h0M84.1 508.4h0M90.9 470.0h0M99.3 724.3h0M95.2 147.5h0M76.3 127.8h0M68.5 98.9h0M38.2 89.3h0M47.7 72.6h0M51.8 97.7h0M39.0 35.9h0M74.5 110.7h0M42.7 439.1h0M38.1 517.9h0M113.9 197.3h0M91.7 682.9h0M61.0 736.3h0M36.0 65.5h0M16.1 92.6h0M114.1 304.4h0M56.5 531.9h0M85.3 339.4h0M93.6 569.8h0M77.7 115.4h0M35.1 441.2h0M97.3 349.7h0M107.5 452.8h0M36.4 78.9h0M58.2 530.8h0M86.5 573.4h0M47.9 48.3h0M102.8 554.5h0M44.2 100.1h0M60.4 222.9h0M62.2 101.2h0M53.8 533.6h0M106.1 311.1h0M70.6 101.4h0M59.3 54.1h0M75.1 170.1h0M114.9 201.6h0M48.0 159.5h0M41.9 138.6h0M50.3 191.0h0M93.1 693.0h0M76.8 124.5h0M78.8 499.0h0M70.2 824.3h0M92.4 685.0h0M38.6 147.2h0M89.8 201.5h0M94.2 729.0h0M105.8 713.3h0M103.3 541.5h0M50.2 58.2h0M102.1 548.1h0M49.7 192.6h0M49.2 165.6h0M51.0 173.7h0M38.7 392.6h0M83.6 351.0h0M26.1 397.0h0M84.1 163.1h0M89.5 188.0h0M54.0 228.5h0M67.4 739.2h0M86.7 189.6h0M109.2 308.5h0M71.9 563.1h0M83.7 514.0h0M66.8 830.0h0M49.7 169.6h0M104.1 719.4h0M85.2 289.7h0M49.6 66.7h0M36.8 35.3h0M40.1 66.8h0M58.4 48.4h0M89.8 165.0h0M64.1 48.1h0M51.2 176.2h0M50.9 728.6h0M49.2 59.8h0M62.4 105.6h0M46.5 711.5h0M53.6 730.7h0M49.9 114.7h0M50.5 189.6h0M106.0 715.4h0M104.7 709.6h0M18.2 337.9h0M48.6 474.1h0M109.0 451.7h0M64.6 155.5h0M105.3 435.4h0M72.8 118.1h0M66.4 738.5h0M45.1 46.6h0M54.7 227.5h0M86.9 169.5h0M82.4 159.2h0M46.2 47.4h0M69.4 107.7h0M30.3 237.0h0M86.0 154.4h0M46.4 66.0h0M52.3 81.6h0M114.5 204.1h0M51.1 183.9h0M95.1 182.0h0M47.4 156.7h0M39.1 440.6h0M87.0 334.3h0M53.9 90.1h0M47.0 155.2h0M94.1 145.4h0M51.3 178.5h0M16.6 374.6h0M78.1 135.2h0M57.6 732.9h0M48.2 718.5h0M91.9 361.5h0M45.9 150.2h0M95.3 353.4h0M85.1 191.5h0M17.5 344.7h0M81.2 732.8h0M85.0 138.8h0M84.4 158.5h0M49.2 533.8h0M57.7 493.1h0M51.3 182.1h0M40.7 238.2h0M42.0 191.6h0M63.7 41.8h0M65.8 672.1h0M62.7 737.0h0M121.2 296.0h0M38.4 68.4h0M97.1 325.2h0M102.8 722.6h0M59.7 216.8h0M52.0 47.4h0M79.9 517.4h0M55.0 533.3h0M41.2 60.9h0M80.3 136.9h0M58.3 134.4h0M38.7 238.4h0M40.0 57.5h0M45.1 316.1h0M82.5 201.0h0M113.1 438.0h0M96.9 207.2h0M94.6 694.6h0M53.0 113.4h0M76.2 131.4h0M104.5 719.8h0M45.1 434.9h0M87.9 320.4h0M37.7 190.9h0M39.9 251.2h0M82.5 138.2h0M73.5 168.0h0M88.3 147.4h0M72.6 161.1h0M103.5 274.0h0M109.7 210.2h0M24.4 396.3h0M42.1 384.1h0M39.7 523.2h0M60.1 530.6h0M40.7 520.9h0M52.3 53.6h0M92.5 687.4h0M40.4 138.2h0M81.8 515.8h0M36.2 20.4h0M53.3 229.5h0M51.3 180.6h0M120.9 297.2h0M69.1 161.8h0M79.1 166.8h0M102.5 552.4h0M43.3 251.5h0M31.6 397.7h0M57.9 225.2h0M41.8 204.4h0M98.9 209.6h0M97.0 725.3h0M104.8 190.3h0M77.2 571.9h0M67.0 106.2h0M91.4 202.0h0M71.9 701.3h0M102.2 550.0h0M45.7 453.8h0M42.8 364.9h0M58.6 214.9h0M73.1 122.2h0M89.1 671.2h0M101.4 700.7h0M104.2 313.5h0M32.7 320.9h0M37.2 193.4h0M29.8 459.2h0M43.5 368.4h0M94.9 204.5h0M84.3 157.0h0M20.3 323.2h0M84.7 149.6h0M30.8 461.9h0M97.3 696.4h0M80.4 161.8h0M99.6 344.2h0M34.0 396.8h0M98.6 266.6h0M60.9 209.9h0M103.0 542.8h0M74.1 160.7h0M34.1 21.5h0M50.5 425.0h0M87.1 570.1h0M45.9 315.8h0M80.9 172.0h0M35.9 188.6h0M42.1 358.9h0M58.6 224.5h0M42.0 189.8h0M52.9 88.4h0M37.0 239.0h0M78.6 140.4h0M102.8 543.4h0M68.6 135.9h0M28.5 397.7h0M58.4 209.4h0M68.5 152.8h0M82.7 310.6h0M113.0 438.8h0M84.2 316.2h0M110.9 306.7h0M42.7 161.1h0M43.5 203.6h0M48.0 105.3h0M82.8 732.7h0M70.4 156.4h0M40.9 518.4h0M40.3 188.1h0M85.4 470.0h0M97.7 315.2h0M54.1 208.0h0M55.8 55.1h0M61.7 148.4h0M39.9 163.2h0M99.3 183.8h0M55.5 217.7h0M34.4 187.8h0M77.8 171.8h0M59.5 219.6h0M46.9 419.1h0M79.5 144.2h0M115.5 303.9h0M50.2 728.3h0M28.0 420.5h0M44.6 191.8h0M35.9 455.1h0M47.8 210.6h0M77.5 732.6h0M48.3 161.2h0M92.1 143.4h0M20.2 351.4h0M41.9 25.5h0M70.4 123.3h0M97.5 330.5h0M106.9 282.6h0M86.5 200.1h0M54.5 731.1h0M52.2 222.3h0M32.5 31.0h0M103.6 398.1h0M88.8 570.2h0M105.3 711.2h0M86.9 153.6h0M105.9 279.4h0M35.9 152.3h0M35.9 395.4h0M100.0 698.4h0M43.8 26.3h0M87.5 138.6h0M98.4 724.6h0M58.9 734.0h0M62.5 46.9h0M36.6 85.5h0M97.2 725.8h0M106.7 457.9h0M49.5 167.3h0","d3":"M74.2 737.0h0M102.7 321.5h0M102.8 560.9h0M56.5 823.2h0M40.8 479.6h0M90.8 789.9h0M105.3 538.8h0M63.0 831.4h0M70.6 821.0h0M64.6 57.0h0M94.9 243.6h0M71.1 42.0h0M53.9 70.4h0M68.9 50.2h0M91.4 730.7h0M90.9 324.1h0M100.4 342.3h0M58.0 43.0h0M75.1 167.0h0M95.7 324.5h0M29.8 397.7h0M99.7 325.0h0M55.3 66.3h0M69.3 36.2h0M89.9 140.2h0M102.0 339.9h0M52.2 75.8h0M46.4 703.8h0M46.0 708.5h0M59.3 63.1h0M99.0 568.3h0M59.0 828.7h0M44.6 78.7h0M35.4 481.4h0M46.5 252.6h0M42.5 297.8h0M101.5 341.7h0M72.2 105.3h0M88.5 322.5h0M96.2 153.5h0M87.0 572.4h0M76.7 119.2h0M47.1 713.0h0M60.7 830.2h0M46.4 29.6h0","atolls":[{"id":"HA","name":"Haa Alif","x":26.0,"y":15.6,"w":46.7,"h":36.4},{"id":"HDh","name":"Haa Dhaalu","x":31.1,"y":52.0,"w":38.4,"h":41.6},{"id":"Sh","name":"Shaviyani","x":51.9,"y":93.6,"w":41.5,"h":46.8},{"id":"N","name":"Noonu","x":67.5,"y":140.4,"w":41.5,"h":36.4},{"id":"R","name":"Raa","x":26.0,"y":135.2,"w":36.3,"h":72.8},{"id":"B","name":"Baa","x":26.0,"y":208.0,"w":41.5,"h":41.6},{"id":"Lh","name":"Lhaviyani","x":77.9,"y":176.8,"w":36.3,"h":41.6},{"id":"K","name":"Kaafu (Mal\u00e9)","x":72.7,"y":265.2,"w":51.9,"h":93.6},{"id":"AA","name":"Alif Alif","x":15.6,"y":291.2,"w":36.3,"h":57.2},{"id":"ADh","name":"Alif Dhaal","x":15.6,"y":348.4,"w":36.3,"h":57.2},{"id":"V","name":"Vaavu","x":77.9,"y":369.2,"w":46.7,"h":52.0},{"id":"M","name":"Meemu","x":83.1,"y":431.6,"w":31.1,"h":46.8},{"id":"F","name":"Faafu","x":20.8,"y":410.8,"w":31.1,"h":41.6},{"id":"Dh","name":"Dhaalu","x":20.8,"y":452.4,"w":31.1,"h":41.6},{"id":"Th","name":"Thaa","x":31.1,"y":494.0,"w":51.9,"h":52.0},{"id":"L","name":"Laamu","x":67.5,"y":520.0,"w":43.6,"h":57.2},{"id":"GA","name":"Gaafu Alif","x":36.3,"y":660.4,"w":67.5,"h":48.9},{"id":"GDh","name":"Gaafu Dhaalu","x":36.3,"y":709.3,"w":67.5,"h":39.5},{"id":"Gn","name":"Fuvahmulah","x":79.9,"y":777.9,"w":22.8,"h":25.0},{"id":"S","name":"Addu","x":49.8,"y":816.4,"w":26.0,"h":20.8}],"male":[99.7,324.7],"proj":[72.55,7.3,104.0,0.998342]};              // island dots + atoll boxes (OpenStreetMap via vai., boxes from hoonu.)
+/* inhabited islands only: [name, lat, lon, atoll, area km² (null if it shares a joined island), official spelling, joined island, registered population] */
+const ISL = [["Malé",4.1754,73.51,"K",2.062,"","",61506],["Vilimalé",4.1735,73.4852,"K",0.324,"Vilimaale / Villingili","",3364],["Hulhumalé",4.2279,73.5419,"K",4.881,"Hulhumaale","",8355],["Baarah",6.816,73.2056,"HA",2.482,"","",2143],["Dhidhdhoo",6.8876,73.1105,"HA",2.146,"","",4559],["Filladhoo",6.8948,73.228,"HA",2.681,"","",1204],["Hoarafushi",6.9787,72.8962,"HA",1.145,"","",3556],["Ihavandhoo",6.9542,72.9272,"HA",0.891,"","",3824],["Kelaa",6.9496,73.2144,"HA",2.029,"","",2333],["Maarandhoo",6.8532,72.9849,"HA",0.437,"","",1126],["Mulhadhoo",7.0152,72.9969,"HA",1.193,"","",417],["Muraidhoo",6.8378,73.1682,"HA",0.482,"","",935],["Thakandhoo",6.8446,72.9942,"HA",0.429,"","",950],["Thuraakunu",7.1043,72.8991,"HA",0.266,"","",700],["Uligan",7.0867,72.9244,"HA",1.085,"Uligamu","",561],["Utheemu",6.8342,73.1122,"HA",0.49,"","",1025],["Vashafaru",6.8971,73.1608,"HA",0.346,"","",925],["Finey",6.7449,73.055,"HDh",1.176,"","",619],["Hanimaadhoo",6.752,73.1683,"HDh",3.195,"","",2456],["Hirimaradhoo",6.725,73.0248,"HDh",0.467,"","",584],["Kulhudhuffushi",6.6216,73.0663,"HDh",2.52,"","",11039],["Kumundhoo",6.5707,73.0516,"HDh",1.886,"","",1518],["Kurinbi",6.6658,72.9973,"HDh",0.412,"Kuribi","",777],["Makunudhoo",6.4096,72.705,"HDh",0.763,"","",1948],["Naavaidhoo",6.7477,72.9355,"HDh",0.309,"Naivaadhoo","",877],["Nellaidhoo",6.7154,72.9471,"HDh",0.318,"","",1384],["Neykurendhoo",6.545,72.9803,"HDh",1.694,"","",1446],["Nolhivaram",6.6622,73.0834,"HDh",2.042,"Nolhivaramu","",2915],["Nolhivaranfaru",6.694,73.1179,"HDh",1.726,"","",2035],["Vaikaradhoo",6.5512,72.9522,"HDh",1.061,"","",1765],["Bileffahi",6.3379,72.9757,"Sh",0.68,"Bilehffahi","",753],["Feevah",6.3491,73.2101,"Sh",0.924,"","",1234],["Feydhoo",6.3604,73.0486,"Sh",0.911,"","",1324],["Foakaidhoo",6.3267,73.1491,"Sh",0.663,"","",2048],["Funadhoo",6.1542,73.289,"Sh",1.226,"","",2837],["Goidhoo",6.4301,72.9302,"Sh",1.019,"","",794],["Kanditheemu",6.4409,72.9175,"Sh",0.921,"Kaditheemu","",1700],["Komandoo",6.0536,73.0539,"Sh",0.109,"","",1959],["Lhaimagu",6.1641,73.2513,"Sh",0.452,"","",854],["Maaungoodhoo",6.0359,73.2835,"Sh",0.298,"Maaugoodhoo","",1250],["Maroshi",6.2097,73.0606,"Sh",0.302,"","",1000],["Miladhoo",5.7904,73.3632,"Sh",0.222,"Milandhoo","",2758],["Narudhoo",6.2646,73.2181,"Sh",0.432,"","",688],["Noomaraa",6.4341,73.0692,"Sh",0.398,"","",535],["Foddhoo",5.7436,73.216,"N",0.263,"Fodhdhoo","",500],["Henbadhoo",5.9678,73.393,"N",0.155,"","",821],["Holhudhoo",5.7557,73.2628,"N",0.214,"","",2228],["Kendhikulhudhoo",5.9513,73.4165,"N",2.027,"Kedhikulhudhoo","",2078],["Kudafari",5.883,73.3999,"N",0.281,"","",931],["Landhoo",5.8814,73.466,"N",0.923,"","",1148],["Lhohi",5.816,73.3779,"N",0.416,"","",1006],["Maafaru",5.8234,73.4716,"N",1.328,"","",1316],["Maalhendhoo",5.9038,73.4556,"N",0.39,"","",973],["Magoodhoo",5.7762,73.3625,"N",0.361,"","",458],["Manadhoo",5.7664,73.413,"N",1.106,"","",2131],["Miladhoo",5.7904,73.3632,"N",0.222,"","",1508],["Velidhoo",5.6636,73.2749,"N",0.637,"","",2766],["Angolhitheemu",5.7929,73.0064,"R",0.408,"Agolhitheemu","",543],["Alifushi",5.9672,72.9531,"R",0.613,"","",3048],["Dhuvaafaru",5.6298,73.0411,"R",0.561,"","",4688],["Fainu",5.4633,73.0353,"R",0.604,"","",529],["Hulhudhuffaaru",5.766,73.0118,"R",0.619,"","",1647],["Inguraidhoo",5.4771,73.0377,"R",0.461,"Iguraidhoo","",2168],["Innamaadhoo",5.5494,73.044,"R",0.359,"","",963],["Kinolhas",5.4487,73.0313,"R",0.552,"","",697],["Maakurathu",5.6062,73.0434,"R",0.482,"","",1412],["Maduvvaree",5.4863,72.8964,"R",0.209,"Maduvvari","",2676],["Meedhoo",5.458,72.9564,"R",0.347,"","",2315],["Rasgetheemu",5.8073,73.0031,"R",0.397,"","",958],["Rasmaadhoo",5.5632,73.0438,"R",0.268,"","",906],["Ungoofaaru",5.6693,73.0291,"R",0.515,"Ugoofaaru","",1907],["Vaadhoo",5.8554,72.9923,"R",0.382,"","",661],["Dharavandhoo",5.1579,73.1316,"B",0.67,"","",1238],["Dhonfanu",5.1882,73.1227,"B",0.181,"","",630],["Eydhafushi",5.1029,73.0715,"B",0.531,"","",3529],["Fehendhoo",4.8813,72.9715,"B",0.259,"","",324],["Fulhadhoo",4.8847,72.9339,"B",0.291,"","",410],["Goidhoo",4.8742,72.9981,"B",1.649,"","",875],["Hithaadhoo",5.0075,72.9231,"B",0.311,"","",1455],["Kamadhoo",5.2824,73.1375,"B",0.215,"","",584],["Kendhoo",5.2757,73.0099,"B",0.173,"","",1433],["Kihaadhoo",5.2156,73.1245,"B",0.323,"","",573],["Kudarikilu",5.3002,73.0703,"B",0.189,"","",682],["Maalhos",5.1345,73.1076,"B",0.256,"","",786],["Thulhaadhoo",5.0218,72.8411,"B",0.42,"","",3115],["Hinnavaru",5.4924,73.4118,"Lh",0.54,"","",5113],["Kurendhoo",5.3336,73.4639,"Lh",0.225,"","",2080],["Naifaru",5.4432,73.3654,"Lh",1.069,"","",5886],["Olhuvelifushi",5.2793,73.6075,"Lh",0.278,"","",825],["Dhiffushi",4.4415,73.7138,"K",0.264,"","",1433],["Gaafaru",4.7363,73.4994,"K",0.216,"","",1669],["Gulhi",3.991,73.5087,"K",0.217,"","",1023],["Guraidhoo",3.9017,73.4668,"K",0.378,"","",2154],["Himmafushi",4.309,73.5705,"K",0.645,"","",1275],["Huraa",4.3335,73.5998,"K",0.525,"","",1406],["Kaashidhoo",4.9573,73.4599,"K",2.827,"","",2685],["Maafushi",3.942,73.49,"K",0.426,"","",2442],["Thulusdhoo",4.3743,73.6493,"K",0.763,"","",1639],["Bodufolhudhoo",4.1857,72.7733,"AA",0.118,"","",878],["Feridhoo",4.0515,72.726,"AA",0.459,"","",873],["Himandhoo",3.9208,72.745,"AA",0.168,"","",919],["Maalhos",3.987,72.7195,"AA",0.375,"","",785],["Mathiveri",4.1916,72.7464,"AA",0.224,"","",1091],["Rasdhoo",4.2629,72.992,"AA",0.211,"","",1313],["Thoddoo",4.4369,72.959,"AA",1.631,"","",2354],["Ukulhas",4.2151,72.8645,"AA",0.228,"","",1197],["Dhangethi",3.6069,72.9561,"ADh",0.276,"Dhagethi","",1147],["Dhigurah",3.5253,72.923,"ADh",0.56,"","",733],["Fenfushi",3.4893,72.7845,"ADh",0.28,"","",1190],["Hangnaameedhoo",3.8493,72.9553,"ADh",0.205,"Hangnameedhoo","",774],["Kunburudhoo",3.7756,72.9241,"ADh",0.059,"Kuburudhoo","",649],["Maamigili",3.4758,72.8366,"ADh",2.087,"","",3365],["Mahibadhoo",3.7574,72.9688,"ADh",0.225,"","",2671],["Mandhoo",3.6981,72.7097,"ADh",0.393,"","",513],["Omadhoo",3.7918,72.9614,"ADh",0.233,"","",1220],["Felidhoo",3.4719,73.5475,"V",0.161,"","",699],["Fulidhoo",3.6804,73.4158,"V",0.135,"","",528],["Keyodhoo",3.4623,73.5503,"V",0.121,"","",919],["Rakeedhoo",3.3151,73.47,"V",0.073,"","",375],["Thinadhoo",3.4878,73.5387,"V",0.13,"","",224],["Dhiggaru",3.1141,73.5623,"M",0.462,"","",1480],["Kolhufushi",2.7801,73.4249,"M",0.952,"","",1498],["Maduvvaree",3.1052,73.5717,"M",0.142,"Maduvvari","",676],["Mulah",2.9461,73.5842,"M",0.714,"","",1932],["Muli",2.9162,73.5812,"M",1.149,"","",1042],["Naalaafushi",2.8957,73.577,"M",0.15,"","",546],["Raimmandhoo",3.0886,73.6394,"M",0.308,"Raimandhoo","",244],["Veyvah",2.9567,73.6001,"M",0.454,"","",368],["Bileddhoo",3.1183,72.9841,"F",0.298,"Biledhdhoo","",1432],["Dharanboodhoo",3.063,72.925,"F",0.399,"Dharaboodhoo","",621],["Feeali",3.2701,73.0016,"F",0.181,"","",1403],["Magoodhoo",3.0777,72.961,"F",0.856,"","",984],["Nilandhoo",3.0578,72.8892,"F",0.73,"","",2443],["Bandidhoo",2.9365,72.9905,"Dh",0.24,"Badidhoo","",1038],["Hulhudheli",2.8584,72.8468,"Dh",0.221,"","",1009],["Kudahuvadhoo",2.6712,72.8909,"Dh",1.655,"","",3642],["Maaenboodhoo",2.6958,72.9635,"Dh",0.237,"Maaeboodhoo","",1053],["Meedhoo",2.9984,73.0068,"Dh",0.135,"","",1496],["Rinbudhoo",2.9245,72.8956,"Dh",0.176,"Ribudhoo","",445],["Vaanee",2.7254,73.0026,"Dh",0.114,"Vaani","",null],["Burunee",2.5591,73.1065,"Th",0.361,"Buruni","",617],["Dhiyamigili",2.3404,73.3381,"Th",0.27,"","",960],["Gaadhiffushi",2.2525,73.213,"Th",0.136,"","",744],["Guraidhoo",2.325,73.3198,"Th",0.324,"","",2181],["Hirilandhoo",2.2699,72.933,"Th",0.276,"","",1276],["Kandoodhoo",2.3198,72.9165,"Th",0.83,"Kadoodhoo","",691],["Kinbidhoo",2.1698,73.0673,"Th",0.645,"Kibidhoo","",1534],["Madifushi",2.3573,73.3559,"Th",0.527,"","",1442],["Omadhoo",2.1684,73.0233,"Th",0.358,"","",802],["Thimarafushi",2.2095,73.1489,"Th",1.006,"","",2701],["Vandhoo",2.2917,72.9423,"Th",0.275,"","",397],["Veymandoo",2.1878,73.0948,"Th",0.752,"","",1455],["Vilufushi",2.5023,73.3092,"Th",0.595,"","",2167],["Dhanbidhoo",2.0947,73.5444,"L",0.569,"Dhabidhoo","",1094],["Fonadhoo",1.8359,73.5012,"L",1.74,"","",3129],["Gan",1.9078,73.5361,"L",7.105,"Gamu","",5558],["Hithadhoo",1.7973,73.3876,"L",1.248,"","",1355],["Isdhoo",2.1161,73.5643,"L",3.675,"","",1511],["Kalaidhoo",1.9883,73.5367,"L",0.259,"","",1082],["Kunahandhoo",1.7838,73.3689,"L",1.002,"","",946],["Maabaidhoo",2.0305,73.5322,"L",0.562,"","",1148],["Maamendhoo",1.8172,73.3899,"L",0.213,"","",1360],["Maavah",1.886,73.2424,"L",0.525,"","",2172],["Mundoo",2.0118,73.5341,"L",0.238,"Mandoo","",293],["Dhaandhoo",0.6209,73.4612,"GA",0.3,"","",2062],["Dhevvadhoo",0.5568,73.2416,"GA",0.242,"","",1434],["Gemanafushi",0.4425,73.5683,"GA",0.577,"","",2014],["Kanduhulhudhoo",0.3522,73.5399,"GA",0.324,"","",1027],["Kondey",0.4985,73.5495,"GA",1.186,"Kodey","",601],["Kolamaafushi",0.8365,73.1855,"GA",0.348,"","",1685],["Maamendhoo",0.7133,73.4396,"GA",0.592,"","",1571],["Nilandhoo",0.6365,73.4456,"GA",0.597,"","",950],["Villingili",0.7567,73.4347,"GA",1.089,"Viligili","",3915],["Fares Maathodaa",0.1994,73.1872,"GDh",0.445,"","",1883],["Fiyoaree",0.221,73.1375,"GDh",0.791,"Fiyoari","",1529],["Gadhdhoo",0.2908,73.4585,"GDh",0.589,"","",3138],["Hoandedhdhoo",0.4445,73.0058,"GDh",1.217,"Hoadedhdhoo","",1357],["Madaveli",0.4592,72.9995,"GDh",0.474,"","",2082],["Nadellaa",0.2939,73.0404,"GDh",0.478,"Nadallaa","",1138],["Rathafandhoo",0.2528,73.1047,"GDh",0.384,"","",1374],["Thinadhoo",0.5326,72.9971,"GDh",1.869,"","",8210],["Vaadhoo",0.2276,73.2732,"GDh",1.926,"","",1496],["Fuvahmulah",-0.2948,73.4241,"Gn",5.009,"","",13781],["Feydhoo",-0.684,73.135,"S",null,"","Hithadhoo",5770],["Hithadhoo",-0.6075,73.0924,"S",6.545,"","",16989],["Hulhudhoo",-0.596,73.233,"S",null,"","Hulhumeedhoo",3641],["Maradhoo",-0.666,73.117,"S",null,"","Hithadhoo",3876],["Maradhoo-Feydhoo",-0.675,73.126,"S",null,"","Hithadhoo",1947],["Meedhoo",-0.582,73.222,"S",null,"","Hulhumeedhoo",3111]];          // [name, lat, lon, atollId, area km2]
+const ATOLLS = {}; for (const a of MAP.atolls) ATOLLS[a.id] = a;
+const BOX = window.__BOX__ = {"HA":[6.8,7.15,72.8,73.25],"HDh":[6.4,6.8,72.85,73.22],"Sh":[5.95,6.4,73.05,73.45],"N":[5.6,5.95,73.2,73.6],"R":[5.3,6.0,72.8,73.15],"B":[4.9,5.3,72.8,73.2],"Lh":[5.2,5.6,73.3,73.65],"K":[3.85,4.75,73.25,73.75],"AA":[3.95,4.5,72.7,73.05],"ADh":[3.4,3.95,72.7,73.05],"V":[3.25,3.75,73.3,73.75],"M":[2.7,3.15,73.35,73.65],"F":[2.95,3.35,72.75,73.05],"Dh":[2.55,2.95,72.75,73.05],"Th":[2.05,2.55,72.85,73.35],"L":[1.75,2.3,73.2,73.62],"GA":[0.48,0.95,72.9,73.55],"GDh":[0.1,0.48,72.9,73.55],"Gn":[-0.42,-0.18,73.32,73.54],"S":[-0.75,-0.55,73.03,73.28]};   // atoll id -> [lat0, lat1, lon0, lon1]
+/* raalhu. runs a nest for every atoll, plus a detailed Laamu mesh and a few outlying islands */
+const RAALHU_NEST = {HDh:'thiladhunmathi',Sh:'miladhunmadulu',N:'miladhunmadulu',R:'maalhosmadulu_n',B:'maalhosmadulu_s',Lh:'faadhippolhu',AA:'ari',ADh:'ari',V:'felidhoo',M:'mulaku',F:'nilandhe_n',Dh:'nilandhe_s',Th:'kolhumadulu',L:'Laamu',GA:'huvadhu',GDh:'huvadhu',Gn:'fuvahmulah',S:'addu'};
+const RAALHU_SOLO = {Kaashidhoo:'K', Thoddoo:'AA', Makunudhoo:'HDh', Goidhoo:'B'};   // outlying islands with their own nest
+const nestOf = r => RAALHU_SOLO[r[0]] === r[3] ? 'x_' + r[0].toLowerCase()
+ : r[3] === 'HA' ? (r[1] >= 6.88 ? 'ihavandhippolhu' : 'thiladhunmathi')
+ : r[3] === 'K' ? (r[1] >= 4.0 ? 'north_male' : 'south_male')
+ : RAALHU_NEST[r[3]] || 'maldives';
+const nestName = k => { const a = window.RAALHU_DATA && RAALHU_DATA.index && RAALHU_DATA.index.atolls[k]; return a ? a.name.replace(/ \(.*\)$/, '') : k; };
+/* deep links: every atholhu. tool opens at ?lat=&lon=&island= ; raalhu. uses its own #a=&p= address */
+const deep = (base, r) => `${base}?lat=${r[1]}&lon=${r[2]}&island=${encodeURIComponent(r[0])}`;
+const waveLink = r => `forecast.html#a=${nestOf(r)}&p=${r[1]},${r[2]}`;
+const LV = [['No heat stress','#d6eedf','#1b4d30'],['Bleaching Watch','#fff0a6','#584300'],['Bleaching Warning','#ffc56b','#5a3200'],['Alert Level 1','#ef7440','#fff'],['Alert Level 2','#c4231b','#fff']];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = d => d.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+const ago = iso => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? 'less than an hour ago' : h < 36 ? Math.round(h) + ' hours ago' : Math.round(h/24) + ' days ago'; };
+let HEAT = null, RAALHU = null;
+
+/* ---------- questions ---------- */
+const ART = {
+ wave:'<path d="M5 60c15-18 30-18 45 0s30 18 45 0 30-18 45 0"/><path d="M5 85c15-18 30-18 45 0s30 18 45 0 30-18 45 0"/>',
+ rain:'<path d="M30 55a22 22 0 0 1 4-43 30 30 0 0 1 56 8 18 18 0 0 1 0 35Z"/><path d="M45 72l-6 14M70 72l-6 14M95 72l-6 14"/>',
+ heat:'<path d="M60 12a10 10 0 0 1 20 0v52a20 20 0 1 1-20 0Z"/><path d="M70 40v32"/>',
+ shore:'<path d="M5 85c25-14 50-14 75 0s50 14 70 0"/><path d="M20 70c10-30 30-48 55-48s45 18 55 48"/>',
+ depth:'<path d="M5 25h140"/><path d="M5 25c25 45 45 70 70 70s45-25 70-70"/><path d="M75 95V60"/>',
+ sea:'<path d="M5 80h140"/><path d="M5 62c15-10 30-10 45 0s30 10 45 0 30-10 45 0"/><path d="M75 10v38M60 33l15 15 15-15"/>',
+ green:'<path d="M75 105V55"/><path d="M75 55c0-25 18-42 45-42 0 26-18 42-45 42Z"/><path d="M75 72c0-20-15-32-38-32 0 20 15 32 38 32Z"/>',
+ storm:'<path d="M75 20a40 40 0 1 0 40 40"/><path d="M75 40a20 20 0 1 0 20 20"/>',
+ light:'<path d="M95 15a40 40 0 1 0 30 55A32 32 0 0 1 95 15Z"/><path d="M30 95h10M55 95h10M80 95h10"/>',
+ past:'<path d="M15 90h120"/><path d="M25 80V60M45 80V52M65 80V64M85 80V44M105 80V36M125 80V24"/>',
+ future:'<path d="M15 85c30-5 50-25 70-45s40-25 50-25"/><path d="M118 10l17 5-5 17"/>',
+ quake:'<path d="M5 60h30l10-30 15 60 15-45 10 15h60"/>',
+ sun:'<circle cx="75" cy="55" r="22"/><path d="M75 10v12M75 88v12M30 55h12M108 55h12M43 23l8 8M99 79l8 8M43 87l8-8M99 31l8-8"/>',
+ haze:'<path d="M10 40h100M25 60h110M10 80h90"/>',
+};
+const QS = [
+ {k:'wave', c:'var(--c-wave)', tool:'raalhu', q:'Will the sea be rough tomorrow?', p:'Hour-by-hour wave height and direction for the whole Maldives, with detailed atoll nests.', go:'Open the wave forecast', url:'forecast.html', who:['sea','reef','council']},
+ {k:'depth', c:'var(--c-depth)', tool:'funmin', q:'What does the seabed around my atoll look like?', p:'Fly over every atoll in 3D at 10 m detail, a first for the Maldives. Draw depth profiles.', go:'Explore the seabed in 3D', url:BASE+'/funmin-web/', who:['all','reef','research','sea']},
+ {k:'shore', c:'var(--c-shore)', tool:'vodun', q:'Is my island\'s beach eroding?', p:'Map shorelines for any island back to 1990, see where it grew or shrank, and download them.', go:'Map and download shorelines', url:BASE+'/vodun-web/', who:['all','council','research'], anywhere:true},
+ {k:'heat', c:'var(--c-heat)', tool:'hoonu', q:'Are the corals near me under heat stress?', p:'Bleaching alerts for every atoll, a 10-day outlook and 40 years of sea temperature.', go:'Check coral heat stress', url:BASE+'/hoonu-web/', who:['all','reef','research']},
+ {k:'rain', c:'var(--c-rain)', tool:'vai', q:'Will it rain or blow this weekend?', p:'Rain, wind and gusts for the next 48 hours, with a GIF to share on Viber.', go:'See rain and wind', url:BASE+'/vai-web/', who:['all','sea','council']},
+ {k:'storm', c:'var(--c-storm)', tool:'raalhu storm', q:'Is a storm surge coming to my island?', p:'When a cyclone is near, we run sea state and udha risk island by island.', go:'Open storm runs', url:'storm.html', who:['council','sea']},
+ {k:'haze', c:'#5d6f8f', tool:'vai', q:'Is the haze bad today?', p:'Particulate haze and air quality, which drifts in from the north from December to March.', go:'See the haze forecast', url:BASE+'/vai-web/', who:['all','council']},
+ {k:'light', c:'#3b2f8f', tool:'rei_ali', q:'Is my island getting brighter at night?', p:'Night-time light for every island, month by month: growth, newly lit islands and atoll totals.', go:'See night lights', url:BASE+'/rei_ali-web/', who:['all','council','research']},
+ {k:'sea', c:'var(--c-sea)', tool:'lonugandu_ufulun', q:'How high could the sea be in 2050 or 2100?', p:'IPCC sea-level scenarios, when key heights are crossed, and how often today\'s extreme high waters will return.', go:'See sea-level scenarios', url:BASE+'/lonugandu_ufulun-web/', who:['all','council','research']},
+ {k:'green', c:'var(--c-green)', tool:'fehikan', q:'How has the vegetation on my island changed?', p:'Green cover as a share of the island, year by year, from free satellite images processed in your browser.', go:'Measure vegetation', url:BASE+'/fehikan-web/', who:['all','council','research'], anywhere:true},
+ {k:'past', c:'#c0352b', tool:'kureege_moosun', q:'Is it hotter than when I was young?', p:'Temperature, rain, wind and sunshine since 1940 for any atoll, with records, trends and climate stripes.', go:'Explore past climate', url:BASE+'/kureege_moosun-web/', who:['all','research','council'], anywhere:true},
+ {k:'future', c:'#be185d', tool:'musthaqbalge_moosun', q:'What will the weather be like in 2050?', p:'High-resolution CMIP6 projections for any atoll: heat, rain, wind, humidity and extremes.', go:'See future climate', url:BASE+'/musthaqbalge_moosun-web/', who:['all','research','council'], anywhere:true},
+ {k:'quake', c:'#475569', tool:'gudun', q:'How fast could a tsunami reach us?', p:'Indian Ocean earthquakes and indicative tsunami arrival times and heights for every atoll.', go:'Explore earthquakes and tsunami', url:BASE+'/gudun-web/', who:['council','research','all']},
+ {k:'sun', c:'var(--c-sun)', tool:'iru', q:'How much power could my island get from the sun?', p:'Solar potential and a simple solar, battery and diesel calculator.', url:'', who:['council','research']},
+];
+let WHO = 'all';
+function renderQs(){
+ const rank = q => WHO === 'all' ? 0 : (q.who.includes(WHO) ? 0 : 1);
+ const list = QS.map((q, i) => ({q, i})).sort((a, b) => rank(a.q) - rank(b.q) || (a.q.url ? 0 : 1) - (b.q.url ? 0 : 1) || a.i - b.i);
+ $('#qs').innerHTML = list.map(({q}) => {
+  const soon = !q.url, dim = WHO !== 'all' && !q.who.includes(WHO);
+  const ink = q.k === 'sun' && !soon ? ' dark-ink' : '';
+  const inner = `<svg class="art" viewBox="0 0 150 110" aria-hidden="true">${ART[q.k]}</svg>
+   <small>${esc(q.tool)}.${q.anywhere ? ' <em class="any">works anywhere</em>' : ''}</small><b>${esc(q.q)}</b><p>${esc(q.p)}</p>
+   <span class="go">${soon ? 'Coming soon' : esc(q.go) + ' →'}</span>`;
+  return soon ? `<div class="q soon${dim?' dim':''}" style="--c:${q.c}">${inner}</div>`
+              : `<a class="q${ink}${dim?' dim':''}" style="--c:${q.c}" href="${esc(q.url)}">${inner}</a>`;
+ }).join('');
+}
+document.querySelector('.who').addEventListener('click', e => {
+ const b = e.target.closest('button'); if (!b) return;
+ WHO = b.dataset.who;
+ document.querySelectorAll('.who button').forEach(x => x.setAttribute('aria-pressed', x === b));
+ renderQs();
+});
+renderQs();
+
+/* ---------- island search ---------- */
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’`.\-\s]/g, '').toLowerCase();
+const NI = ISL.map(r => ({r, n: norm(r[0]), o: (r[5] || '').split(' / ').filter(Boolean).map(norm)}));
+const input = $('#isl'), sugg = $('#sugg');
+let opts = [], sel = -1;
+function suggest(){
+ const v = norm(input.value);
+ if (!v) { sugg.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+ const hit = x => x.n.startsWith(v) || x.o.some(o => o.startsWith(v));
+ opts = NI.filter(hit).concat(NI.filter(x => !hit(x) && (x.n.includes(v) || x.o.some(o => o.includes(v)))))
+  .sort((a, b) => (hit(b) - hit(a)) || (b.r[4] || 0) - (a.r[4] || 0)).slice(0, 8).map(x => x.r);
+ sel = -1;
+ sugg.innerHTML = opts.length ? opts.map((r, i) => `<button role="option" data-i="${i}" aria-selected="false">${esc(r[0])}${r[5] ? ` <small>(${esc(r[5])})</small>` : ''} <small>${esc(ATOLLS[r[3]].name)} Atoll</small></button>`).join('')
+  : '<button disabled>No island by that name. Try another spelling.</button>';
+ sugg.hidden = false; input.setAttribute('aria-expanded', 'true');
+}
+input.addEventListener('input', suggest);
+input.addEventListener('keydown', e => {
+ if (sugg.hidden || !opts.length) return;
+ if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+  sugg.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-selected', i === sel)); }
+ if (e.key === 'Enter') { e.preventDefault(); pick(opts[Math.max(sel, 0)]); }
+ if (e.key === 'Escape') sugg.hidden = true;
+});
+sugg.addEventListener('mousedown', e => { const b = e.target.closest('button[data-i]'); if (b) { e.preventDefault(); pick(opts[+b.dataset.i]); } });
+input.addEventListener('blur', () => setTimeout(() => sugg.hidden = true, 120));
+document.querySelector('.tries').addEventListener('click', e => {
+ const b = e.target.closest('button[data-try]'); if (!b) return;
+ const [n, at] = b.dataset.try.split('|');
+ const r = ISL.filter(x => x[0] === n && (!at || x[3] === at)).sort((a, b) => (b[4] || 0) - (a[4] || 0))[0];
+ if (r) pick(r);
+});
+
+let PICK = null;
+function pick(r){
+ history.replaceState(null,'','?island='+r[1]+','+r[2]); PICK = r; input.value = r[0]; sugg.hidden = true; input.setAttribute('aria-expanded', 'false');
+ renderIsland(); markPin(r);
+ window.flyTo && window.flyTo(r[3], r);
+ $('#island').classList.add('on');
+ setTimeout(() => $('#island').scrollIntoView({behavior:'smooth', block:'start'}), 60);
+}
+$('#isClose').addEventListener('click', () => { history.replaceState(null,'',location.pathname); PICK = null; $('#island').classList.remove('on'); input.value = ''; markPin(null); window.scrollTo({top:0, behavior:'smooth'}); });
+
+/* ---------- island snapshot: live numbers from raalhu. (waves, overwash) and vai. (wind, rain, haze) ---------- */
+const SNAP = {raalhu:null, vai:null};
+const loadJS = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
+function getRaalhu(){
+ if (SNAP.raalhu) return SNAP.raalhu;
+ return SNAP.raalhu = (async () => {
+  const R = window.RAALHU_DATA || {};
+  if (!R.index) await loadJS('data/index.js?t=' + Date.now());
+  const ix = window.RAALHU_DATA.index, ds = (ix.atolls.maldives || {}).dates || [];
+  const date = ds[ds.length - 1]; if (!date) throw new Error('no national run');
+  await Promise.all([loadJS(`data/maldives/${date}/meta.js`), loadJS(`data/maldives/${date}/islands.js`).catch(() => null)]);
+  const D = window.RAALHU_DATA;
+  return {meta: D[`maldives/${date}/meta`], isl: D[`maldives/${date}/islands`] || null, date};
+ })().catch(e => { SNAP.raalhu = null; throw e; });
+}
+function getVai(){
+ if (SNAP.vai) return SNAP.vai;
+ return SNAP.vai = (window.FORECAST ? Promise.resolve() : loadJS(BASE + '/vai-web/forecast_data.js')).then(() => window.FORECAST)
+  .catch(e => { SNAP.vai = null; throw e; });
+}
+const dist2 = (a, b, c, d) => (a - c) ** 2 + ((b - d) * Math.cos(a * Math.PI / 180)) ** 2;
+const nowIdx = (times) => { const t = Date.now(); let k = 0, bd = 1e18; times.forEach((x, i) => { const d = Math.abs(new Date(x).getTime() - t); if (d < bd) { bd = d; k = i; } }); return k; };
+function spark(vals, k, opt = {}){
+ const v = vals.map(x => (x == null || isNaN(x)) ? null : +x), ok = v.filter(x => x != null);
+ if (ok.length < 2) return '';
+ const W = 300, H = 46, max = Math.max(opt.min || 0, ...ok) || 1, n = v.length;
+ const X = i => (i / (n - 1)) * W, Y = x => H - 3 - (x / max) * (H - 8);
+ if (opt.bars) return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${v.map((x, i) => x == null ? '' : `<rect x="${X(i) - W / n / 2 + 1}" y="${Y(x)}" width="${Math.max(2, W / n - 2)}" height="${H - 3 - Y(x)}" rx="2" fill="rgba(255,255,255,${i === k ? .95 : .55})"/>`).join('')}</svg>`;
+ const pts = v.map((x, i) => x == null ? null : `${X(i).toFixed(1)},${Y(x).toFixed(1)}`).filter(Boolean);
+ return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M${pts.join('L')}L${W},${H}L0,${H}Z" fill="rgba(255,255,255,.18)"/><path d="M${pts.join('L')}" fill="none" stroke="#fff" stroke-width="2.2" vector-effect="non-scaling-stroke"/>${v[k] != null ? `<circle cx="${X(k)}" cy="${Y(v[k])}" r="4" fill="#fff"/>` : ''}</svg>`;
+}
+const arrow = (deg) => `<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${deg}deg)"><path d="M12 3v15M6 12l6 7 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const compass = d => ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
+const f1 = x => (x == null || isNaN(x)) ? '–' : (+x).toFixed(1);
+const KT = 1.94384;
+
+const JOINED = {Hithadhoo: 6.545, Hulhumeedhoo: 3.292};
+/* registered population (Statistics Maldives yearbook 2026). Malé, Hulhumalé and Vilimalé count as one: Greater Malé,
+   which also includes people registered to Malé City as a whole (Dafthar). */
+const GREATER_MALE = ['Malé', 'Hulhumalé', 'Vilimalé'], DAFTHAR = 8846;
+const isGM = r => r[3] === 'K' && GREATER_MALE.includes(r[0]);
+const GM_POP = ISL.filter(isGM).reduce((s, r) => s + (r[7] || 0), 0) + DAFTHAR;
+const POP_UNITS = ISL.filter(r => !isGM(r) && r[7] != null).map(r => ({r, pop: r[7]})).concat([{r: null, gm: true, pop: GM_POP}]).sort((a, b) => b.pop - a.pop);
+const ordN = n => n + (['th','st','nd','rd'][(n % 100 - 20) % 10] || ['th','st','nd','rd'][n % 100] || 'th');
+function snapPop(r){
+ const gm = isGM(r), pop = gm ? GM_POP : r[7];
+ if (pop == null) return `<div class="sn w3" style="--g:linear-gradient(135deg,#4a2a8a,#7b4dff)"><small>Registered population</small><div class="big">–</div><div class="sub">Not readable in the published table for ${esc(r[0])}.</div></div>`;
+ const nat = POP_UNITS.findIndex(u => gm ? u.gm : u.r === r) + 1;
+ const inAt = gm ? null : ISL.filter(x => x[3] === r[3] && !isGM(x) && x[7] != null).sort((a, b) => b[7] - a[7]);
+ const atRank = inAt ? inAt.indexOf(r) + 1 : 0, at = ATOLLS[r[3]];
+ return `<div class="sn w3" style="--g:linear-gradient(135deg,#4a2a8a,#7b4dff)"><small>Registered population</small>
+  <div class="big">${pop.toLocaleString('en-GB')}</div>
+  <div class="sub">${gm ? `<b>Greater Malé</b>: Malé, Hulhumalé and Vilimalé together, with people registered to Malé City as a whole. ` : ''}${nat === 1 ? '<b>Largest</b> in the Maldives' : `<b>${ordN(nat)}</b> of ${POP_UNITS.length} inhabited islands in the Maldives`}${atRank && inAt.length > 1 ? `; ${ordN(atRank)} of ${inAt.length} in ${esc(at.name)}` : ''}.</div>
+  <div class="src" style="margin-top:auto">Statistics Maldives yearbook 2026: people registered to the island, which can differ from who lives there.</div></div>`;
+}
+function snapArea(r){
+ const [name, lat, lon, aid, km2, official, host] = r, at = ATOLLS[aid];
+ const ord = n => n + (['th','st','nd','rd'][(n % 100 - 20) % 10] || ['th','st','nd','rd'][n % 100] || 'th');
+ if (km2 == null) {
+  const hk = JOINED[host] || 0, ha = hk * 100;
+  return `<div class="sn w3" style="--g:linear-gradient(135deg,#b7791f,#f2a20c)"><small>Island size</small>
+   <div class="big">${f1(hk)}<u>km²</u></div>
+   <div class="sub">${esc(name)} is one of the communities on the joined island of <b>${esc(host)}</b>, ${Math.round(ha)} ha in all, linked by road${(() => { const all = ISL.filter(x => x[4] != null).map(x => x[4]).concat(host in JOINED && !ISL.some(x => x[0] === host && x[4] != null) ? [hk] : []).sort((a, b) => b - a), n = all.indexOf(hk) + 1; return n ? `. Together that is the <b>${ord(n)}</b> largest inhabited island in the Maldives` : ''; })()}.</div>
+   <div class="src" style="margin-top:auto">Island outline (raalhu.)</div></div>`;
+ }
+ const ha = km2 * 100, same = ISL.filter(x => x[3] === aid && x[4] != null).sort((a, b) => b[4] - a[4]), rank = same.indexOf(r) + 1;
+ const shared = ISL.filter(x => x[6] === name && x[3] === aid).map(x => x[0]);
+ const all = ISL.filter(x => x[4] != null).sort((a, b) => b[4] - a[4]), nrank = all.indexOf(r) + 1;
+ const pitches = ha / 0.714, full = Math.floor(Math.min(pitches, 120)), part = pitches < 120 && pitches % 1 > 0.15;
+ return `<div class="sn w3" style="--g:linear-gradient(135deg,#b7791f,#f2a20c)"><small>Island size</small>
+  <div class="big">${ha >= 100 ? f1(km2) + '<u>km²</u>' : Math.round(ha) + '<u>ha</u>'}</div>
+  <div class="sub">${ha >= 100 ? Math.round(ha) + ' ha · ' : ''}${!rank ? '' : same.length === 1 ? `The <b>largest</b> inhabited island in ${esc(at.name)}` : rank === 1 ? `<b>Largest</b> of ${same.length} inhabited islands in ${esc(at.name)}` : `<b>${ord(rank)}</b> largest of ${same.length} inhabited islands in ${esc(at.name)}`}${shared.length ? `, shared with ${shared.map(esc).join(', ').replace(/, ([^,]*)$/, ' and $1')}` : ''}. ${nrank ? (nrank === 1 ? '<b>Largest</b> inhabited island in the Maldives' : `<b>${ord(nrank)}</b> of ${all.length} in the Maldives`) + '. ' : ''}About <b>${pitches >= 10 ? Math.round(pitches) : pitches.toFixed(1)}</b> football pitches.</div>
+  <div class="pitches" aria-hidden="true">${'<i></i>'.repeat(full)}${part ? '<i class="part"></i>' : ''}${pitches > 120 ? ' <span style="font-size:11px;opacity:.8">+' + Math.round(pitches - 120) + '</span>' : ''}</div>
+  <div class="src">Island outline (raalhu. or OpenStreetMap)</div></div>`;
+}
+function snapWaves(R, r){
+ const [name, lat, lon] = r, M = R.meta, spots = M.spots || [];
+ const s = spots.slice().sort((a, b) => dist2(a.lat, a.lon, lat, lon) - dist2(b.lat, b.lon, lat, lon))[0];
+ if (!s) return '';
+ const times = M.hours.map(h => new Date(new Date(M.t0).getTime() + h * 3600e3).toISOString()), k = nowIdx(times);
+ const mx = Math.max(...s.hs), km = s.hs.indexOf(mx), when = new Date(times[km]).toLocaleString('en-GB', {weekday:'short', hour:'2-digit', minute:'2-digit'});
+ const where = s.name.split(': ').slice(1).join(': ') || s.name;
+ return `<a class="sn w4" href="${waveLink(r)}" style="--g:linear-gradient(135deg,#0b4fb3,#1e7bff)"><small>Waves nearby</small>
+  <div class="big">${f1(s.hs[k])}<u>m</u>${s.dir ? arrow(s.dir[k]) : ''}</div>
+  <div class="sub">${s.dir ? `From the ${compass(s.dir[k])}, ` : ''}${f1(s.tm01[k])} s period${s.swell ? `, swell ${f1(s.swell[k])} m` : ''}. Peak <b>${f1(mx)} m</b> ${esc(when)}.</div>
+  ${spark(s.hs, k, {min:0.5})}<div class="src">raalhu. SWAN forecast · ${esc(where)}</div></a>`;
+}
+function snapOverwash(R, r){
+ const I = R.isl; if (!I || !I.islands) return '';
+ const [name, lat, lon] = r, nn = name.toLowerCase();
+ let best = null, bd = 1e9;
+ for (const i of I.islands) { const d = dist2(i.lat, i.lon, lat, lon) * (i.name && i.name.toLowerCase() === nn ? 0.2 : 1); if (d < bd) { bd = d; best = i; } }
+ const M = R.meta, times = M.hours.map(h => new Date(new Date(M.t0).getTime() + h * 3600e3).toISOString()), k = nowIdx(times);
+ if (!best || bd > 0.0004) return `<a class="sn w4" href="${waveLink(r)}" style="--g:linear-gradient(135deg,#2b3a67,#4c5d99)"><small>Overwash check</small><div class="big">–</div><div class="sub">${esc(name)} is not in the island overwash check yet.</div><div class="src">raalhu. island screening</div></a>`;
+ const lv = I.levels || (I.counter && I.counter.levels) || [0.05, 0.3], mx = best.max_chance || 0;
+ const lab = mx >= lv[1] ? ['High', '#b4232f', '#e2445c'] : mx >= lv[0] ? ['Moderate', '#b45309', '#f59e0b'] : ['Low', '#11705a', '#16a37f'];
+ return `<a class="sn w4" href="${waveLink(r)}" style="--g:linear-gradient(135deg,${lab[1]},${lab[2]})"><small>Overwash risk, next 48 h</small>
+  <div class="big">${Math.round(mx * 100)}<u>%</u> <span class="lvlchip">${lab[0]}</span></div>
+  <div class="sub">Chance that waves and tide wash over the island edge. Now ${Math.round((best.chance[k] || 0) * 100)}%.</div>
+  ${spark(best.chance.map(x => x * 100), k, {min:10})}<div class="src">raalhu. screening estimate, not a flood warning</div></a>`;
+}
+function vaiSeries(F, lat, lon){
+ const G = F.grid, PK = F.meta.packing || {}, nx = G.lons.length, ny = G.lats.length;
+ const j = Math.round((G.lats[0] - lat) / Math.abs(G.lats[0] - G.lats[1])), i = Math.round((lon - G.lons[0]) / Math.abs(G.lons[1] - G.lons[0]));
+ if (j < 0 || j >= ny || i < 0 || i >= nx) return null;
+ const at = (f, key) => { const a = f[key]; if (!a) return null; const x = Array.isArray(a[0]) ? a[j][i] : a[j * nx + i]; return x == null ? null : (Array.isArray(a[0]) ? x : x / (PK[key] || 1)); };
+ const o = {times:F.times, rain:[], speed:[], dir:[], gust:[], pm:[], aqi:[]};
+ F.fields.forEach(f => { const u = at(f, 'u'), v = at(f, 'v'); o.rain.push(at(f, 'precip')); o.speed.push(u == null ? null : Math.hypot(u, v)); o.dir.push(u == null ? null : (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360); o.gust.push(at(f, 'gust')); });
+ const P = F.pm;
+ if (P) { const pj = Math.round((P.lats[0] - lat) / Math.abs(P.lats[0] - P.lats[1])), pi = Math.round((lon - P.lons[0]) / Math.abs(P.lons[1] - P.lons[0])), pnx = P.lons.length;
+  P.fields.forEach(f => { const g = key => { const a = f[key]; if (!a || pj < 0 || pi < 0 || pj >= P.lats.length || pi >= pnx) return null; const x = a[pj * pnx + pi]; return x == null ? null : x / (P.packing[key] || 1); }; o.pm.push(g('pm2_5')); o.aqi.push(g('aqi')); }); }
+ return o;
+}
+function snapWind(S, r){
+ const k = nowIdx(S.times), sp = S.speed[k], g = S.gust[k];
+ const mx = Math.max(...S.speed.filter(x => x != null));
+ return `<a class="sn w3" href="${deep(BASE + '/vai-web/', r)}" style="--g:linear-gradient(135deg,#00708a,#00a9cc)"><small>Wind now</small>
+  <div class="big">${Math.round(sp * KT)}<u>kt</u>${S.dir[k] != null ? arrow(S.dir[k]) : ''}</div>
+  <div class="sub">From the ${compass(S.dir[k])}${g != null ? `, gusts <b>${Math.round(g * KT)} kt</b>` : ''}. Strongest in 48 h: ${Math.round(mx * KT)} kt.</div>
+  ${spark(S.speed.map(x => x == null ? null : x * KT), k, {min:10})}<div class="src">vai. ECMWF IFS 9 km</div></a>`;
+}
+function snapRain(S, r){
+ const k = nowIdx(S.times), sum = (a, b) => S.rain.slice(a, b).reduce((s, x) => s + (x || 0), 0);
+ const d24 = sum(k, k + 8), d48 = sum(k, S.rain.length);
+ const wet = d48 < 1 ? 'Mostly dry' : d48 < 10 ? 'A few showers' : d48 < 30 ? 'Showery' : 'Wet';
+ return `<a class="sn w3" href="${deep(BASE + '/vai-web/', r)}" style="--g:linear-gradient(135deg,#1b4a8a,#3f7fd6)"><small>Rain, next ${Math.min(48, (S.rain.length - k) * 3)} h</small>
+  <div class="big">${Math.round(d48)}<u>mm</u></div>
+  <div class="sub"><b>${wet}.</b> ${Math.round(d24)} mm in the next ${Math.min(24, (S.rain.length - k) * 3)} hours.</div>
+  ${spark(S.rain, k, {bars:true, min:2})}<div class="src">vai. ECMWF IFS 9 km, 3-hourly</div></a>`;
+}
+function snapHaze(S, r){
+ if (!S.pm.length || S.pm.every(x => x == null)) return '';
+ const k = nowIdx(S.times), pm = S.pm[k], aqi = S.aqi[k];
+ const band = aqi == null ? (pm < 9 ? 0 : pm < 35.5 ? 1 : pm < 55.5 ? 2 : 3) : (aqi <= 50 ? 0 : aqi <= 100 ? 1 : aqi <= 150 ? 2 : 3);
+ const B = [['Good','#11705a','#22a06b'],['Moderate','#9a6b00','#e0a800'],['Unhealthy for some','#a14400','#e8742a'],['Unhealthy','#9b1c31','#e2445c']][band];
+ return `<a class="sn w3" href="${deep(BASE + '/vai-web/', r)}" style="--g:linear-gradient(135deg,${B[1]},${B[2]})"><small>Air quality</small>
+  <div class="big">${aqi != null ? Math.round(aqi) + '<u>US AQI</u>' : Math.round(pm) + '<u>µg/m³</u>'}</div>
+  <div class="sub"><b>${B[0]}.</b> PM2.5 ${f1(pm)} µg/m³ now.</div>
+  ${spark(S.pm, k, {min:15})}<div class="src">vai. CAMS haze forecast</div></a>`;
+}
+function snapHeat(r){
+ const w = HEAT && HEAT.atolls.find(x => x.id === r[3]); if (!w) return '';
+ const L = LV[Math.min(w.now.level|0, 4)];
+ return `<a class="sn w3" href="${deep(BASE + '/hoonu-web/', r)}" style="--g:linear-gradient(135deg,#b0103f,#ff3d6e)"><small>Sea temperature</small>
+  <div class="big">${w.now.sst.toFixed(1)}<u>°C</u></div>
+  <div class="sub">${w.now.anom >= 0 ? '+' : ''}${w.now.anom.toFixed(1)} °C on normal. <span class="lvlchip" style="background:${L[1]};color:${L[2]}">${L[0]}</span></div>
+  <div class="src" style="margin-top:auto">hoonu. NOAA Coral Reef Watch, atoll average</div></a>`;
+}
+let SNAP_TOKEN = 0;
+async function renderSnap(){
+ const r = PICK; if (!r) return;
+ const my = ++SNAP_TOKEN, box = $('#isSnap');
+ const ph = (t, g, w = 'w4') => `<div class="sn ${w} load" style="--g:${g}"><small>${t}</small><div class="big">···</div><div class="sub">Loading…</div></div>`;
+ const parts = {area: snapArea(r), pop: snapPop(r), heat: snapHeat(r), waves: ph('Waves nearby', 'linear-gradient(135deg,#0b4fb3,#1e7bff)'), over: ph('Overwash risk', 'linear-gradient(135deg,#2b3a67,#4c5d99)'),
+  wind: ph('Wind now', 'linear-gradient(135deg,#00708a,#00a9cc)', 'w3'), rain: ph('Rain, next 48 h', 'linear-gradient(135deg,#1b4a8a,#3f7fd6)', 'w3'), haze: ''};
+ const draw = () => { if (my !== SNAP_TOKEN) return;
+  box.innerHTML = parts.area + parts.pop + parts.waves + parts.over + parts.wind + parts.rain + parts.haze + parts.heat;
+  // keep rows full: four tiles per row, a short last row shares the width
+  const t = [...box.children], full = t.length - t.length % 4, last = t.slice(full);
+  t.slice(0, full).forEach(x => x.style.gridColumn = 'span 3'); last.forEach(x => x.style.gridColumn = `span ${12 / last.length}`);
+ };
+ draw();
+ getRaalhu().then(R => { parts.waves = snapWaves(R, r); parts.over = snapOverwash(R, r); draw(); })
+  .catch(() => { parts.waves = '<div class="sn">Wave data unavailable</div>'; parts.over = ''; draw(); });
+ getVai().then(F => { const S = vaiSeries(F, r[1], r[2]); if (!S) throw 0; parts.wind = snapWind(S, r); parts.rain = snapRain(S, r); parts.haze = snapHaze(S, r); draw(); })
+  .catch(() => { parts.wind = '<div class="sn">Weather feed unavailable</div>'; parts.rain = ''; draw(); });
+}
+
+function renderIsland(){
+ if (!PICK) return;
+ const [name, lat, lon, aid] = PICK, at = ATOLLS[aid];
+ $('#isName').textContent = name;
+ if (renderIsland.last !== PICK) { renderIsland.last = PICK; renderSnap(); } else { const h = $('#isSnap .sn[href*="hoonu-web"]'); if (!h && HEAT) renderSnap(); }
+ $('#isWhere').textContent = `${at.name} Atoll · ${lat.toFixed(3)}°${lat >= 0 ? 'N' : 'S'}, ${lon.toFixed(3)}°E`;
+ const w = HEAT && HEAT.atolls.find(x => x.id === aid);
+ const heat = w ? (() => { const L = LV[Math.min(w.now.level|0, 4)];
+   return `<span class="lvl" style="background:${L[1]};color:${L[2]}">${L[0]}</span> in ${esc(at.name)}. Sea surface ${w.now.sst.toFixed(1)} °C, ${w.now.anom >= 0 ? '+' : ''}${w.now.anom.toFixed(1)} °C on normal for the time of year.`; })()
+   : `Bleaching alert level and 10-day outlook for ${esc(at.name)}.`;
+ const nk = nestOf(PICK), wave = nk === 'Laamu' ? {a:true, t:`Covered by the most detailed raalhu. mesh. Opens with ${name} selected.`}
+   : {a:true, t:`Covered by the ${esc(nestName(nk))} nest of the daily wave model. Opens with ${name} selected.`};
+ const R = PICK;
+ const cards = [
+  {c:'var(--c-depth)', s:'Seabed in 3D', b:`${at.name} from below`, p:'See the reef, lagoon and channels around the island at 10 m detail.', btn:'fly', go:'Show it in 3D ↑'},
+  {c:'var(--c-depth)', s:'Depth explorer', b:`Depths around ${name}`, p:'Depth profiles, areas and volumes in funmin., opened at the island.', url:deep(BASE+'/funmin-web/', R), go:'Open funmin →'},
+  {c:'var(--c-heat)', s:'Coral heat stress', b:'Corals near ' + name, p:heat, url:deep(BASE+'/hoonu-web/', R), go:'Open hoonu →', raw:true},
+  {c:'var(--c-wave)', s:'Waves', b:`Waves around ${name}`, p:wave.t, url:waveLink(R), go:'Open raalhu →'},
+  {c:'var(--c-shore)', s:'Shoreline', b:`Has ${name} grown or shrunk?`, p:`Opens vodun. zoomed on ${name}: draw round the island to trace its coastline since 1990.`, url:deep(BASE+'/vodun-web/', R), go:'Open vodun →'},
+  {c:'var(--c-rain)', s:'Rain and wind', b:'The next 48 hours', p:`Rain, wind, gusts and haze over ${esc(at.name)}.`, url:deep(BASE+'/vai-web/', R), go:'Open vai →'},
+  {c:'#5b4fd0', s:'Night lights', b:`${name} after dark`, p:'How bright the island is at night, month by month, from NASA VIIRS.', url:deep(BASE+'/rei_ali-web/', R), go:'Open rei_ali →'},
+  {c:'var(--c-sea)', s:'Sea level', b:'The sea in 2050 and 2100', p:'IPCC scenarios for the Maldives and how often extreme high water will return.', url:deep(BASE+'/lonugandu_ufulun-web/', R), go:'Open lonugandu_ufulun →'},
+  {c:'var(--c-green)', s:'Vegetation', b:`How green is ${name}?`, p:`Trace the island and measure its green cover year by year.`, url:deep(BASE+'/fehikan-web/', R), go:'Open fehikan →'},
+  {c:'#c0352b', s:'Past climate', b:`${esc(at.name)} since 1940`, p:'Temperature, rain and wind records and trends for the atoll.', url:deep(BASE+'/kureege_moosun-web/', R), go:'Open kureege_moosun →'},
+  {c:'#be185d', s:'Future climate', b:`${esc(at.name)} in 2050`, p:'How hot, wet and windy the atoll could get.', url:deep(BASE+'/musthaqbalge_moosun-web/', R), go:'Open musthaqbalge_moosun →'},
+  {c:'#64748b', s:'Tsunami', b:'Arrival time and height', p:`Indicative tsunami arrival for ${esc(at.name)} from Indian Ocean earthquakes.`, url:deep(BASE+'/gudun-web/', R), go:'Open gudun →'},
+ ];
+ $('#isGrid').innerHTML = cards.map(k => {
+  const body = `<small>${k.s}</small><b>${esc(k.b)}</b><p>${k.raw ? k.p : esc(k.p)}</p>${k.soon ? '' : `<span class="go">${k.go}</span>`}`;
+  if (k.btn) return `<button class="is-card" style="--c:${k.c}" id="isFly">${body}</button>`;
+  if (k.url) return `<a class="is-card" style="--c:${k.c}" href="${k.url}">${body}</a>`;
+  return `<div class="is-card${k.soon || !k.url ? ' soon' : ''}" style="--c:${k.c}">${body.replace(/<span class="go">.*<\/span>/, '')}</div>`;
+ }).join('');
+ const f = $('#isFly'); if (f) f.onclick = () => { window.flyTo && window.flyTo(aid, PICK); window.scrollTo({top:0, behavior:'smooth'}); };
+}
+
+/* ---------- 2D map ---------- */
+const svg = $('#map'), NS = 'http://www.w3.org/2000/svg';
+const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const g = el('g', {transform:'translate(8 6)'}), LX = MAP.W + 46;
+const labs = MAP.atolls.map(a => ({a, y: a.y + a.h/2})).sort((p, q) => p.y - q.y);
+for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i-1].y < 15.5) labs[i].y = labs[i-1].y + 15.5;
+const parts = {};
+for (const L of labs) {
+ const a = L.a;
+ const box = el('rect', {class:'ab', x:a.x-2, y:a.y-2, width:a.w+4, height:a.h+4, rx:3}, g);
+ el('path', {class:'lead', d:`M${a.x+a.w+2} ${a.y+a.h/2}L${LX-14} ${L.y}`}, g);
+ const sq = el('rect', {class:'sq', x:LX-12, y:L.y-5.5, width:10, height:10, fill:'#24406e'}, g);
+ const tx = el('text', {class:'lab', x:LX+2, y:L.y+4.2}, g); tx.textContent = a.name;
+ parts[a.id] = {box, sq, tx, a};
+ for (const n of [box, tx]) {
+  n.addEventListener('mouseenter', () => showAtoll(a.id));
+  n.addEventListener('click', () => { window.flyTo && window.flyTo(a.id); window.scrollTo({top:0, behavior:'smooth'}); });
+ }
+}
+el('path', {class:'isl', d:MAP.d1, 'stroke-width':1.9}, g);
+el('path', {class:'isl', d:MAP.d2, 'stroke-width':2.9}, g);
+el('path', {class:'isl', d:MAP.d3, 'stroke-width':4}, g);
+const pin = el('circle', {class:'pin', r:5, cx:-50, cy:-50}, g);
+svg.setAttribute('viewBox', `0 0 ${LX + 128} ${MAP.H + 16}`);
+const P = MAP.proj;
+function markPin(r){ if (!r) { pin.setAttribute('cx', -50); return; } pin.setAttribute('cx', (r[2]-P[0])*P[2]*P[3]); pin.setAttribute('cy', (P[1]-r[1])*P[2]); }
+const cap = $('#cap'), capDefault = cap.innerHTML;
+function showAtoll(id){
+ for (const k in parts) { parts[k].box.classList.toggle('on', k === id); parts[k].tx.classList.toggle('on', k === id); }
+ const p = parts[id], w = HEAT && HEAT.atolls.find(x => x.id === id);
+ let s = `<b>${esc(p.a.name)}</b>`;
+ if (w) s += `: ${LV[Math.min(w.now.level|0, 4)][0]}, sea surface ${w.now.sst.toFixed(1)} °C (${w.now.anom >= 0 ? '+' : ''}${w.now.anom.toFixed(1)} °C on normal).`;
+ 
+ cap.innerHTML = s + ' Click for 3D.';
+}
+svg.addEventListener('mouseleave', () => { for (const k in parts) { parts[k].box.classList.remove('on'); parts[k].tx.classList.remove('on'); } cap.innerHTML = capDefault; });
+
+/* ---------- live feeds ---------- */
+fetch(BASE + '/hoonu-web/warnings.json', {cache:'no-store'}).then(r => r.json()).then(w => {
+ HEAT = w;
+ for (const a of w.atolls) if (parts[a.id]) parts[a.id].sq.setAttribute('fill', LV[Math.min(a.now.level|0, 4)][1]);
+ const L = LV[Math.min(w.national.now|0, 4)], n = (w.national.affected||[]).length;
+ $('#tSst').innerHTML = `<span class="lvl" style="background:${L[1]};color:${L[2]}">${L[0]}</span> in ${n} of ${w.atolls.length} atolls, satellite data to ${fmt(new Date(w.lastObs))}.`;
+ renderIsland();
+}).catch(() => {});
+const sc = document.createElement('script');
+sc.src = 'data/index.js?t=' + Date.now();
+sc.onload = () => { try {
+ const ix = window.RAALHU_DATA.index, A = ix.atolls, a = A.maldives || A.Laamu, last = a.dates[a.dates.length-1];
+ const d = new Date(+last.slice(0,4), +last.slice(4,6)-1, +last.slice(6,8)), nests = Object.keys(A).filter(k => k !== 'maldives' && !k.startsWith('x_')).length;
+ $('#tWaves').textContent = `Whole Maldives plus ${nests} atoll nests, forecast for ${fmt(d)}, posted ${ago(ix.updated)}.`;
+} catch(e){} };
+document.head.appendChild(sc);
+
+/* I-Hex popup: shown on the first visit, and from the links */
+const dlg = $('#ihex');
+const openIhex = () => { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } };
+document.querySelectorAll('[data-open-ihex]').forEach(b => b.addEventListener('click', openIhex));
+dlg.addEventListener('close', () => { try { localStorage.setItem('atholhu-ihex-seen', '1'); } catch (e) {} });
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+let seen = false; try { seen = localStorage.getItem('atholhu-ihex-seen') === '1'; } catch (e) {}
+const QP = new URLSearchParams(location.search);
+if (QP.has('ihex')) setTimeout(openIhex, 300);
+if(QP.has('island')){const found=ISL.find(r=>r[1]+','+r[2]===QP.get('island'));if(found)setTimeout(()=>pick(found),90)}
+if (QP.has('find')) setTimeout(() => { const i = $('#isl'); i.focus(); window.scrollTo({top:0}); }, 300);
+
+/* atoll picker */
+const any = $('#anyAtoll');
+any.innerHTML += MAP.atolls.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+</script>
+
+<script type="module">
+/* ---------- live 3D seabed from funmin.'s bathymetry tiles ---------- */
+import {depthTile} from './flow/depth.js';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const FUNMIN = 'https://zubba02.github.io/funmin-web';
+const BOX = window.__BOX__, ATOLL_NAMES = Object.fromEntries(MAP.atolls.map(a => [a.id, a.name]));
+const canvas = document.getElementById('scene'), loading = document.getElementById('loading');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); }
+catch (e) { canvas.remove(); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x08245a,150,330);
+function sceneTheme(){scene.fog.color.setHex(document.documentElement.dataset.theme==='light'?0xc7dff8:0x08245a)}
+sceneTheme();new MutationObserver(sceneTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = 0.45;
+controls.maxPolarAngle = Math.PI * 0.46; controls.minDistance = 40; controls.maxDistance = 260;
+controls.enableZoom = true;
+scene.add(new THREE.HemisphereLight(0xdff2ff, 0x12305e, 1.45));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 120, 40); scene.add(sun);
+
+const STOPS = [[0,'#b8fff2'],[6,'#4fe0d4'],[18,'#19b2c8'],[45,'#1479d4'],[120,'#0d4ea0'],[500,'#0a2f6e'],[2000,'#061a40']];
+const STOPC = STOPS.map(([d, c]) => [d, new THREE.Color(c)]);
+const SAND = new THREE.Color('#f6e7c1');
+function depthColor(d, out){
+ for (let i = 1; i < STOPC.length; i++) if (d <= STOPC[i][0]) { const [d0, c0] = STOPC[i-1], [d1, c1] = STOPC[i]; return out.copy(c0).lerp(c1, (d - d0) / (d1 - d0)); }
+ return out.copy(STOPC[STOPC.length-1][1]);
+}
+
+const TS = 256, cv = document.createElement('canvas'); cv.width = cv.height = TS;
+const cx = cv.getContext('2d', {willReadFrequently:true});
+const tx = (lon, z) => (lon + 180) / 360 * 2**z;
+const ty = (lat, z) => (1 - Math.log(Math.tan(lat*Math.PI/180) + 1/Math.cos(lat*Math.PI/180)) / Math.PI) / 2 * 2**z;
+async function tile(z, x, y){
+ try { const tilePath=`sdb/${z}/${x}/${y}.png`;
+ let r=await depthTile(tilePath).catch(()=>null);
+ if(!r?.ok)r=await fetch(FUNMIN+'/tiles/'+tilePath); if (!r.ok) return null;
+  const bm = await createImageBitmap(await r.blob()); cx.clearRect(0, 0, TS, TS); cx.drawImage(bm, 0, 0);
+  const d = cx.getImageData(0, 0, TS, TS).data, o = new Float32Array(TS*TS);
+  for (let i = 0; i < TS*TS; i++) o[i] = d[i*4+3] ? d[i*4]*256 + d[i*4+1] + d[i*4+2]/256 - 32768 : NaN;
+  return o; } catch (e) { return null; }
+}
+
+let mesh = null, token = 0;
+async function load(id, island){
+ const my = ++token, b = BOX[id]; if (!b) return;
+ // pad the atoll box a little so the drop-off shows
+ const pad = 0.06, lat0 = b[0]-pad, lat1 = b[1]+pad, lon0 = b[2]-pad, lon1 = b[3]+pad;
+ let z = 12; while (z > 8 && (Math.floor(tx(lon1,z)) - Math.floor(tx(lon0,z)) + 1) * (Math.floor(ty(lat0,z)) - Math.floor(ty(lat1,z)) + 1) > 12) z--;
+ const x0 = Math.floor(tx(lon0,z)), x1 = Math.floor(tx(lon1,z)), y0 = Math.floor(ty(lat1,z)), y1 = Math.floor(ty(lat0,z));
+ loading.hidden = false; loading.textContent = `Loading ${ATOLL_NAMES[id]} seabed…`;
+ const jobs = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) jobs.push(tile(z, x, y).then(t => ({x, y, t})));
+ const got = await Promise.all(jobs); if (my !== token) return;
+ if (!got.some(g => g.t)) { loading.textContent = 'Seabed tiles could not be loaded.'; return; }
+ const W = (x1-x0+1)*TS, H = (y1-y0+1)*TS, grid = new Float32Array(W*H).fill(-2500);
+ for (const {x, y, t} of got) if (t) for (let j = 0; j < TS; j++) grid.set(t.subarray(j*TS, j*TS+TS), ((y-y0)*TS + j)*W + (x-x0)*TS);
+ // crop to the padded box, then resample to at most ~300 cells on the long side
+ const px0 = Math.round((tx(lon0,z)-x0)*TS), px1 = Math.round((tx(lon1,z)-x0)*TS), py0 = Math.round((ty(lat1,z)-y0)*TS), py1 = Math.round((ty(lat0,z)-y0)*TS);
+ const cw = px1-px0, ch = py1-py0, step = Math.max(1, Math.ceil(Math.max(cw, ch) / 300));
+ const nx = Math.floor(cw/step), ny = Math.floor(ch/step);
+ const geo = new THREE.PlaneGeometry(100 * nx/Math.max(nx,ny) * 1.6, 100 * ny/Math.max(nx,ny) * 1.6, nx-1, ny-1);
+ const pos = geo.attributes.position, col = new Float32Array(pos.count*3), c = new THREE.Color();
+ // depth per cell (NaN where the bathymetry has no value: reef tops and islands, or outside the survey)
+ const dep = new Float32Array(nx*ny);
+ for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+  let s = 0, n = 0, nan = 0;
+  for (let jj = 0; jj < step; jj++) for (let ii = 0; ii < step; ii++) { const v = grid[(py0 + j*step + jj)*W + px0 + i*step + ii]; if (isNaN(v)) nan++; else { s += v; n++; } }
+  dep[j*nx + i] = nan > n ? NaN : -(s/n);
+ }
+ // a no-data cell is reef or land only if shallow water is close by; otherwise it is open ocean beyond the survey
+ const R = 3;
+ for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+  const k = j*nx + i; let d = dep[k], land = false;
+  if (isNaN(d)) {
+   let shallow = false, deep = 0, dn = 0;
+   for (let jj = Math.max(0, j-R); jj <= Math.min(ny-1, j+R); jj++) for (let ii = Math.max(0, i-R); ii <= Math.min(nx-1, i+R); ii++) {
+    const v = dep[jj*nx + ii]; if (isNaN(v)) continue; if (v < 60) shallow = true; deep += v; dn++; }
+   land = shallow; d = land ? 0 : (dn ? Math.max(deep/dn, 1500) : 2500);
+  }
+  pos.setZ(k, land ? 0.9 : -0.42*Math.sqrt(Math.max(d, 0)));
+  (land ? c.copy(SAND) : depthColor(d, c)).toArray(col, k*3);
+ }
+ geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+ geo.computeVertexNormals();
+ const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({vertexColors:true, roughness:0.85, metalness:0}));
+ m.rotation.x = -Math.PI/2;
+ if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
+ mesh = m; scene.add(mesh);
+ // island marker
+ if (marker) { scene.remove(marker); marker = null; }
+ if (island) {
+  const gx = ((tx(island[2],z)-x0)*TS - px0)/step, gy = ((ty(island[1],z)-y0)*TS - py0)/step;
+  const wx = geo.parameters.width, wy = geo.parameters.height;
+  marker = new THREE.Group();
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 9, 8), new THREE.MeshBasicMaterial({color:0xff3d6e}));
+  stem.position.y = 4.5; marker.add(stem);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({color:0xff3d6e}));
+  ball.position.y = 9.5; marker.add(ball);
+  marker.position.set(gx/(nx-1)*wx - wx/2, 0, gy/(ny-1)*wy - wy/2);
+  scene.add(marker);
+ }
+ const span = Math.max(geo.parameters.width, geo.parameters.height);
+ camera.position.set(span*0.15, span*0.62, span*0.78); controls.target.set(0, -4, 0); controls.update();
+ document.getElementById('capName').textContent = (island ? island[0] + ', ' : '') + ATOLL_NAMES[id] + ' Atoll';
+ document.querySelectorAll('.fly button').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.atoll === id));
+ document.getElementById('anyAtoll').value = id;
+ loading.hidden = true;
+}
+let marker = null;
+window.flyTo = (id, island) => load(id, island);
+document.querySelector('.fly').addEventListener('click', e => { const b = e.target.closest('button[data-atoll]'); if (b) load(b.dataset.atoll); });
+document.getElementById('anyAtoll').addEventListener('change', e => e.target.value && load(e.target.value));
+
+function size(){ const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+// shift the model right on wide screens so the text stays readable
+let visible = true;
+new IntersectionObserver(es => visible = es[0].isIntersecting).observe(canvas);
+renderer.setAnimationLoop(() => {
+ if (!visible) return;
+ const wide = innerWidth > 900;
+ camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, wide ? -canvas.clientWidth*0.18 : 0, wide ? 0 : -canvas.clientHeight*0.08, canvas.clientWidth, canvas.clientHeight);
+ controls.update(); renderer.render(scene, camera);
+});
+load(typeof PICK!=='undefined' && PICK ? PICK[3] : 'L', typeof PICK!=='undefined' ? PICK : null);
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "df9f7934b2b841af8f23d47ba005a438"}'></script><!-- End Cloudflare Web Analytics -->
+
+</body></html>
