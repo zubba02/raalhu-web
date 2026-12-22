@@ -1,0 +1,80 @@
+(()=>{
+'use strict';
+const root=document.documentElement, q=s=>document.querySelector(s), nav=q('#flowNav'), btn=q('#themeBtn'), menu=q('#flmenu'), tools=q('#flowLinks details');
+function theme(){
+ const light=root.dataset.theme==='light';
+ btn.title=light?'Switch to night mode':'Switch to day mode';
+ btn.setAttribute('aria-label',btn.title);
+ q('meta[name="theme-color"]')?.setAttribute('content',light?'#f4f8fd':'#050d1c');
+}
+theme();
+new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+btn.addEventListener('click',()=>{
+ if(typeof btn.onclick==='function')return;
+ root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
+ try{localStorage.setItem('raalhu-theme',root.dataset.theme)}catch{}
+});
+function sync(){try{let mode=localStorage.getItem('raalhu-theme');if(['light','dark'].includes(mode)&&mode!==root.dataset.theme)btn.click()}catch{}}
+addEventListener('pageshow',sync);addEventListener('storage',sync);
+function expand(open){menu.setAttribute('aria-expanded',open);nav.classList.toggle('expanded',open);menu.textContent=open?'Close':'Menu';if(!open)tools.open=false}
+menu.onclick=()=>expand(!nav.classList.contains('expanded'));
+document.addEventListener('click',e=>{if(!nav.contains(e.target)||e.target.closest('#flowLinks a'))expand(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tools.open){tools.open=false;tools.firstElementChild.focus()}else if(nav.classList.contains('expanded')){expand(false);menu.focus()}}});
+nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))expand(false)});
+function scroll(){nav.classList.toggle('scrolled',scrollY>24)}
+addEventListener('scroll',scroll,{passive:true});scroll();
+if(q('#directory')||q('#eventState')){
+ const data=(key,done)=>{const tag=document.createElement('script');tag.src='data/'+key+'.js?t='+Date.now();tag.onload=()=>done(window.RAALHU_DATA?.[key]);tag.onerror=()=>done(null);document.head.append(tag)};
+ const mvt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Maldives',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d)+' MVT';
+ if(q('#directory'))data('index',idx=>{const date=Date.parse(idx?.updated);q('#indexTime').textContent=Number.isFinite(date)?'Index updated '+mvt(date):'Update time unavailable'});
+ data('storm/index',idx=>{
+ const now=Date.now(), events=(idx?.events||[]).map(e=>{
+ const [start,end]=(e.window||[]).map(s=>Date.parse(s.replace(' ','T')+'+05:00')),age=now-Date.parse(e.generated);
+ const state=/test|synthetic/i.test(e.id+' '+e.name)||e.test?'Test data':end<now?'Archive':start<=now&&now<=end&&age>=0&&age<86400000?'Current model run':'Status unavailable';
+ return {...e,state}
+ });
+ const current=events.find(e=>e.state==='Current model run');
+ if(q('#directory')){
+ const a=q('#warning');
+ if(current){a.hidden=false;a.textContent=current.name+' · Experimental run · '+mvt(Date.parse(current.generated))+' →';a.href='storm.html#e='+encodeURIComponent(current.id)}
+ else if(!idx)q('#indexTime').append(' · Storm status unavailable');
+ }else{
+ const select=q('#evSel'),status=q('#eventState');
+ const update=()=>{
+ const selected=events.find(e=>e.id===(select.value||new URLSearchParams(location.hash.slice(1)).get('e')))||events[0];
+ const label=(selected?.state||'Current storm status unavailable')+(selected?.state==='Archive'?' · Historical event, not a current forecast':'');
+ if(label!==status.textContent)status.textContent=label;
+ for(const opt of select.options){const item=events.find(e=>e.id===opt.value);if(item&&opt.text!==item.state+' · '+item.name)opt.text=item.state+' · '+item.name}
+ };
+ update();select.addEventListener('change',update);new MutationObserver(update).observe(select,{childList:true});addEventListener('hashchange',update);
+ }
+ });
+}
+if(q('#buoys')){
+ function tab(){
+ const id=location.hash==='#satellite'?'satellite':'buoys';
+ for(const el of ['buoys','satellite']){q('#'+el).hidden=el!==id;q('.flquick [href="#'+el+'"]').setAttribute('aria-current',el===id?'page':'false')}
+ window.dispatchEvent(new Event('resize'));
+ }
+ tab();addEventListener('hashchange',tab);
+}
+if(q('.island-page')){
+ const mark=()=>{for(const a of document.querySelectorAll('a[href^="https://zubba02.github.io/"]')){a.classList.add('flout');a.title='External research tool · '+a.hostname}};
+ mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+}
+})();
+// Keep the consent choice available without covering the map or the opening film.
+document.addEventListener('DOMContentLoaded',()=>{
+ const prompt=document.getElementById('raalhu-analytics-prompt');
+ if(prompt)document.getElementById('flfoot').before(prompt);
+});
+if(document.body.classList.contains('fl-forecast')){
+ for(const link of document.querySelectorAll('a[href="forecast.html#planner"]'))link.dataset.openPlanner='';
+ const msg=document.getElementById('mapMsg');
+ function retry(){
+  if(msg&&!msg.hidden&&msg.querySelector('h2')&&!msg.querySelector('button')){
+   const button=document.createElement('button');button.textContent='Retry';button.onclick=()=>location.reload();msg.append(button);
+  }
+ }
+ if(msg){new MutationObserver(retry).observe(msg,{childList:true});retry()}
+}
