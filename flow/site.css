@@ -556,3 +556,44 @@ html{scroll-behavior:auto!important}
 @media(max-height:520px) and (orientation:landscape){
  #flowTop #stage #landing p{display:none}
 }
+
+/* Stable cinematic CTA: identical in opening and map frames. */
+#flowTop.fl-index #stage #skipflow,
+#flowTop.fl-index #stage.map-view #skipflow {
+ position:absolute;z-index:10;left:50%;right:auto;translate:-50% 0;
+ bottom:max(3%,calc(env(safe-area-inset-bottom) + 10px));width:max-content;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:44px;padding:11px 19px;border-radius:30px;
+ border:1px solid #ffffff66;background:#06173552;color:#fff;
+ backdrop-filter:blur(12px);font-size:14px;font-weight:650;
+ text-shadow:none;white-space:nowrap;
+}
+#flowTop.fl-index #stage #skipflow span{margin:0}
+/* Atholhu: quieter, flatter information hierarchy. */
+#flowTop.fl-atholhu .scene-cap{background:none;border:0;box-shadow:none;padding:10px 0;backdrop-filter:none}
+#flowTop.fl-atholhu .flquick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;background:none;box-shadow:none;border:0}
+#flowTop.fl-atholhu .flquick a{background:none;border:0;box-shadow:none;padding:10px 0}
+#flowTop.fl-atholhu :is(#ask,#anywhere,#research,#updates){padding:36px 0 8px}
+#flowTop.fl-atholhu .qs,#flowTop.fl-atholhu .is-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+#flowTop.fl-atholhu :is(.q,.q:not(.soon),.is-card,.lt){background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink);min-height:0;padding:18px 4px;text-align:left}
+#flowTop.fl-atholhu .q .art{display:none}
+#flowTop.fl-atholhu .q b{max-width:none;font-size:19px}
+#flowTop.fl-atholhu .q p{max-width:52ch;color:var(--ink2)}
+#flowTop.fl-atholhu .q .go{padding-top:8px}
+#flowTop.fl-atholhu .q:hover{transform:none;background:var(--raise)}
+#flowTop.fl-atholhu .q.soon{opacity:.7}
+#flowTop.fl-atholhu .is-card .go{color:var(--ink)}
+#flowTop.fl-atholhu .snap{gap:12px}
+#flowTop.fl-atholhu .sn{border-radius:0;border:0;border-bottom:1px solid var(--line);background:transparent;box-shadow:none;min-height:120px}
+#flowTop.fl-atholhu .live{margin-top:40px;padding:40px 0}
+#flowTop.fl-atholhu .map{background:none;border:0;box-shadow:none}
+#flowTop.fl-atholhu .world,#flowTop.fl-atholhu .rbox,#flowTop.fl-atholhu .wlist a{background:transparent;border:0;box-shadow:none;border-radius:0;padding:12px 0}
+#flowTop.fl-atholhu .wlist a,#flowTop.fl-atholhu .rbox{border-bottom:1px solid var(--line)}
+#flowTop.fl-atholhu .atholhu-disclosure{border-bottom:1px solid var(--line);padding:0 0 12px}
+#flowTop.fl-atholhu .atholhu-disclosure>summary{cursor:pointer;font-size:clamp(17px,2vw,22px);font-weight:600;color:var(--ink);padding:14px 0}
+#flowTop.fl-atholhu .atholhu-disclosure[open]>summary{margin-bottom:20px}
+@media(max-width:650px){
+ #flowTop.fl-atholhu .qs,#flowTop.fl-atholhu .is-grid{grid-template-columns:1fr}
+ #flowTop.fl-atholhu .flquick{justify-content:flex-start;gap:4px 18px}
+ #flowTop.fl-atholhu :is(#ask,#anywhere,#research,#updates){padding-top:24px}
+}
