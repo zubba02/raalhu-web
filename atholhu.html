@@ -252,7 +252,7 @@ footer b{color:#fff}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.q{transition:none}}
 </style>
-<link rel="stylesheet" href="flow/site.css?v=coast25"><script defer src="flow/site.js?v=coast25"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="island-page fl-atholhu"><header id="flowNav"><a class="flbrand" aria-label="Raalhu" href="index.html">aalhu</a>
+<link rel="stylesheet" href="flow/site.css?v=clean26"><script defer src="flow/site.js?v=coast25"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="island-page fl-atholhu"><header id="flowNav"><a class="flbrand" aria-label="Raalhu" href="index.html">aalhu</a>
 <nav aria-label="Main navigation" id="flowLinks">
 <details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
 <a href="storm.html">Storm</a><a aria-current="page" href="atholhu.html">Atholhu</a><a href="checks.html">Checks</a><a href="about.html">About</a></nav>
@@ -324,6 +324,8 @@ footer b{color:#fff}
 
 <section id="anywhere">
  <div class="wrap">
+<details class="atholhu-disclosure"><summary>Explore tools for other countries</summary>
+
   <div class="world">
    <div>
     <h2 class="eyeq">Not just the Maldives</h2>
@@ -336,7 +338,9 @@ footer b{color:#fff}
     <a href="https://zubba02.github.io/musthaqbalge_moosun-web/" style="--c:#be185d"><b>musthaqbalge_moosun.</b><span>Climate projections to 2050 at any point you click</span></a>
    </div>
   </div>
- </div>
+ 
+</details>
+</div>
 </section>
 
 <div class="live" id="live">
@@ -362,6 +366,8 @@ footer b{color:#fff}
 
 <section id="research">
  <div class="wrap">
+<details class="atholhu-disclosure"><summary>Research resources</summary>
+
   <h2 class="eyeq">For researchers and students</h2>
   <p class="sub">The data behind the tools, how it was made, and how to cite it. Everything is open; if you use it in a paper, thesis or class, we'd like to hear about it.</p>
   <div class="res">
@@ -400,11 +406,15 @@ footer b{color:#fff}
     <p style="margin-top:10px"><a href="mailto:shuaib.rasheed@mnu.edu.mv?subject=atholhu%20observations">Get in touch</a></p>
    </div>
   </div>
- </div>
+ 
+</details>
+</div>
 </section>
 
 <section id="updates">
  <div class="wrap">
+<details class="atholhu-disclosure"><summary>View update history</summary>
+
   <h2 class="eyeq">Updates</h2>
   <ul class="log">
    <li><time datetime="2026-12-16">16 Dec 2026</time><span><b style="background:#0b1c3a">atholhu.</b>Pick an island for a live snapshot: its size, waves and overwash risk from raalhu., wind, rain and air quality from vai., and sea temperature from hoonu.</span></li>
@@ -422,7 +432,9 @@ footer b{color:#fff}
    <li><time datetime="2026-10-13">13 Oct 2026</time><span><b style="background:var(--c-wave)">raalhu</b>First daily wave forecast for Laamu Atoll.</span></li>
      <li><time datetime="2021">2021</time><span><b style="background:#0b1c3a">I-Hex</b>The <a href="https://i-hex.github.io/">I-Hex Island Health Explorer</a> launched on Google Earth Engine, where this work began. <button class="linkish" data-open-ihex>Who made it</button></span></li>
   </ul>
- </div>
+ 
+</details>
+</div>
 </section>
 
 <dialog id="ihex" aria-labelledby="ihexT">
@@ -1001,4 +1013,7 @@ load(typeof PICK!=='undefined' && PICK ? PICK[3] : 'L', typeof PICK!=='undefined
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "df9f7934b2b841af8f23d47ba005a438"}'></script><!-- End Cloudflare Web Analytics -->
 
+<script>
+(()=>{function revealSection(){const id=location.hash.slice(1);if(!['research','updates','anywhere'].includes(id))return;const d=document.getElementById(id)?.querySelector('.atholhu-disclosure');if(d)d.open=true;}window.addEventListener('hashchange',revealSection);revealSection();})();
+</script>
 </body></html>
