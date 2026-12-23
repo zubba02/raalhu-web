@@ -617,3 +617,14 @@ html{scroll-behavior:auto!important}
  #flowTop #flfoot .flend .footer-nav {justify-self:start}
  #flowTop #flfoot .flend>a {justify-self:end;margin:0}
 }
+
+/* Center the institutional partners independently of the utility links. */
+@media(min-width:851px){
+ #flowTop #flfoot .flend {grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+ #flowTop #flfoot .flend .institution-logos {grid-column:2;grid-row:1;justify-self:center;margin:0 auto;width:100%;max-width:405px}
+ #flowTop #flfoot .flend .footer-nav {grid-column:1;grid-row:1;justify-self:start;justify-content:flex-start;text-align:left}
+ #flowTop #flfoot .flend>a {grid-column:3;grid-row:1;justify-self:end}
+}
+@media(max-width:850px){
+ #flowTop #flfoot .flend .institution-logos {justify-self:center;margin-inline:auto}
+}
