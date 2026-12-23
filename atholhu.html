@@ -252,12 +252,12 @@ footer b{color:#fff}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.q{transition:none}}
 </style>
-<link rel="stylesheet" href="flow/site.css"><script defer src="flow/site.js"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="island-page fl-atholhu"><header id="flowNav"><a class="flbrand" href="index.html">Raalhu</a>
+<link rel="stylesheet" href="flow/site.css?v=sea23"><script defer src="flow/site.js?v=sea23"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="island-page fl-atholhu"><header id="flowNav"><a class="flbrand" href="index.html">Raalhu</a>
 <nav aria-label="Main navigation" id="flowLinks">
 <details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
 <a href="storm.html">Storm</a><a aria-current="page" href="atholhu.html">Atholhu</a><a href="checks.html">Checks</a><a href="about.html">About</a></nav>
 <button id="themeBtn" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><g class="flsun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path class="flmoon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg></button>
-<button id="flmenu" aria-controls="flowLinks" aria-expanded="false">Menu</button></header><div class="hero" id="top">
+<button id="flmenu" type="button" aria-controls="flowLinks" aria-expanded="false">Menu</button></header><div class="hero" id="top">
  <canvas id="scene" aria-label="3D model of the seabed around a Maldivian atoll. Drag to turn it, scroll to zoom."></canvas>
  <div id="loading" hidden>Loading seabed…</div>
  <div class="wrap hero-in">
@@ -267,7 +267,7 @@ footer b{color:#fff}
    <div class="search">
     <label for="isl">Start with your island</label>
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
-    <input id="isl" type="text" autocomplete="off" placeholder="Type an island, e.g. Fonadhoo" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+    <input id="isl" type="text" autocomplete="off" placeholder="Search islands" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
     <div class="sugg" id="sugg" role="listbox" hidden></div>
    </div>
    <p class="tries">Try <button data-try="Malé">Malé</button>, <button data-try="Fonadhoo">Fonadhoo</button>, <button data-try="Fuvahmulah">Fuvahmulah</button> or <button data-try="Hithadhoo|S">Hithadhoo</button></p>
@@ -293,7 +293,11 @@ footer b{color:#fff}
  </div>
 </div>
 
-<section id="island" aria-live="polite">
+<nav class="flquick">   <a href="#ask">What can I do?</a>
+   <a href="#live">Right now</a>
+   <a href="#research">For researchers</a>
+   <a href="#updates">Updates</a>
+</nav><section id="island" aria-live="polite">
  <div class="wrap">
   <div class="is-head"><h2 id="isName"></h2><span id="isWhere"></span><button id="isClose">Clear</button></div>
   <div class="snap" id="isSnap"></div>
@@ -439,11 +443,7 @@ footer b{color:#fff}
 <div class="wrap flcredits">   <p><b>atholhu.</b> Contact <a href="mailto:shuaib.rasheed@mnu.edu.mv">shuaib.rasheed@mnu.edu.mv</a></p>
    <p>Built on the <a href="https://i-hex.github.io/">I-Hex Island Health Explorer</a> (2021). <button class="linkish" data-open-ihex>Acknowledgements</button></p>
    <p>Research products for guidance only, not for navigation or safety-critical use. For official warnings follow the <a href="https://www.meteorology.gov.mv/">Maldives Meteorological Service</a> and NDMA.</p>
-</div><nav class="flquick">   <a href="#ask">What can I do?</a>
-   <a href="#live">Right now</a>
-   <a href="#research">For researchers</a>
-   <a href="#updates">Updates</a>
-</nav><footer id="flfoot"><div class="flrow"><div><a class="flbrand" href="index.html">Raalhu</a><p>Maldives Experimental Wave Forecast System</p><p>Research use only. Do not use for navigation or safety decisions.</p></div>
+</div><footer id="flfoot"><div class="flrow"><div><a class="flbrand" href="index.html">Raalhu</a><p>Maldives Experimental Wave Forecast System</p><p>Research use only. Do not use for navigation or safety decisions.</p></div>
 <div><b>Explore</b><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a><a href="storm.html">Storm</a><a href="atholhu.html">Atholhu</a></div>
 <div><b>Research</b><a href="checks.html#buoys">Buoy check</a><a href="checks.html#satellite">Satellite check</a><a href="about.html">About</a><a href="about.html#disclaimer">Disclaimer</a></div>
 <div><b>Official warnings</b><a href="https://www.meteorology.gov.mv/">Maldives Meteorological Service ↗</a><a href="https://ndma.gov.mv/">NDMA ↗</a></div></div>
@@ -968,14 +968,14 @@ document.querySelector('.fly').addEventListener('click', e => { const b = e.targ
 document.getElementById('anyAtoll').addEventListener('change', e => e.target.value && load(e.target.value));
 
 function size(){ const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
-addEventListener('resize', size); size();
+addEventListener('resize', size); new ResizeObserver(size).observe(canvas); size();
 // shift the model right on wide screens so the text stays readable
 let visible = true;
 new IntersectionObserver(es => visible = es[0].isIntersecting).observe(canvas);
 renderer.setAnimationLoop(() => {
  if (!visible) return;
  const wide = innerWidth > 900;
- camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, wide ? -canvas.clientWidth*0.18 : 0, wide ? 0 : -canvas.clientHeight*0.08, canvas.clientWidth, canvas.clientHeight);
+ camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, wide ? -canvas.clientWidth*0.18 : 0, 0, canvas.clientWidth, canvas.clientHeight);
  controls.update(); renderer.render(scene, camera);
 });
 load(typeof PICK!=='undefined' && PICK ? PICK[3] : 'L', typeof PICK!=='undefined' ? PICK : null);
