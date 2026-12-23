@@ -34,17 +34,29 @@
   key=next;cancelAnimationFrame(frame);
   fetcher?.abort();
   if(url){URL.revokeObjectURL(url);url=null}
-  if(current){current.pause();current.removeAttribute('src');current.load()}
+  // Hold the outgoing frame until the replacement has decoded.
+  const previous=current;
+  if(previous)previous.pause();
   const base='flow/'+key.replace('still','');
   media.style.backgroundImage='url('+base+'-end.jpg)';
   const v=current=document.createElement('video');
   v.muted=true;v.defaultMuted=true;v.playsInline=true;v.disablePictureInPicture=true;
   v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
-  media.replaceChildren(v);
+  const blend=previous&&t>0&&!done&&!reduced.matches;
+  if(blend){
+   previous.style.gridArea='1 / 1';v.style.gridArea='1 / 1';v.style.opacity=0;
+   media.replaceChildren(previous,v);
+   const reveal=()=>{
+    if(current!==v)return;
+    v.style.opacity=1;
+    v.animate([{opacity:0},{opacity:1}],{duration:540,easing:'ease-in-out'}).finished.then(()=>previous.remove());
+   };
+   v.addEventListener('playing',reveal,{once:true});
+  }else media.replaceChildren(v);
   if(reduced.matches){t=0;done=false}
   v.poster=base+(t>=7?'-map':'')+'.jpg';paint();
   if(reduced.matches||done)return;
-  const fallback=()=>{if(current!==v)return;v.pause();v.removeAttribute('src');v.poster=base+'-map.jpg';v.load();t=12;done=true;paint()};
+  const fallback=()=>{if(current!==v)return;media.replaceChildren(v);v.style.opacity=1;v.pause();v.removeAttribute('src');v.poster=base+'-map.jpg';v.load();t=12;done=true;paint()};
   v.onended=()=>{if(current===v){done=true;t=12;paint()}};
   v.onerror=fallback;
   v.onplaying=()=>{if(current===v){cancelAnimationFrame(frame);tick()}};

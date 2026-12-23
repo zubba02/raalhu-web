@@ -16,7 +16,7 @@ btn.addEventListener('click',()=>{
 });
 function sync(){try{let mode=localStorage.getItem('raalhu-theme');if(['light','dark'].includes(mode)&&mode!==root.dataset.theme)btn.click()}catch{}}
 addEventListener('pageshow',sync);addEventListener('storage',sync);
-function expand(open){menu.setAttribute('aria-expanded',open);nav.classList.toggle('expanded',open);menu.textContent=open?'Close':'Menu';if(!open)tools.open=false}
+function expand(open){menu.setAttribute('aria-label',open?'Close menu':'Menu');menu.setAttribute('aria-expanded',open);nav.classList.toggle('expanded',open);menu.textContent=open?'Close':'Menu';if(!open)tools.open=false}
 menu.onclick=()=>expand(!nav.classList.contains('expanded'));
 document.addEventListener('click',e=>{if(!nav.contains(e.target)||e.target.closest('#flowLinks a'))expand(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tools.open){tools.open=false;tools.firstElementChild.focus()}else if(nav.classList.contains('expanded')){expand(false);menu.focus()}}});
@@ -106,3 +106,52 @@ if(document.body.classList.contains('fl-forecast')){
 })();
 const islandIntro=document.querySelector('.fl-atholhu .hero-copy');
 if(islandIntro)new ResizeObserver(()=>islandIntro.closest('.hero').style.setProperty('--viewer-top',(islandIntro.offsetTop+islandIntro.offsetHeight)+'px')).observe(islandIntro);
+
+// Animate the existing theme handlers, including the map renderer's redraw.
+(()=>{
+ const btn=document.getElementById('themeBtn'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ let dispatching=false,changing=false;
+ btn.addEventListener('click',event=>{
+  if(dispatching||reduce.matches)return;
+  if(!document.startViewTransition)return;
+  event.stopImmediatePropagation();event.preventDefault();
+  if(changing)return;
+  changing=true;
+  const vt=document.startViewTransition(()=>{
+   dispatching=true;
+   try{btn.click()}finally{dispatching=false}
+  });
+  vt.finished.finally(()=>changing=false);
+ },true);
+ const flash=document.getElementById('stormLight');
+ if(!flash)return;
+ const sky=document.createElement('div');
+ sky.id='stormSky';sky.setAttribute('aria-hidden','true');document.body.append(sky);
+ let enabled=true,timer;
+ try{enabled=localStorage.getItem('raalhu-lightning')!=='off'}catch{}
+ function strike(){
+  if(!enabled||reduce.matches||document.hidden)return;
+  // One gradual light pulse. No rapidly repeated strokes or sound.
+  const x=10+Math.random()*80;
+  sky.style.setProperty('--strike',x+'%');
+  let path='',px=180,py=0;
+  for(let k=0;k<29;k++){
+   const dx=(Math.random()-.44)*32;
+   path+='M'+px+' '+py+'l'+dx+' 12 ';px+=dx;py+=12;
+   if(k%6===3)path+='M'+px+' '+py+'l-19 17 5 8 -35 24';
+  }
+  sky.innerHTML='<svg viewBox="0 0 420 400" preserveAspectRatio="none"><path d="'+path+'" fill="none" stroke="#e1edff" stroke-width="1.6"/></svg>';
+  sky.animate([{opacity:0},{opacity:1,offset:.24},{opacity:0}],{duration:960,easing:'ease-out'});
+  timer=setTimeout(strike,9500+Math.random()*10500);
+ }
+ function schedule(){
+  clearTimeout(timer);
+  const on=enabled&&!reduce.matches;
+  flash.disabled=reduce.matches;flash.setAttribute('aria-pressed',on);
+  flash.querySelector('span').textContent=reduce.matches?'Lightning off · Reduced motion':on?'Lightning on':'Lightning off';
+  if(on&&!document.hidden)timer=setTimeout(strike,5000);
+  else sky.getAnimations().forEach(a=>a.cancel());
+ }
+ flash.onclick=()=>{enabled=!enabled;try{localStorage.setItem('raalhu-lightning',enabled?'on':'off')}catch{}schedule()};
+ reduce.addEventListener('change',schedule);document.addEventListener('visibilitychange',schedule);schedule();
+})();

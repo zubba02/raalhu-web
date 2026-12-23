@@ -387,3 +387,128 @@ html{scroll-behavior:auto!important}
  #flowTop #stage #landing{top:27%}
  #flowTop #stage #landing a{min-height:42px;padding:9px 15px}
 }
+
+/* Raalhu / Reef */
+:root[data-theme]{--foam:color-mix(in srgb,var(--ink) 6%,transparent);--filmglass:color-mix(in srgb,var(--surface) 64%,transparent);--navedge:color-mix(in srgb,var(--ink) 13%,transparent)}
+#flowTop #flowNav .flbrand,#flowTop #flfoot .flbrand{display:inline-flex;align-items:center;gap:9px;letter-spacing:-.05em;font-weight:720}
+#flowTop .flbrand:before{content:'';display:inline-block;width:1.15em;height:1.15em;background:currentColor;mask:url(raalhu.svg) center/contain no-repeat;-webkit-mask:url(raalhu.svg) center/contain no-repeat}
+#flowTop #flowNav .flbrand{font-size:26px}
+#flowTop #flowNav{padding-inline:max(var(--gutter),env(safe-area-inset-left));gap:22px}
+#flowTop #flowNav:before{background:var(--filmglass);border-color:var(--navedge);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+#flowTop #flowNav #themeBtn{border:0;background:var(--foam);border-radius:50%;transition:background .28s,transform .5s}
+#flowTop #flowNav #themeBtn:hover{background:var(--sea-soft);color:var(--sea)}
+#flowTop #themeBtn svg{width:21px;height:21px;transition:transform .6s}
+[data-theme=light] #flowTop #themeBtn svg{transform:rotate(-20deg)}
+#flowTop #flowNav #flmenu{border:none}
+#flowTop .flheading,#flowTop #flfoot,#flowTop #explore,#flowTop.fl-atholhu .hero,#flowTop.fl-atholhu #ask,#flowTop #forecast{position:relative;isolation:isolate}
+#flowTop .flheading:before,#flowTop #flfoot:before,#flowTop #explore:before,#flowTop.fl-atholhu #ask:before,#flowTop #forecast:before,#flowTop.fl-atholhu .hero:before,#flowTop #stage:before{
+ content:'';position:absolute;inset:0;background:url('contours.svg') right top/675px 470px repeat;mask-image:linear-gradient(125deg,#0004,transparent 43%,black);opacity:.145;z-index:-1;pointer-events:none;border-radius:inherit}
+#flowTop #stage:before{z-index:0;opacity:.105;mask-image:linear-gradient(90deg,#000,transparent 34%,transparent 63%,#000)}
+[data-theme=light] #flowTop :is(.flheading,#flfoot,#explore,#ask,#forecast,.hero,#stage):before{opacity:.19;filter:brightness(.56)}
+#flowTop #flfoot{overflow:hidden}
+#flowTop #flfoot:after{content:'';position:absolute;width:280px;height:280px;bottom:-68px;right:3vw;background:var(--ink);opacity:.028;mask:url(raalhu.svg) center/contain no-repeat;pointer-events:none;z-index:-1}
+#flowTop #stage.map-view #flmedia video{filter:url(#reefTone)}
+#flowTop #flmedia video{transition:filter 1.25s}
+#flowTop #stage.map-view #skipflow{border:0;background:transparent;backdrop-filter:none;display:flex;gap:8px;align-items:center}
+#flowTop #skipflow b{font-weight:600}
+#flowTop #landing a{font-weight:650}
+#flowTop #landing a span{margin-left:15px}
+#flowTop #stormLight{margin-top:18px;padding:9px 15px;min-height:44px;border-radius:26px;border:1px solid var(--line);color:var(--ink);background:var(--filmglass);font-size:13px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:620}
+#stormLight[aria-pressed=true] svg{color:var(--sea);fill:var(--sea-soft)}
+#stormSky{position:fixed;inset:0;pointer-events:none;z-index:12000;opacity:0;background:radial-gradient(ellipse 75% 80% at var(--strike) 0%,#b0d5ff50,transparent),linear-gradient(#97b7ff1c,#dcedff13)}
+#stormSky svg{position:absolute;top:0;left:var(--strike);transform:translateX(-50%);width:clamp(320px,45vw,700px);height:50%;filter:drop-shadow(0 0 6px #b6ddff);opacity:.6;mask-image:linear-gradient(black,transparent)}
+[data-theme=light] #stormSky{background:radial-gradient(ellipse 75% 80% at var(--strike) 0%,#ffffffaa,transparent),linear-gradient(#edf4ff4d,#628dd50e)}
+#flowTop.fl-atholhu .hero-copy{border:none;background:none;box-shadow:none;backdrop-filter:none;padding:2vw 0}
+#flowTop.fl-atholhu .hero-copy h1{font-weight:520;letter-spacing:-.058em;font-size:clamp(40px,4.6vw,76px);text-shadow:none}
+#flowTop.fl-atholhu .hero-copy h1 span{color:inherit;background:none}
+#flowTop.fl-atholhu .hero .lede{max-width:38ch;text-shadow:none}
+#flowTop.fl-atholhu .hero .search label{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#flowTop.fl-atholhu .hero .search input{border:1px solid var(--navedge);background:var(--filmglass);border-radius:18px;height:54px;padding-left:48px}
+#flowTop.fl-atholhu .hero .search svg{top:17px}
+#flowTop.fl-atholhu .hero .search input:focus{border-color:var(--sea)}
+#flowTop.fl-atholhu .hero .tries{font-size:13px;line-height:1.8}
+#flowTop.fl-atholhu .hero .tries button{text-underline-offset:4px}
+#flowTop.fl-atholhu .hero .fly{gap:6px}
+#flowTop.fl-atholhu .hero .fly>span{display:none}
+#flowTop.fl-atholhu .hero .fly :is(select,button,.scene-cap){border:1px solid var(--navedge)}
+#flowTop.fl-atholhu .hero .fly button{padding-inline:14px}
+#flowTop.fl-atholhu .scene-cap{border-radius:15px;background:var(--filmglass);padding:14px}
+.atoll-label{display:none}
+#flowTop.fl-atholhu .hero #scene{mask-image:radial-gradient(ellipse 70% 65% at 65% 50%,black 60%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:cubic-bezier(.32,0,.2,1)}
+ @supports not (view-transition-name:root){
+  #flowTop,#flowTop :is(main,section,header,footer,button,nav,a,div,h1,h2,p){transition:color .45s,background-color .5s,border-color .5s}
+ }
+}
+@media(max-width:850px){
+ :root[data-theme]{--bar:74px}
+ #flowTop #flowNav,#flowTop.flhome #flowNav:not(.scrolled,.expanded,.tools-open){width:auto;height:58px;top:calc(10px + env(safe-area-inset-top));left:0;right:0;margin:0 12px;padding:0 8px 0 15px;gap:2px;background:transparent;color:var(--ink);border-radius:22px;box-shadow:0 6px 24px #03152c12}
+ #flowTop:not(.flhome) #flowNav{margin-bottom:20px}
+ #flowTop #flowNav:before,#flowTop.flhome #flowNav:not(.scrolled,.expanded,.tools-open):before{opacity:1;border:1px solid var(--gleam);background:var(--filmglass)}
+ #flowTop #flowNav .flbrand{font-size:22px;gap:8px}
+ #flowTop #flowNav .flbrand:before{width:27px;height:29px}
+ #flowTop #flowNav #themeBtn{border-radius:16px;background:transparent}
+ #flowTop #flowNav #flmenu{background:var(--foam);font-size:0;gap:0;width:44px;min-width:44px;height:44px;border-radius:15px;padding:0}
+ #flowTop #flowNav #flmenu:after{width:18px;height:7px;border-width:1.8px}
+ #flowTop #flowNav #flmenu[aria-expanded=true]:after{height:16px;width:16px}
+ #flowTop #flowNav #flowLinks{inset-inline:0;top:calc(100% + 8px);border-radius:22px;padding:10px;background:var(--frost-deep);box-shadow:0 22px 54px #03152c24}
+ #flowTop #stage{height:100svh}
+ #flowTop #stage.map-view #skipflow{bottom:calc(1.5% + env(safe-area-inset-bottom));padding:8px 14px;min-height:44px;color:#fff;text-shadow:0 2px 6px #0006}
+ #flowTop #stage #skipflow span{margin:0}
+ #flowTop.fl-atholhu .hero-in{padding:18px 0 22px;width:89%}
+ #flowTop.fl-atholhu .hero-copy{padding:0}
+ #flowTop.fl-atholhu .hero-copy>small{font-size:11px}
+ #flowTop.fl-atholhu .hero-copy h1{font-size:clamp(32px,9.5vw,48px);text-wrap:initial}
+ #flowTop.fl-atholhu .hero .lede{max-width:46ch;font-size:15px}
+ #flowTop.fl-atholhu .hero .tries{display:none}
+ #flowTop.fl-atholhu .hero #scene{mask-image:radial-gradient(ellipse 70% 70%,black 50%,transparent);height:clamp(260px,40svh,450px)}
+ #flowTop.fl-atholhu .hero-foot{position:relative;padding-top:clamp(260px,40svh,450px);display:block;pointer-events:none}
+ #flowTop.fl-atholhu .hero-foot>*{pointer-events:auto}
+ #flowTop.fl-atholhu .hero-foot .atoll-label{pointer-events:none;position:absolute;top:16px;display:grid;gap:2px;color:var(--ink)}
+ .atoll-label span{font-size:10px;text-transform:uppercase;letter-spacing:.16em;font-weight:700}
+ .atoll-label strong{font-size:14px}
+ #flowTop.fl-atholhu .hero .fly{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:10px}
+ #flowTop.fl-atholhu .hero .fly :is(button,select){flex:none}
+ #flowTop.fl-atholhu .hero .fly select{order:-1;max-width:130px;font-size:14px}
+ #flowTop.fl-atholhu .scene-cap{font-size:13px;max-width:100%}
+ #flowTop.fl-atholhu .search{z-index:9}
+ #flowTop .flheading{margin-top:18px}
+}
+@media(max-aspect-ratio:1/1){
+ #flowTop #stage #landing{top:calc(86px + env(safe-area-inset-top));padding:0 16px}
+ #flowTop #stage #landing h2{display:block;font-size:clamp(29px,5svh,54px);font-weight:500;letter-spacing:-.045em}
+ #flowTop #stage #landing p{display:none}
+ #flowTop #stage #landing a{padding:9px 14px;font-size:14px;border:none;margin:0;background:transparent;backdrop-filter:none;min-height:44px}
+ #flowTop #stage #landing a span{margin-left:6px}
+}
+@media(max-height:720px) and (orientation:portrait){
+ #flowTop #stage #landing{top:calc(78px + env(safe-area-inset-top))}
+ #flowTop #stage #landing h2{font-size:28px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #flowTop #flowNav{height:48px;top:5px}
+ #flowTop #stage #landing{top:24%}
+ #flowTop #stage.map-view #skipflow{bottom:0}
+}
+@media(prefers-reduced-motion:reduce){#stormSky{display:none}}
+#flowTop.fl-atholhu .search svg{z-index:1;pointer-events:none}
+#flowTop.fl-atholhu .hero .search input{padding-left:48px;color:var(--ink)}
+#flowTop.fl-atholhu .hero .fly button[aria-pressed=true]{display:none}
+#flowTop.fl-atholhu .hero .fly select{order:-1;background:var(--sea);color:var(--accent-ink);font-weight:700;min-width:100px}
+#flowTop #stage #flmedia video{filter:url(#reefTone)}
+#flowTop #stage:not(.map-view) #flmedia video{filter:none}
+#flowTop.fl-atholhu #scene{mask-image:radial-gradient(ellipse 68% 66% at 68% 50%,black 63%,transparent)}
+@media(max-width:850px){
+ #flowTop.fl-atholhu .hero #scene{mask-image:radial-gradient(ellipse 59% 60%,black 52%,transparent)}
+ #flowTop.fl-atholhu .hero .fly{padding-top:4px}
+ #flowTop .flheading:before{opacity:.22}
+}
+#flowTop .hero .scene-cap a.flout:after{white-space:nowrap;display:inline}
+#flowTop.fl-atholhu .scene-cap a{white-space:nowrap}
+@media(max-width:850px){
+ #flowTop.fl-atholhu .hero .fly{flex-wrap:wrap;overflow:visible}
+ #flowTop.fl-atholhu .hero .fly button{padding:7px 12px;font-size:13px}
+ #flowTop.fl-atholhu .hero .fly select{max-width:138px;font-size:16px}
+ #flowTop .flheading:before,#flowTop #stage:before,#flowTop #flfoot:before,#flowTop #explore:before,#flowTop.fl-atholhu .hero:before,#flowTop #forecast:before{background-size:455px 317px}
+}
