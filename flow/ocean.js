@@ -1,74 +1,74 @@
+// The film runs once. Navigation and normal scrolling stay available throughout.
 (()=>{
- const by=id=>document.getElementById(id),stage=by('stage'),media=by('flmedia'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),root=document.documentElement;
- let controller,blob,video,src,frame,progress=0,lead=0,drifting=false;
- const clamp=x=>Math.min(1,Math.max(0,x));
- function seek(){
-  if(!video||!Number.isFinite(video.duration)||video.seeking)return;
-  if(drifting)return;
-  const target=Math.round(lead*24+(287-lead*24)*progress)/24;
-  if(Math.abs(video.currentTime-target)>.019)video.currentTime=target;
+ const stage=document.querySelector('#stage'), media=document.querySelector('#flmedia');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const root=document.documentElement;
+ const clamp=n=>Math.max(0,Math.min(1,n));
+ let url,fetcher,current,key,t=0,frame=0,done=false;
+ function show(id,opacity,y){
+  const el=document.getElementById(id);
+  el.style.opacity=opacity;el.style.transform='translateY('+y+'px)';
+  el.inert=opacity<.15;
  }
- function render(){
-  frame=0;
-  const width=stage.clientWidth,height=stage.clientHeight,ratio=width/height,portrait=ratio<=1;
-  const key=(root.dataset.theme==='light'?'day':'night')+(portrait?1:0);
-  progress=reduced.matches?0:clamp(-by('journey').getBoundingClientRect().top/Math.max(1,by('journey').offsetHeight-height)*1.10);
-  if(drifting && (progress>0 || src!==key)){
-   drifting=false;video.pause();lead=Math.min(1.95,video.currentTime);
-  }
-  if(src!==key){
-   src=key;
-   const v=document.createElement('video');
-   v.muted=true;v.playsInline=true;v.preload='auto';v.disablePictureInPicture=true;
-   v.poster='flow/'+key+'.jpg';
-   // A brief swell, then the visitor controls the entire camera lift.
-   v.oncanplay=()=>{
-    v.oncanplay=null;
-    if(video!==v||lead||progress||reduced.matches)return;
-    drifting=true;
-    const tick=()=>{
-     if(!drifting||video!==v)return;
-     if(v.currentTime>=1.92){v.pause();lead=1.92;drifting=false;seek()}
-     else requestAnimationFrame(tick);
-    };
-    v.play().then(tick).catch(()=>{if(video===v){drifting=false;seek()}});
-   };
-   v.onloadedmetadata=v.onseeked=()=>{if(video===v)seek()};
-   media.style.backgroundImage='url(flow/'+key+'-end.jpg)';
-   controller?.abort();
-   if(blob)URL.revokeObjectURL(blob);
-   controller=new AbortController();
-   if(!reduced.matches){
-    const url='flow/'+key+'.mp4';
-    // Blob URLs support frame seeks even when the host ignores byte ranges.
-    if(location.protocol==='file:')v.src=url;
-    else fetch(url,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('media');return r.blob()}).then(file=>{
-     if(video===v){blob=URL.createObjectURL(file);v.src=blob}
-    }).catch(e=>{if(e.name!=='AbortError'&&video===v)v.src=url});
-   }
-   v.onerror=()=>{if(video===v){v.dataset.failed='true';queue()}};
-   if(video){video.onloadedmetadata=video.onseeked=null;video.removeAttribute('src');video.load()}
-   media.replaceChildren(v);video=v;
-  }
-  if(video.dataset.failed||video.readyState<2){
-   const poster='flow/'+key+(progress>.55?'-map':'')+'.jpg';
-   if(video.getAttribute('poster')!==poster)video.poster=poster;
-  }
-  const p=clamp((progress-.29)/.5),ease=p*p*(3-2*p);
-  const aspect=portrait?720/1560:1.6;
-  video.style.width=Math.min(width,height*aspect)+'px';video.style.height=Math.min(height,width/aspect)+'px';const scale=Math.max(ratio/aspect,aspect/ratio,1);
-  video.style.transform='scale('+(scale+(Math.min(scale,portrait?1.05:1.09)-scale)*ease)+')';
-  media.style.setProperty('--edge',Math.min(1,(scale-1)*6)*ease);
-  function fade(id,a,dy){const el=by(id);el.style.opacity=a;el.style.transform='translateY('+dy+'px)';el.inert=a<.12}
-  fade('opening',clamp(1-(progress-.09)*4.5),-progress*80);
-  fade('skipflow',clamp(1-progress*5),0);
-  fade('landing',clamp((progress-.68)*5),18*clamp(1-(progress-.68)*5));
-  stage.classList.toggle('tall',portrait);
-  seek();
+ function paint(){
+  const w=stage.clientWidth,h=stage.clientHeight,portrait=w<=h;
+  const aspect=portrait?720/1560:1.6, scale=Math.max(w/h/aspect,h/w*aspect);
+  const p=clamp((t-3.7)/5.7),ease=p*p*(3-2*p);
+  const fit=Math.min(scale,portrait?1.03:1.065);
+  current.style.width=Math.min(w,h*aspect)+'px';
+  current.style.height=Math.min(h,w/aspect)+'px';
+  current.style.transform='scale('+(scale+(fit-scale)*ease)+')';
+  media.style.setProperty('--edge',Math.min(1,(scale-1)*8)*ease);
+  const out=clamp((t-2.3)/1.6),enter=clamp((t-8.25)/1.8);
+  show('opening',1-out,-out*28);
+  show('landing',enter,22*(1-enter));
+  stage.classList.toggle('map-view',enter>.4);
  }
- const queue=()=>{if(!frame)frame=requestAnimationFrame(render)};
- addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
- reduced.addEventListener('change',()=>{src=null;queue()});
- new MutationObserver(queue).observe(root,{attributes:true,attributeFilter:['data-theme']});
- render();
+ function tick(){
+  if(!current.paused&&!current.seeking){t=current.currentTime;paint()}
+  if(!current.paused)frame=requestAnimationFrame(tick);
+ }
+ function choose(){
+  const next=(root.dataset.theme==='light'?'day':'night')+(stage.clientWidth<=stage.clientHeight?1:0)+(reduced.matches?'still':'');
+  if(key===next){paint();return}
+  key=next;cancelAnimationFrame(frame);
+  fetcher?.abort();
+  if(url){URL.revokeObjectURL(url);url=null}
+  if(current){current.pause();current.removeAttribute('src');current.load()}
+  const base='flow/'+key.replace('still','');
+  media.style.backgroundImage='url('+base+'-end.jpg)';
+  const v=current=document.createElement('video');
+  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.disablePictureInPicture=true;
+  v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
+  media.replaceChildren(v);
+  if(reduced.matches){t=0;done=false}
+  v.poster=base+(t>=7?'-map':'')+'.jpg';paint();
+  if(reduced.matches||done)return;
+  const fallback=()=>{if(current!==v)return;v.pause();v.removeAttribute('src');v.poster=base+'-map.jpg';v.load();t=12;done=true;paint()};
+  v.onended=()=>{if(current===v){done=true;t=12;paint()}};
+  v.onerror=fallback;
+  v.onplaying=()=>{if(current===v){cancelAnimationFrame(frame);tick()}};
+  const start=t;
+  v.onloadedmetadata=()=>{if(current===v&&start>0)v.currentTime=Math.min(start,v.duration-.05)};
+  function play(source){
+  if(current!==v)return;
+  v.autoplay=true;v.src=source;
+  v.play().catch(err=>{if(current===v&&err.name==='NotAllowedError'){
+   const resume=()=>{if(current===v)v.play().catch(fallback)};
+   stage.addEventListener('pointerdown',resume,{once:true});
+  }});
+  }
+  // Native streaming for entry, seekable local buffer for a mid-film theme or orientation change.
+  if(start>.05 && location.protocol!=='file:'){
+   fetcher=new AbortController();
+   fetch(base+'.mp4',{signal:fetcher.signal}).then(r=>{if(!r.ok)throw Error('video');return r.blob()}).then(b=>{
+    if(current===v){url=URL.createObjectURL(b);play(url)}
+   }).catch(e=>{if(e.name!=='AbortError')play(base+'.mp4')});
+  }else play(base+'.mp4');
+ }
+ new ResizeObserver(choose).observe(stage);
+ new MutationObserver(choose).observe(root,{attributes:true,attributeFilter:['data-theme']});
+ reduced.addEventListener('change',choose);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!done&&!reduced.matches)current.play().catch(()=>{})});
+ choose();
 })();
