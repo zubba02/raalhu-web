@@ -4,7 +4,7 @@ const root=document.documentElement, q=s=>document.querySelector(s), nav=q('#flo
 function theme(){
  const light=root.dataset.theme==='light';
  btn.title=light?'Switch to night mode':'Switch to day mode';
- btn.setAttribute('aria-label',btn.title);
+ btn.setAttribute('aria-label',btn.title); 
  q('meta[name="theme-color"]')?.setAttribute('content',light?'#f4f8fd':'#050d1c');
 }
 theme();
