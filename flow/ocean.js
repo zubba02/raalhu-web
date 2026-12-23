@@ -14,11 +14,13 @@
   const w=stage.clientWidth,h=stage.clientHeight,portrait=w<=h;
   const aspect=portrait?720/1560:1.6, scale=Math.max(w/h/aspect,h/w*aspect);
   const p=clamp((t-3.7)/5.7),ease=p*p*(3-2*p);
-  const fit=Math.min(scale,portrait?1.03:1.065);
+  // Keep the ends of the archipelago clear of the controls.
+  const fit=Math.min(scale,portrait?(w/h>aspect?1.075:1.28):(w/h>aspect?1.16:1.10));
+  media.style.setProperty('--daylight',clamp((t-6.5)/4));
   current.style.width=Math.min(w,h*aspect)+'px';
   current.style.height=Math.min(h,w/aspect)+'px';
   current.style.transform='scale('+(scale+(fit-scale)*ease)+')';
-  media.style.setProperty('--edge',Math.min(1,(scale-1)*8)*ease);
+  media.style.setProperty('--edge',Math.min(1,(scale-fit)*18)*ease);
   const out=clamp((t-2.3)/1.6),enter=clamp((t-8.25)/1.8);
   show('opening',1-out,-out*28);
   show('landing',enter,22*(1-enter));
@@ -53,7 +55,7 @@
    };
    v.addEventListener('playing',reveal,{once:true});
   }else media.replaceChildren(v);
-  if(reduced.matches){t=0;done=false}
+  if(reduced.matches){t=12;done=true}
   v.poster=base+(t>=7?'-map':'')+'.jpg';paint();
   if(reduced.matches||done)return;
   const fallback=()=>{if(current!==v)return;media.replaceChildren(v);v.style.opacity=1;v.pause();v.removeAttribute('src');v.poster=base+'-map.jpg';v.load();t=12;done=true;paint()};

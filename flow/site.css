@@ -407,8 +407,8 @@ html{scroll-behavior:auto!important}
 [data-theme=light] #flowTop :is(.flheading,#flfoot,#explore,#ask,#forecast,.hero,#stage):before{opacity:.19;filter:brightness(.56)}
 #flowTop #flfoot{overflow:hidden}
 #flowTop #flfoot:after{content:'';position:absolute;width:280px;height:280px;bottom:-68px;right:3vw;background:var(--ink);opacity:.028;mask:url(raalhu.svg) center/contain no-repeat;pointer-events:none;z-index:-1}
-#flowTop #stage.map-view #flmedia video{filter:url(#reefTone)}
-#flowTop #flmedia video{transition:filter 1.25s}
+
+
 #flowTop #stage.map-view #skipflow{border:0;background:transparent;backdrop-filter:none;display:flex;gap:8px;align-items:center}
 #flowTop #skipflow b{font-weight:600}
 #flowTop #landing a{font-weight:650}
@@ -496,8 +496,8 @@ html{scroll-behavior:auto!important}
 #flowTop.fl-atholhu .hero .search input{padding-left:48px;color:var(--ink)}
 #flowTop.fl-atholhu .hero .fly button[aria-pressed=true]{display:none}
 #flowTop.fl-atholhu .hero .fly select{order:-1;background:var(--sea);color:var(--accent-ink);font-weight:700;min-width:100px}
-#flowTop #stage #flmedia video{filter:url(#reefTone)}
-#flowTop #stage:not(.map-view) #flmedia video{filter:none}
+
+
 #flowTop.fl-atholhu #scene{mask-image:radial-gradient(ellipse 68% 66% at 68% 50%,black 63%,transparent)}
 @media(max-width:850px){
  #flowTop.fl-atholhu .hero #scene{mask-image:radial-gradient(ellipse 59% 60%,black 52%,transparent)}
@@ -511,4 +511,48 @@ html{scroll-behavior:auto!important}
  #flowTop.fl-atholhu .hero .fly button{padding:7px 12px;font-size:13px}
  #flowTop.fl-atholhu .hero .fly select{max-width:138px;font-size:16px}
  #flowTop .flheading:before,#flowTop #stage:before,#flowTop #flfoot:before,#flowTop #explore:before,#flowTop.fl-atholhu .hero:before,#flowTop #forecast:before{background-size:455px 317px}
+}
+
+/* One wordmark. Keep the icon's wave below the baseline. */
+#flowTop #flowNav .flbrand,#flowTop #flfoot .flbrand{gap:.015em;font-weight:760;letter-spacing:-.055em;flex:none;white-space:nowrap}
+#flowTop #flowNav .flbrand:before,#flowTop #flfoot .flbrand:before{width:.88em;height:.92em;transform:translateY(.032em);flex:none}
+#flowTop #flowNav .flbrand{font-size:29px}
+#flowTop #flowNav #themeBtn{flex:0 0 44px;min-width:44px;width:44px;height:44px;padding:0;display:grid;place-items:center;line-height:1;appearance:none;overflow:visible}
+#flowTop #flowNav #themeBtn svg{display:block;min-width:21px;min-height:21px;fill:none;stroke:currentColor;stroke-width:1.65;overflow:visible;pointer-events:none}
+#flowTop #flowNav #themeBtn svg *{fill:none;stroke:currentColor}
+#flowTop #flfoot .flbrand{font-size:32px}
+#flowTop #flfoot .flrow>div{min-width:0;justify-items:start}
+#flowTop #flfoot .flrow>div:not(:first-child) a{color:var(--ink2);line-height:1.6}
+#flowTop #flfoot .flrow b{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#flowTop #flfoot .flend{align-items:center;gap:18px;margin-top:32px;padding-top:25px}
+#flowTop #flfoot .institution-logos{display:grid;grid-template-columns:1fr 1.7fr 1fr;align-items:center;gap:0;background:white;width:min(100%,405px);border-radius:15px;padding:10px 6px;box-shadow:0 4px 20px #001d4610}
+#flowTop #flfoot .institution-logos .institution-logo{display:grid;place-items:center;background:none;width:100%;height:56px;max-width:none;min-width:0;min-height:0;padding:0 6px;border:0;border-radius:0;margin:0}
+#flowTop #flfoot .institution-logos .institution-logo+.institution-logo{border-left:1px solid #dce4ee}
+#flowTop #flfoot .institution-logos .institution-logo img{width:100%;max-width:100%;height:54px;object-fit:contain;filter:none}
+#flowTop #flfoot .institution-logos .institution-logo--imperial img{width:88%}
+#flowTop #flfoot .flend .footer-nav{margin:0;padding:0;display:flex;align-items:center;width:auto}
+#flowTop #flfoot .flend>a{margin-left:auto;white-space:nowrap;font-weight:700}
+@media(max-width:850px){
+ #flowTop #flowNav .flbrand{font-size:26px}
+ #flowTop #flfoot .flend{display:grid;grid-template-columns:1fr auto;font-size:13px;gap:12px}
+ #flowTop #flfoot .institution-logos{grid-column:1/-1;width:100%;margin:0 auto}
+ #flowTop #flfoot .flend>a{grid-column:2}
+ #flowTop #flfoot .flrow>div:nth-child(4){border-top:1px solid var(--line);padding-top:20px}
+ #flowTop #flfoot .flrow>div:nth-child(4) b{margin:0}
+ #flowTop #flfoot .flend{border:none;padding:0;margin-top:22px}
+}
+/* Apply the same light to both the moving picture and the extended edges. */
+#flowTop #flmedia{isolation:isolate;grid-template-columns:100%;grid-template-rows:100%}
+#flowTop #flmedia video{max-width:none;max-height:none;mask-image:linear-gradient(90deg,transparent,black calc(14% * var(--edge)),black calc(100% - 14% * var(--edge)),transparent),linear-gradient(0deg,transparent,black calc(12% * var(--edge)),black calc(100% - 12% * var(--edge)),transparent);mask-composite:intersect}
+[data-theme=light] #flowTop #flmedia:after{content:"";position:absolute;inset:0;opacity:var(--daylight,0);background:radial-gradient(ellipse at 8% 12%,#fff8de 0%,#e4f6ff 24%,transparent 65%),linear-gradient(145deg,#9acaff,#429fea 66%,#1a75bf);mix-blend-mode:soft-light;pointer-events:none}
+[data-theme=light] #flowTop #stage:after{background:linear-gradient(to top,#05326370,transparent 15%);opacity:var(--shade,1)}
+[data-theme=light] #flowTop #stage.map-view:after{background:linear-gradient(to bottom,#e3f4ff55,transparent 40%,transparent 84%,#073b6c26)}
+[data-theme=light] #flowTop #stage.map-view #skipflow{color:#05264c;text-shadow:0 1px 6px #fff6}
+#flowTop #flfoot .flrow>div:last-child a{font-family:var(--font),system-ui,sans-serif}
+#flowTop #flfoot .institution-logo img[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){
+ #flowTop #stage.map-view #landing{display:block}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #flowTop #stage #landing p{display:none}
 }
