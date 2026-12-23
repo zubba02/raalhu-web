@@ -10,7 +10,7 @@ document.documentElement.dataset.theme=t==='light'?'light':'dark';
 <meta name="description" content="Free wave, weather, sea temperature and satellite tools for the Maldives.">
 <meta property="og:title" content="atholhu. Your atoll, in forecasts and maps">
 <meta property="og:description" content="Waves, rain, coral heat stress, shorelines and the seabed in 3D for every Maldivian atoll. Free.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23061638'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='8' fill='%2319c3c9'/%3E%3Cellipse cx='16' cy='16' rx='6' ry='4.5' fill='%23b8fff2'/%3E%3C/svg%3E">
+<link rel="icon" href="flow/raalhu.svg" type="image/svg+xml">
 
 
 
@@ -252,20 +252,20 @@ footer b{color:#fff}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.q{transition:none}}
 </style>
-<link rel="stylesheet" href="flow/site.css?v=sea23"><script defer src="flow/site.js?v=sea23"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="island-page fl-atholhu"><header id="flowNav"><a class="flbrand" href="index.html">Raalhu</a>
+<link rel="stylesheet" href="flow/site.css?v=reef24"><script defer src="flow/site.js?v=reef24"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="island-page fl-atholhu"><header id="flowNav"><a class="flbrand" href="index.html">Raalhu</a>
 <nav aria-label="Main navigation" id="flowLinks">
 <details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
 <a href="storm.html">Storm</a><a aria-current="page" href="atholhu.html">Atholhu</a><a href="checks.html">Checks</a><a href="about.html">About</a></nav>
 <button id="themeBtn" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><g class="flsun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path class="flmoon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg></button>
-<button id="flmenu" type="button" aria-controls="flowLinks" aria-expanded="false">Menu</button></header><div class="hero" id="top">
+<button id="flmenu" type="button" aria-controls="flowLinks" aria-expanded="false" aria-label="Menu">Menu</button></header><div class="hero" id="top">
  <canvas id="scene" aria-label="3D model of the seabed around a Maldivian atoll. Drag to turn it, scroll to zoom."></canvas>
  <div id="loading" hidden>Loading seabed…</div>
  <div class="wrap hero-in">
   <div class="hero-copy">
-   <small>Atholhu</small><h1>Your atoll, <span>above and below the water</span></h1>
-   <p class="lede">Waves, rain, coral heat, shorelines and the seabed for every island in the Maldives. Free to use.</p>
+   <small>Atholhu</small><h1>Explore <span>your atoll</span></h1>
+   <p class="lede">Find an island to see its waves, weather, coral heat stress and seabed.</p>
    <div class="search">
-    <label for="isl">Start with your island</label>
+    <label for="isl">Island search</label>
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
     <input id="isl" type="text" autocomplete="off" placeholder="Search islands" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
     <div class="sugg" id="sugg" role="listbox" hidden></div>
@@ -273,7 +273,7 @@ footer b{color:#fff}
    <p class="tries">Try <button data-try="Malé">Malé</button>, <button data-try="Fonadhoo">Fonadhoo</button>, <button data-try="Fuvahmulah">Fuvahmulah</button> or <button data-try="Hithadhoo|S">Hithadhoo</button></p>
   </div>
 
-  <div class="hero-foot">
+  <div class="hero-foot"><div class="atoll-label"><span>Seabed</span><strong id="reefName">Laamu Atoll</strong></div>
    <div class="fly" role="group" aria-label="Show an atoll in 3D">
     <span>Fly to</span>
     <button data-atoll="L" aria-pressed="true">Laamu</button>
@@ -285,7 +285,7 @@ footer b{color:#fff}
     <select id="anyAtoll"><option value="">Any atoll…</option></select>
    </div>
    <div class="scene-cap">
-    <b id="capName">Laamu Atoll</b> in 3D from 10 m satellite-derived bathymetry, depths exaggerated. Drag to turn, scroll to zoom. <a href="https://zubba02.github.io/funmin-web/">Explore it properly in funmin.</a>
+    <b id="capName">Laamu Atoll</b> in 3D from 10 m satellite-derived bathymetry, depths exaggerated. Drag to rotate. Pinch or scroll to zoom. <a href="https://zubba02.github.io/funmin-web/">Explore it properly in funmin.</a>
     <div class="ramp" aria-hidden="true"><i style="background:#f6e7c1"></i><i style="background:#b8fff2"></i><i style="background:#4fe0d4"></i><i style="background:#19b2c8"></i><i style="background:#1479d4"></i><i style="background:#0d4ea0"></i><i style="background:#0a2f6e"></i><i style="background:#061a40"></i></div>
     <div class="ramp-l"><span>reef top</span><span>lagoon</span><span>2,000 m+</span></div>
    </div>
@@ -863,15 +863,26 @@ try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); 
 catch (e) { canvas.remove(); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x08245a,150,330);
+scene.fog = new THREE.Fog(0x08245a,255,460);
 function sceneTheme(){scene.fog.color.setHex(document.documentElement.dataset.theme==='light'?0xc7dff8:0x08245a)}
 sceneTheme();new MutationObserver(sceneTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.06;
-controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = 0.45;
-controls.maxPolarAngle = Math.PI * 0.46; controls.minDistance = 40; controls.maxDistance = 260;
+controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = 0.17;
+controls.maxPolarAngle = Math.PI * 0.46; controls.minDistance = 40; controls.maxDistance = 360;
 controls.enableZoom = true;
+ controls.enablePan=false;
+ const dragMode=matchMedia('(max-width:850px)');
+ function gestures(){
+  controls.touches.ONE=dragMode.matches?null:THREE.TOUCH.ROTATE;
+  controls.touches.TWO=THREE.TOUCH.DOLLY_ROTATE;
+  canvas.style.touchAction=dragMode.matches?'pan-y':'none';
+  document.querySelector('.scene-cap').childNodes.forEach(n=>{
+   if(n.nodeType===3&&n.textContent.includes('Drag to rotate.'))n.textContent=n.textContent.replace('Drag to rotate. Pinch or scroll to zoom.','Use two fingers to turn or zoom on a phone. Drag or scroll on desktop.');
+  });
+ }
+ gestures();dragMode.addEventListener('change',gestures);
 scene.add(new THREE.HemisphereLight(0xdff2ff, 0x12305e, 1.45));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 120, 40); scene.add(sun);
 
@@ -933,17 +944,25 @@ async function load(id, island){
     const v = dep[jj*nx + ii]; if (isNaN(v)) continue; if (v < 60) shallow = true; deep += v; dn++; }
    land = shallow; d = land ? 0 : (dn ? Math.max(deep/dn, 1500) : 2500);
   }
-  pos.setZ(k, land ? 0.9 : -0.42*Math.sqrt(Math.max(d, 0)));
+  pos.setZ(k, land ? 0.22 : -0.165*Math.sqrt(Math.max(d, 0)));
   (land ? c.copy(SAND) : depthColor(d, c)).toArray(col, k*3);
  }
  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
  geo.computeVertexNormals();
- const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({vertexColors:true, roughness:0.85, metalness:0}));
+ // Fade the outer survey margin into the surrounding water. Keep the measured depth colours.
+ const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0,transparent:true});
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 coastUV; varying float shelfHeight;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\ncoastUV=uv;shelfHeight=position.z;');
+  shader.fragmentShader='varying vec2 coastUV; varying float shelfHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>', `vec2 border=min(coastUV,1.-coastUV);
+   diffuseColor.a*=smoothstep(0.,0.105,min(border.x,border.y)) * smoothstep(-6.5,-1.7,shelfHeight);
+   #include <opaque_fragment>`);
+ };
+ const m=new THREE.Mesh(geo,material);
  m.rotation.x = -Math.PI/2;
  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
  mesh = m; scene.add(mesh);
  // island marker
- if (marker) { scene.remove(marker); marker = null; }
+ if(marker){scene.remove(marker);marker.children.forEach(n=>{n.geometry.dispose();n.material.dispose()});marker=null}
  if (island) {
   const gx = ((tx(island[2],z)-x0)*TS - px0)/step, gy = ((ty(island[1],z)-y0)*TS - py0)/step;
   const wx = geo.parameters.width, wy = geo.parameters.height;
@@ -956,9 +975,9 @@ async function load(id, island){
   scene.add(marker);
  }
  const span = Math.max(geo.parameters.width, geo.parameters.height);
- camera.position.set(span*0.15, span*0.62, span*0.78); controls.target.set(0, -4, 0); controls.update();
+ camera.position.set(span*0.02, span*1.43, span*0.58); controls.target.set(0, -4, 0); controls.update();
  document.getElementById('capName').textContent = (island ? island[0] + ', ' : '') + ATOLL_NAMES[id] + ' Atoll';
- document.querySelectorAll('.fly button').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.atoll === id));
+ document.getElementById('reefName').textContent=ATOLL_NAMES[id]+' Atoll';document.querySelectorAll('.fly button').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.atoll === id));
  document.getElementById('anyAtoll').value = id;
  loading.hidden = true;
 }
@@ -974,8 +993,8 @@ let visible = true;
 new IntersectionObserver(es => visible = es[0].isIntersecting).observe(canvas);
 renderer.setAnimationLoop(() => {
  if (!visible) return;
- const wide = innerWidth > 900;
- camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, wide ? -canvas.clientWidth*0.18 : 0, 0, canvas.clientWidth, canvas.clientHeight);
+ const wide = innerWidth > 850;
+ camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, wide ? -canvas.clientWidth*0.18 : 0, canvas.clientHeight*(wide ? .14 : .07), canvas.clientWidth, canvas.clientHeight);
  controls.update(); renderer.render(scene, camera);
 });
 load(typeof PICK!=='undefined' && PICK ? PICK[3] : 'L', typeof PICK!=='undefined' ? PICK : null);
