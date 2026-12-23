@@ -448,7 +448,28 @@ body#flowTop.fl-storm{isolation:isolate}
 @media(prefers-reduced-motion:no-preference){
  html[data-theme=dark] #nightCoast{display:block}
 }
-</style></head><body id="flowTop" class="storm-page fl-storm"><header id="flowNav"><a class="flbrand" aria-label="Raalhu" href="index.html">aalhu</a>
+</style><style id="storm-clean-layout-v21">
+body.storm-page .flheading{min-height:0!important;height:auto!important;padding:clamp(32px,5vw,68px) 24px 28px!important;background:transparent!important;text-align:center}
+body.storm-page .flheading::before,body.storm-page .flheading::after{display:none!important}
+body.storm-page .flheading h1{margin:8px 0!important;line-height:1.12}
+body.storm-page .storm-main.content-width{width:min(calc(100% - 64px),1320px);max-width:1320px;padding:12px 0 64px}
+body.storm-page #storm{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:24px;margin-top:24px}
+body.storm-page #storm .s-head{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0 0 20px!important;gap:20px}
+body.storm-page .storm-map-column{gap:16px!important}
+body.storm-page .storm-map-card{border-radius:14px!important;box-shadow:none!important}
+body.storm-page .mapbox{height:clamp(440px,62vh,680px)!important}
+body.storm-page .storm-timeline,body.storm-page .storm-insights{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+body.storm-page .storm-timeline{padding:12px 0!important}
+body.storm-page .storm-insights .panel{padding:16px 0!important}
+body.storm-page .storm-panel-heading{padding:12px 0!important}
+body.storm-page .panel :is(.meter,.fact,.counts div){background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 4px!important}
+body.storm-page .panel .chart{box-shadow:none!important}
+body.storm-page .storm-validation{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:28px 0!important;margin-top:36px!important}
+body.storm-page .sv-card{background:transparent!important;border-radius:0!important;padding:12px 0!important}
+@media(min-width:1101px) and (pointer:fine){body.storm-page #storm{grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr)!important}body.storm-page .storm-insights{border-left:1px solid var(--line)!important;padding-left:24px!important}}
+@media(max-width:760px){body.storm-page .storm-main.content-width{width:calc(100% - 32px)!important;padding:8px 0 36px!important}body.storm-page #storm{gap:16px!important}body.storm-page .mapbox{height:clamp(350px,54svh,500px)!important}body.storm-page #storm .s-head{gap:12px!important}}
+</style>
+</head><body id="flowTop" class="storm-page fl-storm"><header id="flowNav"><a class="flbrand" aria-label="Raalhu" href="index.html">aalhu</a>
 <nav aria-label="Main navigation" id="flowLinks">
 <details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
 <a aria-current="page" href="storm.html">Storm</a><a href="atholhu.html">Atholhu</a><a href="checks.html">Checks</a><a href="about.html">About</a></nav>
