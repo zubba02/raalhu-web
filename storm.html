@@ -469,6 +469,25 @@ body.storm-page .sv-card{background:transparent!important;border-radius:0!import
 @media(min-width:1101px) and (pointer:fine){body.storm-page #storm{grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr)!important}body.storm-page .storm-insights{border-left:1px solid var(--line)!important;padding-left:24px!important}}
 @media(max-width:760px){body.storm-page .storm-main.content-width{width:calc(100% - 32px)!important;padding:8px 0 36px!important}body.storm-page #storm{gap:16px!important}body.storm-page .mapbox{height:clamp(350px,54svh,500px)!important}body.storm-page #storm .s-head{gap:12px!important}}
 </style>
+<style id="storm-dashboard-v22">
+html body.storm-page main > .flheading{display:block!important;box-sizing:border-box!important;width:min(1320px,calc(100% - 64px))!important;max-width:1320px!important;margin:0 auto!important;padding:28px 0 16px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;min-height:0!important;height:auto!important;text-align:left!important}
+html body.storm-page main > .flheading > :is(h1,p,small){display:block!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;text-align:left!important;transform:none!important;position:static!important}
+html body.storm-page main > .flheading h1{font-size:clamp(30px,3vw,44px)!important;line-height:1.15!important;margin:5px 0!important;letter-spacing:-.035em!important}
+html body.storm-page main > .flheading p{font-size:15px!important;line-height:1.5!important}
+html body.storm-page main > .flheading small{font-size:10px!important;letter-spacing:.12em!important}
+html body.storm-page .storm-main.content-width{width:min(1320px,calc(100% - 64px))!important;max-width:1320px!important;margin:0 auto!important;padding:0 0 48px!important}
+html body.storm-page #eventState{margin:12px 0!important}
+html body.storm-page #storm{margin:12px 0 0!important;gap:18px!important}
+html body.storm-page #storm .s-head{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important;align-items:end!important;padding:0 0 14px!important;gap:20px!important}
+html body.storm-page #evName{font-size:clamp(22px,2.1vw,30px)!important;line-height:1.2!important;margin:0!important;text-align:left!important}
+html body.storm-page #evSub{font-size:12px!important;margin:5px 0!important}
+html body.storm-page #evUpdated{font-size:12px!important}
+html body.storm-page #storm .controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body.storm-page #storm .seg button{min-height:34px!important;padding:5px 7px!important;font-size:12px!important}
+html body.storm-page .storm-map-heading{padding:10px 14px!important}
+@media(max-width:1000px){html body.storm-page #storm .s-head{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}}
+@media(max-width:760px){html body.storm-page main > .flheading,html body.storm-page .storm-main.content-width{width:calc(100% - 32px)!important}html body.storm-page main > .flheading{padding:20px 0 12px!important}html body.storm-page #storm .controls{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </head><body id="flowTop" class="storm-page fl-storm"><header id="flowNav"><a class="flbrand" aria-label="Raalhu" href="index.html">aalhu</a>
 <nav aria-label="Main navigation" id="flowLinks">
 <details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
