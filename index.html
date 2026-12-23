@@ -1,12 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script> 
+<head><script>
 (()=>{let t;try{t=localStorage.getItem('raalhu-theme')}catch{}
 document.documentElement.dataset.theme=t==='light'?'light':'dark';
-})();</script><script>
-(()=>{const h=location.hash.slice(1), path=({dailyPanel:'forecast',forecast:'forecast',planner:'forecast',buoys:'checks',satellite:'checks',model:'about',more:'index',storm:'storm',atholhu:'atholhu'})[h] || (/(^|&)(a|d|l|p|t)=/.test(h)?'forecast':'');
-if(typeof path==='string'&&path)location.replace(path+'.html'+location.search+(h==='more'?'#explore':location.hash))})();
-</script>
+})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maldives wave forecast · Raalhu</title>
@@ -16,7 +13,7 @@ if(typeof path==='string'&&path)location.replace(path+'.html'+location.search+(h
 <meta name="theme-color" content="#101b20">
 
 <link rel="icon" href="flow/raalhu.svg" type="image/svg+xml">
-<link rel="stylesheet" href="flow/site.css?v=clean26"><script defer src="flow/site.js?v=coast25"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="flhome fl-index"><header id="flowNav"><a class="flbrand" aria-label="Raalhu" aria-current="page" href="index.html">aalhu</a>
+<link rel="stylesheet" href="flow/site.css?v=clean27"><script defer src="flow/site.js?v=coast25"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="flhome fl-index"><header id="flowNav"><a class="flbrand" aria-label="Raalhu" aria-current="page" href="index.html">aalhu</a>
 <nav aria-label="Main navigation" id="flowLinks">
 <details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
 <a href="storm.html">Storm</a><a href="atholhu.html">Atholhu</a><a href="checks.html">Checks</a><a href="about.html">About</a></nav>
