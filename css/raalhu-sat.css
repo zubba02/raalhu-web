@@ -1,0 +1,35 @@
+/* Raalhu: "Seen from space" satellite check. Builds on raalhu-sections.css (rx-*). */
+.rx-sat{padding:30px 0 70px}
+.sx-card{display:grid;grid-template-columns:300px minmax(0,1fr);border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.sx-card > .rx-empty{padding:26px}
+.sx-main{min-width:0;padding:20px 22px 22px}
+.sx-passes{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.sx-passes .rx-day{flex:0 0 auto;scroll-snap-align:start}
+.sx-passes .rx-day span{white-space:nowrap}
+.sx-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
+.sx-locwrap{padding:8px;border-radius:16px;background:linear-gradient(180deg,var(--sea-soft),transparent);border:1px solid var(--line)}
+.sx-loc{width:auto;height:400px}
+.sx-cap{margin:0 0 8px;font-size:12.8px;line-height:1.5;color:var(--ink2)}
+.sx-row2{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.sx-scatter{max-width:300px}
+.sx-wk .sx-weeks{max-width:252px}
+.sx-table table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.sx-table th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+.sx-table td{padding:7px 8px;border-bottom:1px solid var(--line2);color:var(--ink2)}
+.sx-table td:first-child{color:var(--ink);font-weight:600}
+.rx-chart .sx-land{fill:#c9b98e;stroke:#a8915a;stroke-width:.4}
+.rx-chart .sx-trk{fill:none;stroke:#3b5fd0;stroke-width:1.6;opacity:.35;cursor:pointer;stroke-linecap:round;stroke-linejoin:round}
+.rx-chart .sx-trk:hover{opacity:.7}
+.rx-chart .sx-trk.on{stroke:#f07e35;stroke-width:3;opacity:1}
+.rx-chart .sx-obs{fill:#26378a;stroke:var(--surface);stroke-width:1.2}
+.rx-chart .sx-obs.near{fill:var(--surface);stroke:#26378a;stroke-width:1.6}
+.rx-chart .sx-reef{fill:var(--warn);opacity:.09}
+.rx-chart .sx-tick{stroke:var(--line2);stroke-width:1}
+.rx-chart .sx-pl{font-size:10.5px}
+.rx-chart .sx-dot{fill:#26378a;opacity:.4}
+.rx-chart .sx-one{stroke:var(--ink2);stroke-width:1.2;stroke-dasharray:4 4}
+.rx-chart .sx-band{fill:var(--sea);opacity:.12}
+.rx-key .sk1::before{width:9px;height:9px;border-radius:50%;background:#26378a}
+.rx-key .sk2::before{width:7px;height:7px;border-radius:50%;border:1.6px solid #26378a;background:transparent}
+@media (max-width:1100px){.sx-row2{grid-template-columns:1fr}}
+@media (max-width:900px){.sx-card{grid-template-columns:1fr}.sx-card .rx-side{border-right:0;border-bottom:1px solid var(--line)}.sx-row{grid-template-columns:1fr}.sx-locwrap{display:none}}

@@ -1,0 +1,1 @@
+(window.RAALHU_DATA=window.RAALHU_DATA||{})["storm/2026-12-storm/nest_x_gemanafushi_f007"]={"png":"iVBORw0KGgoAAAANSUhEUgAAAEwAAABWCAIAAADquOeBAAAAaElEQVR42u3PQQ0AAAgEoNP+mZ0tfDhoQE3+60hKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSp5bfgIBqvw5ciQAAAAASUVORK5CYII="};

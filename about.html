@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>
+(()=>{let t;try{t=localStorage.getItem('raalhu-theme')}catch{}
+document.documentElement.dataset.theme=t==='light'?'light':'dark';
+})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About · Raalhu</title>
+<meta name="description" content="How the Maldives Experimental Wave Forecast System (MEWFS) works: the model, the bathymetry, the nightly workflow, verification against buoys and satellites, and its limits.">
+<meta name="theme-color" content="#101b20">
+
+<link rel="icon" href="flow/raalhu.svg" type="image/svg+xml">
+
+
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/raalhu-layout.css?v=story1">
+  <link rel="stylesheet" href="css/raalhu-dropdown-motion.css?v=4">
+<link rel="stylesheet" href="css/raalhu-alive.css?v=2">
+<link rel="stylesheet" href="css/raalhu-story.css?v=brand5">
+<style id="raalhu-upright-logo-v6">
+.site-header .header-wordmark .raalhu-mark,.site-footer .footer-brand .raalhu-mark {display:block; height:auto; max-width:100%; flex:none; overflow:visible; stroke:none; fill:currentColor; transform:none!important; font-style:normal!important;}
+.site-header .header-wordmark .raalhu-mark {width:clamp(91px,10vw,128px);}
+.site-footer .footer-brand .raalhu-mark {width:150px;}
+@media(max-width:600px){.site-header .header-wordmark .raalhu-mark {width:85px;}}
+@media(max-width:350px){.site-header .header-wordmark .raalhu-mark {width:76px;}}
+</style>
+<style id="raalhu-mobile-v7">
+/* Raalhu v7: final responsive layout; no model or canvas code changes. */
+.ocean-page .footer-crest {display:none!important;}
+.ocean-page .site-footer.refined-footer.compact-footer{display:block;width:100%;max-width:none;margin:0;padding:18px max(20px,calc((100% - 1120px)/2));background:var(--footer)!important;border-top:1px solid var(--line)!important;color:#c6d5d3;box-sizing:border-box;}
+.compact-footer .footer-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;}
+.site-footer.compact-footer .footer-brand .raalhu-mark{width:82px;}
+.site-footer.compact-footer .footer-brand{color:#e9f3ef;line-height:1;min-height:36px;display:inline-flex!important;align-items:center;}
+.compact-footer .footer-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;}
+.compact-footer .footer-nav a{font:500 12px/1.4 var(--font);text-decoration:none;color:#c6d5d3;min-height:36px;display:inline-flex;align-items:center;}
+.compact-footer .footer-note{margin:7px 0 0;font:400 11px/1.55 var(--font);color:#bbc9c6;overflow-wrap:anywhere;}
+.compact-footer .footer-note a{text-decoration:underline;color:#d1e6df;}
+:root[data-theme="light"] .ocean-page .site-footer.compact-footer{background:var(--page)!important;color:var(--ink);}
+:root[data-theme="light"] .compact-footer .footer-brand,:root[data-theme="light"] .compact-footer .footer-nav a,:root[data-theme="light"] .compact-footer .footer-note,:root[data-theme="light"] .compact-footer .footer-note a{color:var(--ink2);}
+.ocean-page main,.ocean-page .content-width,.ocean-page .hero-shell,#app,#app > *{min-width:0;box-sizing:border-box;}
+.ocean-page .hero-content{width:100%;min-width:0;}
+.ocean-page .hero-content h1{max-width:100%;}
+.ocean-hero .hero-wordmark.hero-statement,.ocean-hero .about-title{white-space:normal;max-width:100%;overflow-wrap:normal;}
+.ocean-hero .hero-statement>span{display:block;white-space:normal;}
+#app .panel .pane img,#app .panel .pane svg{max-width:100%;}
+#app .panel .tbl{width:100%;table-layout:fixed;}
+#app .panel .tbl th,#app .panel .tbl td{overflow-wrap:anywhere;white-space:normal;}
+#app .bar-pick .run{display:block;}
+#app .bar-pick .run:empty{display:none;}
+@media(max-width:1050px){#app > .bar{grid-template-columns:minmax(0,1fr);gap:10px;}#app .bar-end{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;}#app .bar-pick{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);}}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-areas:'header' 'map' 'timeline' 'insights';}#app > .panel{height:auto!important;max-height:none!important;overflow:visible!important;}#app .panel .pane,#app .panel .pane[data-tab="point"]{display:block;}}
+@media(max-width:600px){
+ .ocean-page .site-header{height:60px;}
+ .ocean-page .site-header-inner{width:calc(100% - 24px);gap:8px;}
+ .ocean-page .site-header nav{gap:8px;justify-content:flex-end;flex:1 1 auto;}
+ .ocean-page .site-header nav a{font-size:12px;white-space:nowrap;}
+ .ocean-page .site-header #themeBtn{width:36px;height:36px;flex:0 0 36px;}
+ .ocean-page .site-header .header-wordmark .raalhu-mark{width:clamp(70px,21vw,85px);}
+ .ocean-page .hero-shell,.ocean-page .content-width{width:calc(100% - 28px);}
+ .ocean-page .ocean-hero{min-height:clamp(360px,68svh,540px);}
+ .ocean-page .hero-content{padding:44px 0 80px;}
+ .ocean-hero .hero-wordmark.hero-statement,.ocean-hero .about-title{font-size:clamp(32px,8.9vw,52px)!important;line-height:1.1;letter-spacing:-.045em;max-width:100%;text-wrap:balance;}
+ .ocean-hero .hero-statement>span{display:inline;}
+ .ocean-page .hero-actions{margin-top:22px;padding:0;}
+ .ocean-page .ocean-hero .ocean-sound-fab{bottom:10px;right:0;}
+ .ocean-page .editorial-intro{padding:25px 0;margin-bottom:18px;}
+ .ocean-page .forecast-section{width:calc(100% - 16px);padding-bottom:28px;}
+ #app{padding:6px;gap:8px;--map-height:clamp(300px,55svh,440px);border-radius:10px;}
+ #app > .bar{padding:4px;gap:8px;}
+ #app .bar-pick{grid-template-columns:minmax(0,1fr);gap:8px;}
+ #app .bar-end{justify-content:space-between;}
+ #app .stage .map-toolbar{padding:6px;gap:6px;}
+ #app .stage .layer-picker{flex:1 1 100%;}
+ #app .stage .map-toolbar .tools{width:100%;justify-content:flex-end;}
+ #app .stage .map-toolbar .tools > .ib{flex:0 0 44px;}
+ #app .legend-strip{padding:8px;gap:6px;}
+ #app .legend-help span{display:none;}
+ #app > .time{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px;}
+ #app .time .tnow{max-width:120px;overflow-wrap:anywhere;}
+ #app .time .track{margin-inline:5px;width:calc(100% - 10px);}
+ #app .panel .pane,#app .panel .pane[data-tab="point"]{padding:12px;}
+ #app .panel .insights-picker{margin-inline:12px;}
+ #app .panel .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;}
+ #app .panel .tbl{font-size:11px;}
+ #app .panel .tbl td,#app .panel .tbl th{padding-inline:3px;}
+ #app .panel .acts{display:flex;flex-wrap:wrap;}
+ #app .panel .acts .btn{flex:1 1 120px;}
+ .about-page .about-intro{padding:24px 0;}
+ .about-page .about-layout{gap:18px;}
+ .about-page .about-toc{gap:6px;}
+ .about-page .about-toc a{font-size:12px;}
+ .ocean-page .site-footer.refined-footer.compact-footer{padding:12px 14px 15px;}
+ .compact-footer .footer-line{gap:4px 12px;}
+ .compact-footer .footer-nav{gap:5px 14px;}
+ .compact-footer .footer-note{margin-top:5px;}
+}
+@media(max-width:350px){.ocean-page .site-header-inner{gap:6px;width:calc(100% - 18px);}.ocean-page .site-header nav{gap:6px;}.ocean-page .site-header nav a{font-size:11px;}.ocean-page .site-header #themeBtn{width:34px;height:34px;flex-basis:34px;}#app .bar-end{gap:5px;}#app .seg button{min-width:38px;}#app .stage .map-toolbar .tools{justify-content:space-between;}}
+@media(max-height:480px) and (orientation:landscape){.ocean-page .ocean-hero{min-height:340px;}.ocean-page .hero-content{padding:32px 0 66px;}#app{--map-height:340px;}}
+</style>
+<link rel="stylesheet" href="css/raalhu-theme.css?v=8">
+<link rel="stylesheet" href="css/storm-nav.css?v=2">
+
+<style id="raalhu-polish-v11">
+/* Raalhu refinement: consistent 44px controls, compact navigation and footer. */
+:root{--control-height:44px;}
+.site-header #themeBtn{width:44px!important;height:44px!important;flex:0 0 44px!important;}
+.site-header nav>a,.site-header .nav-drop>summary{min-height:44px;display:inline-flex;align-items:center;}
+.site-header .nav-menu .live,.site-header .nav-menu .live::before{display:none!important;}
+.site-footer.compact-footer .footer-line{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;}
+.site-footer.compact-footer .footer-note{margin:4px 0 0;max-width:none;font-size:12px;line-height:1.5;}
+.site-footer.compact-footer .footer-nav:empty{display:none;}
+.site-footer.compact-footer #raalhu-analytics-settings{font-size:11px;min-height:36px;}
+.ocean-page .ocean-hero{position:relative;}
+.ocean-page .ocean-hero>.ocean-sound-fab{position:absolute!important;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;z-index:10;display:grid;place-items:center;touch-action:manipulation;pointer-events:auto;transform:none!important;}
+.ocean-page .ocean-hero>.ocean-sound-fab svg{width:20px;height:20px;}
+.ocean-page .hero-action,.ocean-page .read-more,.ocean-page .about-return{min-height:44px;box-sizing:border-box;}
+@media(max-width:600px){.site-header .site-header-inner.content-width{width:calc(100% - 20px);gap:7px;}.site-header nav{gap:clamp(5px,2vw,12px)!important;min-width:0;}.site-header nav>a,.site-header nav .nav-drop>summary{font-size:12px;white-space:nowrap;}.site-header .header-wordmark .raalhu-mark{width:clamp(70px,22vw,86px);}.site-footer.compact-footer .footer-line{gap:4px 10px;}.site-footer.compact-footer .footer-note{font-size:11px;}.ocean-page .hero-content{padding-bottom:76px!important;}}
+@media(prefers-reduced-motion:reduce){.hero-storm-text,.storm-intro h1,.storm-event-title{animation:none!important;}}
+</style>
+<style id="raalhu-fullwidth-header-v21">
+/* Header only: release the shared content-width constraint without changing page content. */
+body .site-header > .site-header-inner.content-width {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+body .site-header > .site-header-inner > .header-wordmark {flex: 0 0 auto;}
+body .site-header > .site-header-inner > nav {margin-inline-start: auto; justify-content: flex-end; min-width: 0;}
+@media (max-width: 900px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width: 600px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
+    gap: 7px;
+  }
+}
+@media (max-width: 350px) {
+  body .site-header > .site-header-inner.content-width {
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)) !important;
+    gap: 5px;
+  }
+}
+</style>
+<style id="raalhu-institution-footer-v23">
+/* A single aligned footer row: brand and safety note / institutional marks / preferences. */
+.site-footer.compact-footer .footer-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"identity institutions privacy";align-items:center;gap:16px 24px;margin:0;}
+.site-footer.compact-footer .footer-identity{grid-area:identity;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
+.site-footer.compact-footer .footer-identity .footer-brand{display:inline-flex!important;align-items:center;min-height:0;margin:0;}
+.site-footer.compact-footer .footer-identity .footer-brand .raalhu-mark{width:82px;height:auto;}
+.site-footer.compact-footer .footer-identity .footer-note{margin:0;max-width:340px;font-size:11px;line-height:1.5;}
+.site-footer.compact-footer .footer-identity .footer-credits{margin:0;max-width:340px;}
+.site-footer.compact-footer .footer-identity .footer-credits summary{padding:0;font-size:11px;line-height:1.5;}
+.site-footer.compact-footer .footer-line>.footer-nav{grid-area:privacy;justify-self:end;justify-content:flex-end;min-width:0;margin:0;}
+.site-footer.compact-footer .footer-nav #raalhu-analytics-settings{font-size:11px;white-space:normal;text-align:right;}
+.site-footer.compact-footer .institution-logos{grid-area:institutions;justify-self:center;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;max-width:100%;padding:0;margin:0;background:none;border:0;box-sizing:border-box;}
+.site-footer.compact-footer .institution-logo{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:64px;height:54px;padding:4px 6px;margin:0;background:#fff;border:1px solid rgba(122,145,144,.20);border-radius:5px;overflow:hidden;color:#173b4a!important;text-decoration:none;transition:transform .2s ease,border-color .2s ease;}
+.site-footer.compact-footer .institution-logo--imperial{width:134px;}
+.site-footer.compact-footer .institution-logo--ndma{width:64px;}
+.site-footer.compact-footer .institution-logo:hover{transform:translateY(-2px);border-color:#80aaa4;}
+.site-footer.compact-footer .institution-logo:focus-visible{outline:2px solid #80aaa4;outline-offset:3px;}
+.site-footer.compact-footer .institution-logo img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;margin:0;max-width:100%;filter:none!important;opacity:1!important;}
+.site-footer.compact-footer .institution-fallback{display:none;font:600 10px/1.2 var(--font,system-ui);text-align:center;overflow-wrap:anywhere;}
+.site-footer.compact-footer .institution-logo img[hidden]{display:none!important;}
+.site-footer.compact-footer .institution-logo img[hidden]+.institution-fallback{display:block;}
+@media(max-width:860px){.site-footer.compact-footer .footer-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"identity privacy" "institutions institutions";gap:15px 12px;}.site-footer.compact-footer .footer-identity .footer-note{max-width:100%;}}
+@media(max-width:480px){.site-footer.compact-footer .footer-line{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "institutions" "privacy";justify-items:center;gap:12px;}.site-footer.compact-footer .footer-identity{align-items:center;text-align:center;}.site-footer.compact-footer .footer-identity .footer-credits{text-align:center;}.site-footer.compact-footer .footer-line>.footer-nav{justify-self:center;justify-content:center;}.site-footer.compact-footer .footer-nav #raalhu-analytics-settings{text-align:center;min-height:28px;}.site-footer.compact-footer .institution-logos{gap:8px;}.site-footer.compact-footer .institution-logo{width:58px;height:49px;}.site-footer.compact-footer .institution-logo--imperial{width:120px;}.site-footer.compact-footer .institution-logo--ndma{width:58px;}}
+@media(prefers-reduced-motion:reduce){.site-footer.compact-footer .institution-logo{transition:none;}.site-footer.compact-footer .institution-logo:hover{transform:none;}}
+</style>
+<style id="raalhu-fullwidth-footer-v24">
+/* Match the full-width header edge spacing; leave the rest of the page untouched. */
+body.ocean-page .site-footer.refined-footer.compact-footer,
+body.storm-page .site-footer.compact-footer {
+  box-sizing:border-box; width:100% !important; max-width:none !important; margin-inline:0 !important;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(32px, env(safe-area-inset-right, 0px)) !important;
+}
+body .site-footer.compact-footer > .content-width,
+body .site-footer.compact-footer .footer-line {
+  box-sizing:border-box; width:100% !important; max-width:none !important; margin-inline:0 !important; padding-inline:0 !important;
+}
+body .site-footer.compact-footer .footer-identity .footer-note {max-width:480px;}
+@media (max-width:900px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width:600px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (max-width:350px) {
+  body.ocean-page .site-footer.refined-footer.compact-footer, body.storm-page .site-footer.compact-footer {
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+</style>
+<style id="raalhu-about-v12">
+.about-figure{margin:22px 0 26px;}
+.about-figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#0b1a22;}
+.about-figure figcaption{margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted,#8aa3a6);}
+.seabed-stage{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 20%,#0f3a6b 0%,#08245a 55%,#041631 100%);}
+.seabed-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;}
+.seabed-stage canvas:active{cursor:grabbing;}
+.seabed-loading{position:absolute;left:14px;bottom:12px;margin:0;font-size:12.5px;color:#cfe6ef;background:rgba(4,22,49,.6);padding:5px 10px;border-radius:999px;}
+.seabed-pick{position:absolute;right:12px;top:12px;}
+.seabed-pick select{min-height:40px;padding:6px 32px 6px 12px;border-radius:10px;border:1px solid rgba(207,230,239,.35);background:rgba(4,22,49,.72);color:#eaf6fb;font:500 13px/1.2 "DM Sans",system-ui,sans-serif;}
+.about-ref{font-size:14px;line-height:1.6;}
+.about-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:8px;}
+.about-links a{display:inline-flex;align-items:center;min-height:44px;gap:6px;font-weight:600;}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.about-figure .mesh-video{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#06142b;}
+</style>
+<link rel="stylesheet" href="flow/site.css?v=coast25"><script defer src="flow/site.js?v=coast25"></script><script defer src="js/raalhu-analytics.js?v=2"></script></head><body id="flowTop" class="ocean-page about-page fl-about"><header id="flowNav"><a class="flbrand" aria-label="Raalhu" href="index.html">aalhu</a>
+<nav aria-label="Main navigation" id="flowLinks">
+<details><summary>Tools <svg width="13" height="9" viewBox="0 0 14 9"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m1 1 6 6 6-6"/></svg></summary><div><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a></div></details>
+<a href="storm.html">Storm</a><a href="atholhu.html">Atholhu</a><a href="checks.html">Checks</a><a aria-current="page" href="about.html">About</a></nav>
+<button id="themeBtn" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><g class="flsun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path class="flmoon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg></button>
+<button id="flmenu" type="button" aria-controls="flowLinks" aria-expanded="false" aria-label="Menu">Menu</button></header><main><div class="flheading"><small>About Raalhu</small><h1>A wave forecast built for Maldivian reefs</h1></div><section class="about-intro content-width" aria-label="Introduction"><p class="story-kicker">About the project</p><p class="about-lede">Raalhu is the public face of the Maldives Experimental Wave Forecast System (MEWFS), a research project at The Maldives National University. Every night it runs a nearshore wave model for every atoll in the Maldives, publishes a 48-hour forecast as a map you can explore, and checks itself against wave buoys and satellites.</p></section>
+<div class="about-layout content-width" id="guide"><nav class="about-toc" aria-label="On this page"><p class="story-kicker">On this page</p><button id="sectionsToggle" aria-expanded="false">On this page</button><a href="#read">Reading the map</a><a href="#model">The model</a><a href="#bathymetry">Bathymetry</a><a href="#workflow">Nightly workflow</a><a href="#validation">Validation</a><a href="#limitations">Limitations</a><a href="#history">How it has grown</a><a href="#funding">Funding</a><a href="#disclaimer">Disclaimer</a></nav><article class="about-article">
+<section class="about-warning" id="disclaimer"><h2>Experimental forecast</h2><p><strong>MEWFS is an experimental research product.</strong> It is checked every day against two wave buoys and satellite altimeters (see <a href="#validation">Validation</a>), but it is still being developed and can be wrong, especially inside atoll lagoons. Forecasts are provided for education, research and general awareness only.</p><p>Do not use them for navigation, emergency response, voyage planning or any safety-critical decision. For official marine forecasts and warnings, consult the <a href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service</a> and the <a href="https://ndma.gov.mv/" target="_blank" rel="noopener">National Disaster Management Authority</a>.</p></section>
+<section id="read"><p class="story-kicker">01 / Explore</p><h2>Reading the map</h2><p>Tap or click anywhere on the water to read the forecast at that point. The panel shows the conditions at the selected time and how they change through the forecast day. Choose an atoll, or the All Maldives map, from the menu. Drag the timeline, or press play, to move through the hours. All times are Maldives time (UTC+5).</p><dl class="about-vars">
+<div><dt>Wave height</dt><dd>Significant wave height (Hs): the average height of the highest third of waves. Individual waves vary, and the occasional wave can be nearly twice as high.</dd></div>
+<div><dt>Mean period</dt><dd>The average time between wave crests (Tm01). Short periods are local wind chop. Long periods mean ocean swell, which carries far more energy than chop of the same height.</dd></div>
+<div><dt>Depth contours</dt><dd>The thin dark lines mark the shoreline (0 m) and water depths of 2, 5 and 10 m from the model bathymetry.</dd></div>
+<div><dt>Wave direction</dt><dd>The direction the most energetic waves come from. Streaks and arrows on the map point the way the waves travel.</dd></div>
+<div><dt>Wave power</dt><dd>Energy carried per metre of wave crest, estimated from height and mean period with the deep-water formula. A guide to how hard waves hit a reef or shore.</dd></div>
+<div><dt>Spread</dt><dd>How widely wave directions fan out. Low values mean clean, lined-up swell. High values mean a confused sea.</dd></div>
+<div><dt>Island overwash</dt><dd>For each inhabited island, the chance that waves on top of the tide reach over the shore, from wave set-up and run-up. Island crest heights are assumed (1 to 3 m), not surveyed.</dd></div>
+<div><dt>Passage planner</dt><dd>An experimental route finder between points you pick. It keeps to water at least 20 m deep and avoids the roughest seas forecast along the way. It is not a navigation tool.</dd></div>
+<div><dt>Wind and swell</dt><dd>The wind and open-ocean swell taken from the global forecast and fed into the model at its edges.</dd></div></dl></section>
+
+<section id="model"><p class="story-kicker">02 / Science</p><h2>The model</h2><p>The forecast is based on SWAN (Simulating WAves Nearshore), a third-generation spectral wave model widely used for coastal and nearshore seas. It solves the spectral action balance equation and follows how waves travel, grow and break across the model area.</p><h3>Processes represented</h3><ul><li>Wave propagation, shoaling and refraction over reefs and through passes</li><li>Wave growth by wind, and whitecapping</li><li>Depth-induced breaking and bottom friction</li><li>Non-linear wave-wave interactions, including triads in shallow water</li><li>Water level from the tide and from low air pressure</li></ul><h3>Model areas</h3><p>The forecast runs in two levels. A <strong>regional model</strong> at 0.1&deg; (66&ndash;81&deg;E, 6&deg;S&ndash;12&deg;N) carries ocean swell towards the Maldives. Inside it, <strong>23 atoll models</strong> at about 167 m (0.0015&deg;) resolve the reefs, lagoons and channels; their edges take full wave spectra built from the global wave forecast. The All Maldives map stitches the atoll models into one view. Results are published at 150 m.</p><h3>Computational mesh: where Raalhu began</h3><p>Raalhu began with Laamu Atoll alone, on an <strong>unstructured triangular mesh</strong> made with <a href="https://github.com/zubba02/pyTri" target="_blank" rel="noopener">pyTri</a>, our open-source Python mesh generator for coastal modelling, using Jonathan Shewchuk&rsquo;s <a href="https://www.cs.cmu.edu/~quake/triangle.html" target="_blank" rel="noopener">Triangle</a>. The triangles follow the bathymetry: small around reef edges, passes and islands, large in deep water. Meshes put the detail where waves change fastest, at a fraction of the cost of a fine regular grid. The Laamu mesh has 350,069 nodes and 699,727 triangles.</p><figure class="about-figure mesh-figure"><video class="mesh-video" autoplay muted loop playsinline preload="metadata" poster="media/laamu-mesh.jpg" aria-label="The unstructured triangular SWAN mesh of Laamu Atoll built in three stages, drawn in 3D over the seabed: dense triangles along the reef rim, around islands and on patch reefs, large triangles in deep water; with a close-up near Kadhdhoo."><source src="media/laamu-mesh-evolution.mp4" type="video/mp4"><img src="media/laamu-mesh.jpg" alt="The unstructured triangular SWAN mesh of Laamu Atoll drawn in 3D over the seabed: dense triangles along the reef rim, around islands and on patch reefs, large triangles in deep water; with a close-up near Kadhdhoo." loading="lazy" decoding="async" onerror="this.closest('figure').hidden=true"></video><figcaption>How the Laamu mesh was built. pyTri runs Triangle three times, each time splitting triangles where the water is shallow and the seabed changes quickly: 16,912 triangles, then 355,611, then the final 699,727. Left: the mesh in 3D over the seabed (depths exaggerated). Right: a close-up near Kadhdhoo seen from above. Explore the same seabed yourself in <a href="https://zubba02.github.io/funmin-web/" target="_blank" rel="noopener">funmin.</a></figcaption></figure><p>The national forecast currently runs on regular grids, so that all 23 atolls fit into one night on two computers. Moving every atoll onto unstructured meshes is being trialled, starting with North Mal&eacute; Atoll.</p><h3>Forcing</h3><p>Wind and air pressure come from the NOAA GFS global forecast (0.25&deg;), and ocean waves from NOAA GFS-Wave, using its separate wind-sea and swell components so that long Southern Ocean swell and local wind waves are both carried into the model. The forecast uses the 12 UTC run, available about 20:45 Maldives time. The tide comes from harmonic tide predictions for Maldivian stations, and the rise of the sea under low air pressure is added to it.</p></section>
+<section id="bathymetry"><p class="story-kicker">03 / Seabed</p><h2>Bathymetry</h2><p>Depths come from the high-resolution gridded bathymetry of the whole Maldives archipelago, about 10 m resolution, which maps the shallow lagoons and reef platforms in detail for the first time. It combines satellite-derived depths for shallow water (0&ndash;20 m) with other survey and global sources, and was validated against multibeam surveys and tide gauges.</p><figure class="about-figure seabed-figure"><div class="seabed-stage"><canvas id="seabed3d" aria-label="3D model of the seabed around a Maldivian atoll from the Maldives bathymetry. Drag to turn it, scroll to zoom."></canvas><p class="seabed-loading" id="seabedLoading" hidden>Loading the seabed&hellip;</p><label class="seabed-pick"><span class="vh">Atoll</span><select id="seabedAtoll" aria-label="Atoll shown in 3D"><option value="HA">Haa Alif</option><option value="HDh">Haa Dhaalu</option><option value="Sh">Shaviyani</option><option value="N">Noonu</option><option value="R">Raa</option><option value="B">Baa</option><option value="Lh">Lhaviyani</option><option value="K">Kaafu (Malé)</option><option value="AA">Alif Alif</option><option value="ADh">Alif Dhaal</option><option value="V">Vaavu</option><option value="M">Meemu</option><option value="F">Faafu</option><option value="Dh">Dhaalu</option><option value="Th">Thaa</option><option value="L" selected>Laamu</option><option value="GA">Gaafu Alif</option><option value="GDh">Gaafu Dhaalu</option><option value="Gn">Fuvahmulah</option><option value="S">Addu</option></select></label></div><figcaption>The seabed of the selected atoll from the same bathymetry, depths exaggerated. It turns slowly; drag to turn it yourself, scroll to zoom. Explore every atoll in detail in <a href="https://zubba02.github.io/funmin-web/" target="_blank" rel="noopener">funmin.</a></figcaption></figure><p class="about-ref">Rasheed, S., Warder, S. C., Plancherel, Y. and Piggott, M. D. (2021). An improved gridded bathymetric data set and tidal model for the Maldives archipelago. <i>Earth and Space Science</i>, 8(5), e2020EA001207. <a href="https://doi.org/10.1029/2020EA001207" target="_blank" rel="noopener">doi:10.1029/2020EA001207</a></p><p class="about-links"><a id="bathyPaper" href="https://doi.org/10.1029/2020EA001207" target="_blank" rel="noopener">Read the paper <span aria-hidden="true">&#8599;</span></a><a id="bathyData" href="https://imperialcollegelondon.box.com/s/y8vifv0ag37hzmldus744azpsyez2yar" target="_blank" rel="noopener">Download the bathymetry data set <span aria-hidden="true">&#8599;</span></a><a href="https://zubba02.github.io/funmin-web/" target="_blank" rel="noopener">Explore it in 3D in funmin. <span aria-hidden="true">&#8599;</span></a></p></section>
+<section id="workflow"><p class="story-kicker">04 / Process</p><h2>Nightly workflow</h2><ol class="about-steps"><li>At 20:30 Maldives time, two computers wait for the latest global wind and wave forecast and download it.</li><li>The regional model starts from the wave state it saved the night before, so ocean swell is already in place at the first forecast hour.</li><li>The 23 atoll models are shared between the two computers. If one fails, the other runs its atolls too.</li><li>Island overwash chances are worked out, and the results are packed into small image files, one per 3 hours, for each atoll and for the All Maldives map.</li><li>The files are uploaded to this site, hosted on GitHub Pages. Your browser decodes them to draw the map and read values at any point.</li><li>Every afternoon at 14:10, a separate check compares the forecasts with satellite passes and updates the verification on the home page.</li></ol><p>All of this runs automatically, within a 10-hour window each night.</p></section>
+<section id="validation"><p class="story-kicker">05 / Research</p><h2>Validation</h2><p>Every forecast day is scored only against measurements from that same day, and the results are published on the <a href="checks.html#buoys">home page</a>, good or bad.</p><h3>Wave buoys</h3><p>Two Sofar Spotter buoys, near Mal&eacute; (SPOT-30194R) and in Ari Atoll (SPOT-30375R), measure the waves every 30 minutes. At Mal&eacute; the forecast&rsquo;s daily average has been within about 0.1&ndash;0.2 m, but it does not yet catch the hour-to-hour swings, when swell arrives in pulses. The Ari buoy sits in a sheltered spot, and the forecast there is about 0.5 m too high.</p><h3>Satellites</h3><p>Radar altimeters on satellites such as Jason-3, the Sentinel missions, SARAL, CryoSat-2, CFOSAT, HY-2B and SWOT measure wave height straight below them as they pass. Each day the passes over the Maldives are compared with the forecast at the same places and times, in stretches of about 20 km, leaving out stretches within 15 km of reefs and islands, where the satellite&rsquo;s view takes in land and reef flats. Data: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Copernicus Marine Service</a>. See <a href="checks.html#satellite">Seen from space</a>.</p><p>The satellite check has already led to one fix: in December 2026 it showed that the open sea started too low in every forecast, and the regional model now starts each night from the previous night&rsquo;s saved state.</p></section>
+<section id="limitations"><p class="story-kicker">06 / Scope</p><h2>Limitations</h2><p>MEWFS runs on two Acer Veriton mini-computers. They are enough for an experimental forecast, but far from the computing power of an operational forecasting centre, so the set-up is simplified to keep each night&rsquo;s run within its time.</p><ul><li>At 167 m, the atoll models do not resolve every reef crest, pass and harbour. Waves inside lagoons are often overestimated.</li><li>Currents are not included, so waves meeting strong tidal currents in channels are not represented.</li><li>The forecast inherits errors from the global wind and wave forecasts, especially the timing of swell pulses.</li><li>Island overwash uses assumed crest heights, not surveyed ones.</li><li>The system is under active development, and its numbers can change as it improves.</li></ul></section>
+<section id="history"><p class="story-kicker">07 / Story</p><h2>How it has grown</h2><ol class="about-steps"><li><strong>Laamu Atoll.</strong> The first forecast ran SWAN on an unstructured mesh of one atoll, and this site was rebuilt from daily pictures into an interactive map.</li><li><strong>Cyclone Kaani, December 2026.</strong> A storm version covered every atoll at once and estimated the chance of overwash for 805 islands, and was checked afterwards against satellites and buoys.</li><li><strong>Every atoll, every night.</strong> The storm system and the Laamu forecast became one nightly forecast for the whole Maldives, shared between two computers, with tides, island overwash and a passage planner.</li><li><strong>Checking itself.</strong> Comparisons with the Mal&eacute; and Ari buoys began by hand and were followed by an automatic daily satellite check.</li><li><strong>Next.</strong> Unstructured meshes for all atolls, more computers for finer detail, and a longer verification record.</li></ol></section>
+<section id="funding"><p class="story-kicker">08 / Support</p><h2>Funding</h2><p>MEWFS was developed by the Research Development Office of <strong>The Maldives National University</strong> through an MNU University Research Grant (URG-2025-C2-L-13), with support from the National Disaster Management Authority and Imperial College London. The grant supported the modelling workflow, mesh generation, forecast automation, visualisation tools and the public release of the forecasts on this site.</p></section>
+<a class="about-return" href="forecast.html">Return to forecast <span aria-hidden="true">↗</span></a></article></div></main><footer id="flfoot"><div class="flrow"><div><a class="flbrand" aria-label="Raalhu" href="index.html">aalhu</a><p>Maldives Experimental Wave Forecast System</p><p>Research use only. Do not use for navigation or safety decisions.</p></div>
+<div><b>Explore</b><a href="forecast.html">Wave forecast</a><a href="forecast.html#planner">Passage planner</a><a href="storm.html">Storm</a><a href="atholhu.html">Atholhu</a></div>
+<div><b>Research</b><a href="checks.html#buoys">Buoy check</a><a href="checks.html#satellite">Satellite check</a><a href="about.html">About</a><a href="about.html#disclaimer">Disclaimer</a></div>
+<div><b>Official warnings</b><a href="https://www.meteorology.gov.mv/">Maldives Meteorological Service <svg width="12" height="12" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a href="https://ndma.gov.mv/">NDMA <svg width="12" height="12" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div>
+<div class="flend"><div class="institution-logos" role="group" aria-label="Institutional references"><a class="institution-logo institution-logo--mnu" href="https://mnu.edu.mv/" target="_blank" rel="noopener noreferrer" aria-label="The Maldives National University"><img src="flow/mnu.png" alt="The Maldives National University" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">The Maldives National University</span></a><a class="institution-logo institution-logo--imperial" href="https://www.imperial.ac.uk/" target="_blank" rel="noopener noreferrer" aria-label="Imperial College London"><img src="flow/imperial-web.png" alt="Imperial College London" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">Imperial College London</span></a><a class="institution-logo institution-logo--ndma" href="https://ndma.gov.mv/en/logo-and-slogan" target="_blank" rel="noopener noreferrer" aria-label="National Disaster Management Authority"><img src="flow/ndma.png" alt="National Disaster Management Authority" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.localSrc){this.src=this.dataset.localSrc;delete this.dataset.localSrc;}else{this.hidden=true;}"><span class="institution-fallback" aria-hidden="true">National Disaster Management Authority</span></a></div><nav class="footer-nav" aria-label="Privacy preferences"></nav><a href="#flowTop">Back to top ↑</a></div></footer><script type="importmap">{ "imports": { "three": "./flow/vendor/three-three.module.js", "three/addons/controls/OrbitControls.js": "./flow/vendor/three-OrbitControls.js" } }</script>
+<script type="module">
+/* Rotating seabed from funmin.'s bathymetry tiles (same code as the atholhu. hub). */
+import {depthTile} from './flow/depth.js';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const FUNMIN = 'https://zubba02.github.io/funmin-web';
+const BOX = {"HA": [6.8, 7.15, 72.8, 73.25], "HDh": [6.4, 6.8, 72.85, 73.22], "Sh": [5.95, 6.4, 73.05, 73.45], "N": [5.6, 5.95, 73.2, 73.6], "R": [5.3, 6.0, 72.8, 73.15], "B": [4.9, 5.3, 72.8, 73.2], "Lh": [5.2, 5.6, 73.3, 73.65], "K": [3.85, 4.75, 73.25, 73.75], "AA": [3.95, 4.5, 72.7, 73.05], "ADh": [3.4, 3.95, 72.7, 73.05], "V": [3.25, 3.75, 73.3, 73.75], "M": [2.7, 3.15, 73.35, 73.65], "F": [2.95, 3.35, 72.75, 73.05], "Dh": [2.55, 2.95, 72.75, 73.05], "Th": [2.05, 2.55, 72.85, 73.35], "L": [1.75, 2.3, 73.2, 73.62], "GA": [0.48, 0.95, 72.9, 73.55], "GDh": [0.1, 0.48, 72.9, 73.55], "Gn": [-0.42, -0.18, 73.32, 73.54], "S": [-0.75, -0.55, 73.03, 73.28]};
+const canvas = document.getElementById('seabed3d'), loading = document.getElementById('seabedLoading'), pick = document.getElementById('seabedAtoll');
+if (canvas) {
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); } catch (e) { canvas.closest('figure').hidden = true; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x08245a, 255, 460);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = 0.17;
+controls.maxPolarAngle = Math.PI * 0.46; controls.minDistance = 40; controls.maxDistance = 360;
+scene.add(new THREE.HemisphereLight(0xdff2ff, 0x12305e, 1.45));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 120, 40); scene.add(sun);
+const STOPC = [[0,'#b8fff2'],[6,'#4fe0d4'],[18,'#19b2c8'],[45,'#1479d4'],[120,'#0d4ea0'],[500,'#0a2f6e'],[2000,'#061a40']].map(([d, c]) => [d, new THREE.Color(c)]);
+const SAND = new THREE.Color('#f6e7c1');
+const depthColor = (d, out) => { for (let i = 1; i < STOPC.length; i++) if (d <= STOPC[i][0]) { const [d0, c0] = STOPC[i-1], [d1, c1] = STOPC[i]; return out.copy(c0).lerp(c1, (d - d0) / (d1 - d0)); } return out.copy(STOPC[STOPC.length-1][1]); };
+const TS = 256, cv = document.createElement('canvas'); cv.width = cv.height = TS;
+const cx = cv.getContext('2d', {willReadFrequently:true});
+const tx = (lon, z) => (lon + 180) / 360 * 2**z;
+const ty = (lat, z) => (1 - Math.log(Math.tan(lat*Math.PI/180) + 1/Math.cos(lat*Math.PI/180)) / Math.PI) / 2 * 2**z;
+async function tile(z, x, y){
+ try { const tilePath=`sdb/${z}/${x}/${y}.png`;
+ let r=await depthTile(tilePath).catch(()=>null);
+ if(!r?.ok)r=await fetch(FUNMIN+'/tiles/'+tilePath); if (!r.ok) return null;
+  const bm = await createImageBitmap(await r.blob()); cx.clearRect(0, 0, TS, TS); cx.drawImage(bm, 0, 0);
+  const d = cx.getImageData(0, 0, TS, TS).data, o = new Float32Array(TS*TS);
+  for (let i = 0; i < TS*TS; i++) o[i] = d[i*4+3] ? d[i*4]*256 + d[i*4+1] + d[i*4+2]/256 - 32768 : NaN;
+  return o; } catch (e) { return null; }
+}
+let mesh = null, token = 0;
+async function load(id){
+ const my = ++token, b = BOX[id]; if (!b) return;
+ const pad = 0.06, lat0 = b[0]-pad, lat1 = b[1]+pad, lon0 = b[2]-pad, lon1 = b[3]+pad;
+ let z = 12; while (z > 8 && (Math.floor(tx(lon1,z)) - Math.floor(tx(lon0,z)) + 1) * (Math.floor(ty(lat0,z)) - Math.floor(ty(lat1,z)) + 1) > 12) z--;
+ const x0 = Math.floor(tx(lon0,z)), x1 = Math.floor(tx(lon1,z)), y0 = Math.floor(ty(lat1,z)), y1 = Math.floor(ty(lat0,z));
+ loading.hidden = false; loading.textContent = 'Loading the seabed\u2026';
+ const jobs = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) jobs.push(tile(z, x, y).then(t => ({x, y, t})));
+ const got = await Promise.all(jobs); if (my !== token) return;
+ if (!got.some(g => g.t)) { loading.textContent = 'The seabed tiles could not be loaded.'; return; }
+ const W = (x1-x0+1)*TS, H = (y1-y0+1)*TS, grid = new Float32Array(W*H).fill(-2500);
+ for (const {x, y, t} of got) if (t) for (let j = 0; j < TS; j++) grid.set(t.subarray(j*TS, j*TS+TS), ((y-y0)*TS + j)*W + (x-x0)*TS);
+ const px0 = Math.round((tx(lon0,z)-x0)*TS), px1 = Math.round((tx(lon1,z)-x0)*TS), py0 = Math.round((ty(lat1,z)-y0)*TS), py1 = Math.round((ty(lat0,z)-y0)*TS);
+ const cw = px1-px0, ch = py1-py0, step = Math.max(1, Math.ceil(Math.max(cw, ch) / 300));
+ const nx = Math.floor(cw/step), ny = Math.floor(ch/step);
+ const geo = new THREE.PlaneGeometry(100 * nx/Math.max(nx,ny) * 1.6, 100 * ny/Math.max(nx,ny) * 1.6, nx-1, ny-1);
+ const pos = geo.attributes.position, col = new Float32Array(pos.count*3), c = new THREE.Color(), dep = new Float32Array(nx*ny);
+ for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+  let s = 0, n = 0, nan = 0;
+  for (let jj = 0; jj < step; jj++) for (let ii = 0; ii < step; ii++) { const v = grid[(py0 + j*step + jj)*W + px0 + i*step + ii]; if (isNaN(v)) nan++; else { s += v; n++; } }
+  dep[j*nx + i] = nan > n ? NaN : -(s/n);
+ }
+ const R = 3;
+ for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+  const k = j*nx + i; let d = dep[k], land = false;
+  if (isNaN(d)) { let shallow = false, deep = 0, dn = 0;
+   for (let jj = Math.max(0, j-R); jj <= Math.min(ny-1, j+R); jj++) for (let ii = Math.max(0, i-R); ii <= Math.min(nx-1, i+R); ii++) { const v = dep[jj*nx + ii]; if (isNaN(v)) continue; if (v < 60) shallow = true; deep += v; dn++; }
+   land = shallow; d = land ? 0 : (dn ? Math.max(deep/dn, 1500) : 2500); }
+  pos.setZ(k, land ? 0.22 : -0.165*Math.sqrt(Math.max(d, 0)));
+  (land ? c.copy(SAND) : depthColor(d, c)).toArray(col, k*3);
+ }
+ geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+ // Fade the outer survey margin into the surrounding water. Keep the measured depth colours.
+ const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0,transparent:true});
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 coastUV; varying float shelfHeight;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\ncoastUV=uv;shelfHeight=position.z;');
+  shader.fragmentShader='varying vec2 coastUV; varying float shelfHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>', `vec2 border=min(coastUV,1.-coastUV);
+   diffuseColor.a*=smoothstep(0.,0.105,min(border.x,border.y)) * smoothstep(-6.5,-1.7,shelfHeight);
+   #include <opaque_fragment>`);
+ };
+ const m=new THREE.Mesh(geo,material); m.rotation.x = -Math.PI/2;
+ if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
+ mesh = m; scene.add(mesh);
+ const span = Math.max(geo.parameters.width, geo.parameters.height);
+ camera.position.set(span*0.02, span*1.43, span*0.58); controls.target.set(0, -4, 0); controls.update();
+ loading.hidden = true;
+}
+pick.addEventListener('change', () => load(pick.value));
+function size(){ const r = canvas.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+let visible = false, started = false;
+new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !started) { started = true; size(); load(pick.value); } }, {rootMargin:'200px'}).observe(canvas);
+renderer.setAnimationLoop(() => { if (!visible) return; controls.update(); renderer.render(scene, camera); });
+}
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "df9f7934b2b841af8f23d47ba005a438"}'></script><!-- End Cloudflare Web Analytics -->
+
+</body></html>
