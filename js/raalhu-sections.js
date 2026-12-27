@@ -80,9 +80,24 @@
     return `The forecast was ${avg}; a typical single reading was off by about <b>${typ} cm</b>.`;
   }
 
+  /** pooled statistics over several days */
+  function pool(segs, obs) {
+    const d = [];
+    for (const s of segs) for (const [t, v] of s.pts) {
+      const near = obs.filter(o => Math.abs(o[0] - t) <= 1800e3);
+      if (near.length) d.push(v - near.reduce((a, o) => a + o[1], 0) / near.length);
+    }
+    const n = d.length;
+    return { n, bias: n ? d.reduce((a, x) => a + x, 0) / n : null, rmse: n ? Math.sqrt(d.reduce((a, x) => a + x * x, 0) / n) : null,
+             days: segs.filter(s => s.stats.n).length };
+  }
+
+  /** last three days: one forecast run per day, the chosen day highlighted */
   function plot(b, segs, sel) {
     const W = 860, Hh = 300, L = 40, R = 12, TP = 30, B = 32;
-    const obs = b.obs.map(o => [T(o[0]), o[1]]);
+    const ends = segs.map(s => s.end === Infinity ? Math.max(s.t0 + DAY, ...[...s.pts, ...s.ahead].map(p => p[0])) : s.end);
+    const w0 = segs[0].t0 - 6 * H, w1 = Math.max(...ends);
+    const obs = b.obs.map(o => [T(o[0]), o[1]]).filter(o => o[0] >= w0 && o[0] <= w1);
     const times = [...obs.map(o => o[0]), ...segs.flatMap(s => [...s.pts, ...s.ahead].map(p => p[0]))];
     if (!times.length) return '';
     const t0 = Math.floor((Math.min(...times) + MVT) / DAY) * DAY - MVT, t1 = Math.ceil((Math.max(...times) + MVT) / DAY) * DAY - MVT;
@@ -111,39 +126,105 @@
     return `<svg class="rx-chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Wave height measured by the buoy and the forecast for each day">${g}</svg>`;
   }
 
-  function card(b) {
-    const segs = segments(b);
-    let sel = segs.map(s => s.stats.n > 0).lastIndexOf(true); if (sel < 0) sel = segs.length - 1;
+  /** all data: every buoy reading and, for each day, the forecast made for that day */
+  function plotAll(b, segs, events) {
+    const W = 860, Hh = 300, L = 40, R = 12, TP = 30, B = 32;
+    const obs = b.obs.map(o => [T(o[0]), o[1]]);
+    const times = [...obs.map(o => o[0]), ...segs.flatMap(s => s.pts.map(p => p[0]))];
+    if (!times.length) return '';
+    const t0 = Math.floor((Math.min(...times) + MVT) / DAY) * DAY - MVT, t1 = Math.ceil((Math.max(...times) + MVT) / DAY) * DAY - MVT;
+    const vals = [...obs.map(o => o[1]), ...segs.flatMap(s => s.pts.map(p => p[1]))];
+    const top = Math.max(0.5, Math.ceil(Math.max(...vals) * 4 + 0.4) / 4);
+    const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => TP + (1 - v / top) * (Hh - TP - B);
+    let g = '';
+    const step = top > 2 ? 0.5 : 0.25;
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line class="gy" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v.toFixed(v % 1 ? 2 : 0)}</text>`;
+    g += `<text class="ax" x="${L - 8}" y="${TP - 8}" text-anchor="end">m</text>`;
+    const nd = Math.round((t1 - t0) / DAY), every = Math.max(1, Math.ceil(nd / 9));
+    for (let k = 0; k <= nd; k++) {
+      const t = t0 + k * DAY;
+      g += `<line class="gx" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${TP}" y2="${Hh - B}"/>`;
+      if (k % every === 0 && k < nd) g += `<text class="ax" x="${X(t).toFixed(1)}" y="${Hh - 10}" text-anchor="start">${esc(dayName(t))}</text>`;
+    }
+    for (const e of events || []) {
+      const t = T(e.t); if (t <= t0 || t >= t1) continue;
+      g += `<line class="evline" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${TP - 22}" y2="${Hh - B}"/><text class="ax evlab" x="${(X(t) + 5).toFixed(1)}" y="${TP - 8}">${esc(e.label)}, ${esc(dayName(t))}</text>`;
+    }
+    for (const o of obs) g += `<circle class="obs" cx="${X(o[0]).toFixed(1)}" cy="${Y(o[1]).toFixed(1)}" r="1.5"/>`;
+    for (const s of segs) if (s.pts.length > 1) {
+      g += `<path class="seg on all" d="${s.pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('')}"><title>Forecast made ${esc(wkDay(s.t0))}${s.stats.n ? `: avg ${sign(s.stats.bias)} m, typ ${s.stats.rmse.toFixed(2)} m` : ''}</title></path>`;
+    }
+    return `<svg class="rx-chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Every buoy reading and the forecast for each day, whole record">${g}</svg>`;
+  }
+
+  function card(b, events) {
+    const all = segments(b);
+    const obsAll = b.obs.map(o => [T(o[0]), o[1]]);
+    const withData = all.map((s, k) => s.stats.n > 0 ? k : -1).filter(k => k >= 0);
+    // last three days: the three most recent days the buoy can judge (or the last three runs if none yet)
+    const first = withData.length ? withData[Math.max(0, withData.length - 3)] : Math.max(0, all.length - 3);
+    const lastK = withData.length ? withData.at(-1) : all.length - 1;
+    const segs = all.slice(first, lastK + 1);
+    let sel = segs.length - 1, view = 'recent';
     const el = document.createElement('article'); el.className = 'rx-buoy';
-    const draw = () => {
+    const sideRecent = () => {
       const S = segs[sel], st = S.stats, r = S.run;
-      el.innerHTML = `
-        <div class="rx-side">
-          <div><h3>${esc(b.name)}</h3><p class="rx-id">Spotter ${esc(b.id)} · ${b.lat.toFixed(3)}°N ${b.lon.toFixed(3)}°E</p></div>
-          ${b.note ? `<p class="rx-note"><b>About this site.</b> ${esc(b.note)}</p>` : ''}
-          <dl class="rx-big">
+      return `<dl class="rx-big">
             <div><dt>Average error</dt><dd>${st.n ? sign(st.bias) : '–'}<small>${st.n ? ' m' : ''}</small></dd></div>
             <div><dt>Typical error</dt><dd>${st.n ? st.rmse.toFixed(2) : '–'}<small>${st.n ? ' m' : ''}</small></dd></div>
           </dl>
           <p class="rx-verdict">${verdict(st)}</p>
-          <p class="rx-meta">Forecast made ${esc(wkDay(S.t0))}, ${hhmm(S.t0)} · ${esc(r.map_name)} grid, ${r.dx} m · ${st.n} buoy reading${st.n === 1 ? '' : 's'} matched</p>
+          <p class="rx-meta">Forecast made ${esc(wkDay(S.t0))}, ${hhmm(S.t0)} · ${esc(r.map_name)} grid, ${r.dx} m · ${st.n} buoy reading${st.n === 1 ? '' : 's'} matched</p>`;
+    };
+    const sideAll = () => {
+      const P = pool(all, obsAll), judged = all.filter(s => s.stats.n);
+      if (!P.n) return '<p class="rx-verdict">No buoy readings matched yet.</p>';
+      const range = `${esc(dayName(judged[0].t0))} – ${esc(dayName(judged.at(-1).t0))}`;
+      let since = '';
+      for (const e of events || []) {
+        const te = T(e.t), a = pool(all.filter(s => s.t0 < te), obsAll), z = pool(all.filter(s => s.t0 >= te), obsAll);
+        if (a.n && z.n) since += `<table class="rx-split"><tr><th></th><th>Average</th><th>Typical</th><th>Days</th></tr>
+            <tr><td>Before ${esc(e.label.toLowerCase())}</td><td>${sign(a.bias)}</td><td>${a.rmse.toFixed(2)}</td><td>${a.days}</td></tr>
+            <tr><td>Since ${esc(dayName(te))}</td><td>${sign(z.bias)}</td><td>${z.rmse.toFixed(2)}</td><td>${z.days}</td></tr></table>`;
+      }
+      return `<dl class="rx-big">
+            <div><dt>Average error</dt><dd>${sign(P.bias)}<small> m</small></dd></div>
+            <div><dt>Typical error</dt><dd>${P.rmse.toFixed(2)}<small> m</small></dd></div>
+          </dl>
+          <p class="rx-verdict">Over <b>${P.days} forecast days</b> (${range}), ${verdict(P).replace('The forecast was', 'the forecast was')}</p>
+          ${since}
+          <p class="rx-meta">${P.n} buoy readings matched · each day judged against the forecast made for that day</p>`;
+    };
+    const draw = () => {
+      const rec = view === 'recent';
+      el.innerHTML = `
+        <div class="rx-side">
+          <div><h3>${esc(b.name)}</h3><p class="rx-id">Spotter ${esc(b.id)} · ${b.lat.toFixed(3)}°N ${b.lon.toFixed(3)}°E</p></div>
+          ${b.note ? `<p class="rx-note"><b>About this site.</b> ${esc(b.note)}</p>` : ''}
+          ${rec ? sideRecent() : sideAll()}
         </div>
         <div>
-          <div class="rx-days" role="group" aria-label="Forecast day">${segs.map((s, k) => `<button type="button" class="rx-day" data-k="${k}" aria-pressed="${k === sel}" style="--q:${quality(s.stats)}"><b>${esc(wkDay(s.t0))}</b><span>${s.stats.n ? `avg ${sign(s.stats.bias)} · typ ${s.stats.rmse.toFixed(2)} m` : "waiting for buoy"}</span></button>`).join('')}</div>
-          <div class="rx-plot">${plot(b, segs, sel)}</div>
-          <div class="rx-key"><span class="k1">Buoy measurement</span><span class="k2">Forecast for the chosen day</span><span class="k3">Latest forecast, ahead</span><span class="k4">Chosen day</span></div>
+          <div class="rx-plothead">
+            ${rec ? `<div class="rx-days" role="group" aria-label="Forecast day">${segs.map((s, k) => `<button type="button" class="rx-day" data-k="${k}" aria-pressed="${k === sel}" style="--q:${quality(s.stats)}"><b>${esc(wkDay(s.t0))}</b><span>${s.stats.n ? `avg ${sign(s.stats.bias)} · typ ${s.stats.rmse.toFixed(2)} m` : "waiting for buoy"}</span></button>`).join('')}</div>`
+                  : `<p class="rx-allcap">Every buoy reading since ${esc(dayName(obsAll.length ? obsAll[0][0] : all[0].t0))}, with the forecast for each day from the run made for that day.</p>`}
+            <div class="rx-view" role="group" aria-label="Time range"><button type="button" data-v="recent" aria-pressed="${rec}">Last 3 days</button><button type="button" data-v="all" aria-pressed="${!rec}">All data</button></div>
+          </div>
+          <div class="rx-plot">${rec ? plot(b, segs, sel) : plotAll(b, all, events)}</div>
+          <div class="rx-key">${rec ? '<span class="k1">Buoy measurement</span><span class="k2">Forecast for the chosen day</span><span class="k3">Latest forecast, ahead</span><span class="k4">Chosen day</span>'
+                                    : '<span class="k1">Buoy measurement</span><span class="k2">Forecast for each day</span><span class="k5">Model change</span>'}</div>
         </div>`;
       el.querySelectorAll('.rx-day').forEach(x => x.onclick = () => { sel = +x.dataset.k; draw(); });
+      el.querySelectorAll('.rx-view button').forEach(x => x.onclick = () => { view = x.dataset.v; draw(); });
     };
     draw();
-    return { el, latest: segs[segs.map(s => s.stats.n > 0).lastIndexOf(true)] };
+    return { el, latest: withData.length ? all[withData.at(-1)] : null };
   }
 
   const list = $('#buoyGrid');
   if (list) load('buoys').then(d => {
     list.innerHTML = '';
     let first = null;
-    for (const b of d.buoys || []) if (b.runs && b.runs.length) { const c = card(b); list.append(c.el); if (!first && c.latest) first = { b, s: c.latest }; }
+    for (const b of d.buoys || []) if (b.runs && b.runs.length) { const c = card(b, d.events); list.append(c.el); if (!first && c.latest) first = { b, s: c.latest }; }
     if (!list.children.length) list.innerHTML = '<p class="rx-empty">No buoy comparison published yet.</p>';
     const u = $('#buoyUpdated'); if (u && d.updated) u.textContent = `Updated ${wkDay(T(d.updated))}, ${hhmm(T(d.updated))} Maldives time. All times are Maldives time. Spotter buoy data: Sofar Ocean.`;
     const st = $('#rxStat');
