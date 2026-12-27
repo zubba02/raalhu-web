@@ -75,7 +75,7 @@
   function profile(d, places, p) {
     const W = 760, H = 400, L = 40, R = 12, TP = 22, B = 88, b = d.bounds;
     const segs = [...p.segs].sort((a, c) => a[0] - c[0]);
-    const top = Math.max(1, Math.ceil(Math.max(...segs.flatMap(s => [s[2], s[3]])) * 2 + 0.3) / 2);
+    const top = Math.max(1, Math.ceil(Math.max(...segs.flatMap(s => [s[2], s[3], s[5] == null ? 0 : s[5]])) * 2 + 0.3) / 2);
     const X = la => L + (la - b[1]) / (b[3] - b[1]) * (W - L - R), Y = v => TP + (1 - v / top) * (H - TP - B);
     let g = '';
     const step = top > 3 ? 1 : 0.5;
@@ -90,10 +90,12 @@
     g += `<text class="ax" x="${L}" y="${H - 6}">← south</text><text class="ax" x="${W - R}" y="${H - 6}" text-anchor="end">north →</text>`;
     // pieces near reefs: light band
     for (const s of segs) if (!s[4]) g += `<rect class="sx-reef" x="${(X(s[0]) - 3).toFixed(1)}" y="${TP}" width="6" height="${H - TP - B}"/>`;
+    const gs = segs.filter(s => s[5] != null);
+    if (gs.length > 1) g += `<path class="sx-gfs" d="${gs.map((s, i) => `${i ? 'L' : 'M'}${X(s[0]).toFixed(1)},${Y(s[5]).toFixed(1)}`).join('')}"/>`;
     const line = segs.map((s, i) => `${i ? 'L' : 'M'}${X(s[0]).toFixed(1)},${Y(s[3]).toFixed(1)}`).join('');
     g += `<path class="seg on" d="${line}"/>`;
     for (const s of segs) {
-      g += `<circle class="sx-obs${s[4] ? '' : ' near'}" cx="${X(s[0]).toFixed(1)}" cy="${Y(s[2]).toFixed(1)}" r="4.2"><title>${s[0].toFixed(2)}°N: satellite ${s[2].toFixed(2)} m, forecast ${s[3].toFixed(2)} m${s[4] ? '' : ' (near reefs)'}</title></circle>`;
+      g += `<circle class="sx-obs${s[4] ? '' : ' near'}" cx="${X(s[0]).toFixed(1)}" cy="${Y(s[2]).toFixed(1)}" r="4.2"><title>${s[0].toFixed(2)}°N: satellite ${s[2].toFixed(2)} m, forecast ${s[3].toFixed(2)} m${s[5] != null ? `, GFS-Wave ${s[5].toFixed(2)} m` : ''}${s[4] ? '' : ' (near reefs)'}</title></circle>`;
       g += `<circle class="pt" cx="${X(s[0]).toFixed(1)}" cy="${Y(s[3]).toFixed(1)}" r="2.6"/>`;
     }
     return `<svg class="rx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wave height along the satellite track and the forecast">${g}</svg>`;
@@ -115,6 +117,17 @@
     for (const [o, f] of pts) g += `<circle class="sx-dot" cx="${X(o).toFixed(1)}" cy="${Y(f).toFixed(1)}" r="2.6"/>`;
     g += `<text class="ax" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">satellite (m)</text><text class="ax" transform="translate(11 ${(TP + H - B) / 2}) rotate(-90)" text-anchor="middle">forecast (m)</text>`;
     return `<svg class="rx-chart sx-scatter" viewBox="0 0 ${W} ${H}" role="img" aria-label="Forecast against satellite, every open-sea stretch">${g}</svg>`;
+  }
+
+  /** Raalhu and NOAA GFS-Wave on the same open-sea stretches */
+  function gfsTable(G, note) {
+    if (!G || !G.gfswave || !G.gfswave.n) return '';
+    const row = (lab, x) => `<tr><td>${lab}</td><td>${x.n ? sign(x.bias) : '–'}</td><td>${x.n ? x.rmse.toFixed(2) : '–'}</td></tr>`;
+    const days = (G.by_lead || []).filter(x => x.gfswave && x.gfswave.n);
+    return `<p class="sx-cap" style="margin-top:16px">Raalhu and GFS-Wave on the same ${G.gfswave.n} stretches</p>
+      <table><thead><tr><th></th><th>Average</th><th>Typical</th></tr></thead><tbody>${row('Raalhu', G.raalhu)}${row('GFS-Wave', G.gfswave)}
+      ${days.length > 1 ? days.map(x => row(`${x.lead === 'day 1' ? 'First' : 'Second'} 24 h: Raalhu`, x.raalhu) + row(`${x.lead === 'day 1' ? 'First' : 'Second'} 24 h: GFS-Wave`, x.gfswave)).join('') : ''}</tbody></table>
+      <p class="sx-note">${esc(note || 'GFS-Wave: NOAA\'s global WAVEWATCH III run that supplies the waves at the edge of every atoll grid')}.</p>`;
   }
 
   // ---------------------------------------------------------------- page
@@ -146,13 +159,14 @@
             <div class="sx-prof">
               <p class="sx-cap">${esc(p.name)} passed over at ${hhmm(T(p.t))} on ${esc(wk(T(p.t)))} (Maldives time). Forecast from the run of ${esc(p.run)}, ${Math.round(p.lead_h)} h ahead. ${st.n ? `Open sea: average ${sign(st.bias)} m, typical ${st.rmse.toFixed(2)} m.` : sa.n ? 'Only near reefs on this pass.' : ''}</p>
               ${profile(d, places, p)}
-              <div class="rx-key"><span class="sk1">Satellite, open sea</span><span class="sk2">Satellite, near reefs</span><span class="k2">Forecast at the same place and time</span></div>
+              <div class="rx-key"><span class="sk1">Satellite, open sea</span><span class="sk2">Satellite, near reefs</span><span class="k2">Forecast at the same place and time</span>${p.segs.some(z => z[5] != null) ? '<span class="sk3">GFS-Wave (NOAA), offshore input</span>' : ''}</div>
             </div>
           </div>
           <div class="sx-row2">
             <div><p class="sx-cap">Every open-sea stretch (about 20 km), last ${Math.round((T(S.last) - T(S.first)) / DAY) + 1} days. On the diagonal the forecast equals the satellite; the shaded band is ±25 cm.</p>${scatter(P)}</div>
             <div class="sx-table"><p class="sx-cap">By satellite (open sea)</p><table><thead><tr><th>Satellite</th><th>Passes</th><th>Average</th><th>Typical</th></tr></thead><tbody>${(S.by_sat || []).filter(x => x.passes).map(x => `<tr><td>${esc(x.name)}</td><td>${x.passes}</td><td>${x.n ? sign(x.bias) : '–'}</td><td>${x.n ? x.rmse.toFixed(2) : '–'}</td></tr>`).join('')}</tbody></table>
-            ${(S.by_lead || []).some(x => x.n) ? `<p class="sx-cap" style="margin-top:16px">By forecast day</p><table><tbody>${S.by_lead.map(x => `<tr><td>${x.lead === 'day 1' ? 'First 24 h' : 'Second 24 h'}</td><td>${x.n ? `${sign(x.bias)} m` : '–'}</td><td>${x.n ? `typ ${x.rmse.toFixed(2)} m` : ''}</td></tr>`).join('')}</tbody></table>` : ''}</div>
+            ${(S.by_lead || []).some(x => x.n) ? `<p class="sx-cap" style="margin-top:16px">By forecast day</p><table><tbody>${S.by_lead.map(x => `<tr><td>${x.lead === 'day 1' ? 'First 24 h' : 'Second 24 h'}</td><td>${x.n ? `${sign(x.bias)} m` : '–'}</td><td>${x.n ? `typ ${x.rmse.toFixed(2)} m` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+            ${gfsTable(S.gfs, d.gfs_note)}</div>
           </div>
         </div>`;
       root.querySelectorAll('.rx-day').forEach(b => b.onclick = () => { sel = +b.dataset.k; draw(); });
