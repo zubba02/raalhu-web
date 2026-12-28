@@ -1186,6 +1186,10 @@ function renderPane() {
   const p = $('#pane'), top = p.scrollTop;
   p.innerHTML = state.tab === 'places' ? panePlaces() : state.tab === 'offshore' ? paneOffshore()
     : state.tab === 'islands' ? paneIslands() : state.tab === 'route' ? paneRoute() : panePoint();
+  if (state.tab !== 'places' && state.tab !== 'offshore' && state.tab !== 'islands' && state.tab !== 'route' && state.sel?.series && !state.sel.land && window.HWatch) {
+    const hw = document.createElement('div'); hw.id = 'hwRaalhu'; p.appendChild(hw);
+    HWatch.render(hw, { name: state.sel.name.replace(/^Near /, '').split(': ').pop(), lat: state.sel.lat, lon: state.sel.lon, times: state.meta.hours.map((_, k) => frameMs(k)), hs: state.sel.series.hs, base: 'https://zubba02.github.io' });
+  }
   p.scrollTop = top;
   const s = state.sel, v = s?.series && !s.land ? valuesAt({ hs: s.series.hs }, state.t) : null;
   $('#grip').innerHTML = `<i></i><span>${s ? `${esc(s.name)}${v?.hs != null ? `: ${U.hs(v.hs, state.units)} ${U.lenUnit(state.units)}` : ''}` : 'Tap the map to read the forecast'}</span>`;
