@@ -68,7 +68,20 @@
         if (near.length) d.push(v - near.reduce((a, o) => a + o[1], 0) / near.length);
       }
       const n = d.length, bias = n ? d.reduce((a, x) => a + x, 0) / n : null, rmse = n ? Math.sqrt(d.reduce((a, x) => a + x * x, 0) / n) : null;
-      return { run: r, t0, end, pts, ahead, stats: { n, bias, rmse } };
+      // reference models at the buoy (GFS-Wave feeding the atoll edges, Copernicus MFWAM), same day window
+      const refs = {};
+      for (const kind of ['gfs', 'mfwam']) {
+        if (!r[kind]) continue;
+        const rp = r[kind].map(p => [T(p[0]), p[1]]).filter(p => p[0] >= t0 && p[0] <= end);
+        const e = [];
+        for (const [t, v] of rp) {
+          const near = obs.filter(o => Math.abs(o[0] - t) <= 1800e3);
+          if (near.length) e.push(v - near.reduce((a, o) => a + o[1], 0) / near.length);
+        }
+        const m = e.length;
+        refs[kind] = { pts: rp, stats: { n: m, bias: m ? e.reduce((a, x) => a + x, 0) / m : null, rmse: m ? Math.sqrt(e.reduce((a, x) => a + x * x, 0) / m) : null } };
+      }
+      return { run: r, t0, end, pts, ahead, refs, stats: { n, bias, rmse } };
     });
   }
 
@@ -81,15 +94,24 @@
   }
 
   /** pooled statistics over several days */
-  function pool(segs, obs) {
+  function pool(segs, obs, kind) {
     const d = [];
-    for (const s of segs) for (const [t, v] of s.pts) {
+    for (const s of segs) for (const [t, v] of (kind ? (s.refs[kind] ? s.refs[kind].pts : []) : s.pts)) {
       const near = obs.filter(o => Math.abs(o[0] - t) <= 1800e3);
       if (near.length) d.push(v - near.reduce((a, o) => a + o[1], 0) / near.length);
     }
     const n = d.length;
     return { n, bias: n ? d.reduce((a, x) => a + x, 0) / n : null, rmse: n ? Math.sqrt(d.reduce((a, x) => a + x * x, 0) / n) : null,
-             days: segs.filter(s => s.stats.n).length };
+             days: segs.filter(s => kind ? (s.refs[kind] && s.refs[kind].stats.n) : s.stats.n).length };
+  }
+
+  const REFNAME = { gfs: 'GFS-Wave (feeds the atoll edges)', mfwam: 'Copernicus MFWAM' };
+  /** small table: Raalhu against the two reference models, on the readings each could be matched with */
+  function refTable(rows) {
+    const ok = rows.filter(x => x[1] && x[1].n);
+    if (ok.length < 2) return '';
+    return `<table class="rx-split rx-refs"><tr><th></th><th>Average</th><th>Typical</th></tr>${ok.map(([name, st]) =>
+      `<tr><td>${name}</td><td>${sign(st.bias)}</td><td>${st.rmse.toFixed(2)}</td></tr>`).join('')}</table>`;
   }
 
   /** last three days: one forecast run per day, the chosen day highlighted */
@@ -101,7 +123,7 @@
     const times = [...obs.map(o => o[0]), ...segs.flatMap(s => [...s.pts, ...s.ahead].map(p => p[0]))];
     if (!times.length) return '';
     const t0 = Math.floor((Math.min(...times) + MVT) / DAY) * DAY - MVT, t1 = Math.ceil((Math.max(...times) + MVT) / DAY) * DAY - MVT;
-    const vals = [...obs.map(o => o[1]), ...segs.flatMap(s => [...s.pts, ...s.ahead].map(p => p[1]))];
+    const vals = [...obs.map(o => o[1]), ...segs.flatMap(s => [...s.pts, ...s.ahead, ...Object.values(s.refs).flatMap(x => x.pts)].map(p => p[1]))];
     const top = Math.max(0.5, Math.ceil(Math.max(...vals) * 4 + 0.4) / 4);
     const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => TP + (1 - v / top) * (Hh - TP - B);
     const line = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
@@ -119,6 +141,7 @@
     segs.forEach((s, k) => { if (k !== sel && s.pts.length) g += `<path class="seg" d="${line(s.pts)}"/>`; });
     const last = segs.at(-1); if (last && last.ahead.length > 1) g += `<path class="ahead" d="${line(last.ahead)}"/>`;
     const S = segs[sel];
+    if (S) for (const kind of ['gfs', 'mfwam']) { const R = S.refs[kind]; if (R && R.pts.length > 1) g += `<path class="ref ${kind}" d="${line(R.pts)}"><title>${REFNAME[kind]}</title></path>`; }
     if (S && S.pts.length) {
       g += `<path class="seg on" d="${line(S.pts)}"/>`;
       for (const p of S.pts) g += `<circle class="pt" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3.4"><title>${esc(wkDay(p[0]))} ${hhmm(p[0])}: forecast ${p[1].toFixed(2)} m</title></circle>`;
@@ -174,6 +197,7 @@
             <div><dt>Typical error</dt><dd>${st.n ? st.rmse.toFixed(2) : '–'}<small>${st.n ? ' m' : ''}</small></dd></div>
           </dl>
           <p class="rx-verdict">${verdict(st)}</p>
+          ${refTable([['Raalhu', st], ['GFS-Wave', S.refs.gfs && S.refs.gfs.stats], ['Copernicus', S.refs.mfwam && S.refs.mfwam.stats]])}
           <p class="rx-meta">Forecast made ${esc(wkDay(S.t0))}, ${hhmm(S.t0)} · ${esc(r.map_name)} grid, ${r.dx} m · ${st.n} buoy reading${st.n === 1 ? '' : 's'} matched</p>`;
     };
     const sideAll = () => {
@@ -193,6 +217,7 @@
           </dl>
           <p class="rx-verdict">Over <b>${P.days} forecast days</b> (${range}), ${verdict(P).replace('The forecast was', 'the forecast was')}</p>
           ${since}
+          ${refTable([['Raalhu', P], ['GFS-Wave', pool(all, obsAll, 'gfs')], ['Copernicus', pool(all, obsAll, 'mfwam')]])}
           <p class="rx-meta">${P.n} buoy readings matched · each day judged against the forecast made for that day</p>`;
     };
     const draw = () => {
@@ -210,7 +235,7 @@
             <div class="rx-view" role="group" aria-label="Time range"><button type="button" data-v="recent" aria-pressed="${rec}">Last 3 days</button><button type="button" data-v="all" aria-pressed="${!rec}">All data</button></div>
           </div>
           <div class="rx-plot">${rec ? plot(b, segs, sel) : plotAll(b, all, events)}</div>
-          <div class="rx-key">${rec ? '<span class="k1">Buoy measurement</span><span class="k2">Forecast for the chosen day</span><span class="k3">Latest forecast, ahead</span><span class="k4">Chosen day</span>'
+          <div class="rx-key">${rec ? '<span class="k1">Buoy measurement</span><span class="k2">Forecast for the chosen day</span><span class="k3">Latest forecast, ahead</span><span class="k4">Chosen day</span>' + (segs[sel] && segs[sel].refs.gfs ? '<span class="k6">GFS-Wave</span>' : '') + (segs[sel] && segs[sel].refs.mfwam ? '<span class="k7">Copernicus MFWAM</span>' : '')
                                     : '<span class="k1">Buoy measurement</span><span class="k2">Forecast for each day</span><span class="k5">Model change</span>'}</div>
         </div>`;
       el.querySelectorAll('.rx-day').forEach(x => x.onclick = () => { sel = +x.dataset.k; draw(); });
