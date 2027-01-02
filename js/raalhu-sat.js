@@ -124,10 +124,11 @@
     if (!G || !G.gfswave || !G.gfswave.n) return '';
     const row = (lab, x) => `<tr><td>${lab}</td><td>${x.n ? sign(x.bias) : '–'}</td><td>${x.n ? x.rmse.toFixed(2) : '–'}</td></tr>`;
     const days = (G.by_lead || []).filter(x => x.gfswave && x.gfswave.n);
-    return `<p class="sx-cap" style="margin-top:16px">Raalhu and GFS-Wave on the same ${G.gfswave.n} stretches</p>
-      <table><thead><tr><th></th><th>Average</th><th>Typical</th></tr></thead><tbody>${row('Raalhu', G.raalhu)}${row('GFS-Wave', G.gfswave)}
+    const T3 = G.same3 && G.same3.n >= 10 ? G.same3 : null;          // map, GFS-Wave and the regional run on the same stretches
+    return `<p class="sx-cap" style="margin-top:16px">${T3 ? `The map, GFS-Wave and Raalhu's regional run on the same ${T3.n} stretches` : `Raalhu and GFS-Wave on the same ${G.gfswave.n} stretches`}</p>
+      <table><thead><tr><th></th><th>Average</th><th>Typical</th></tr></thead><tbody>${T3 ? row('Raalhu map', T3.raalhu) + row('GFS-Wave', T3.gfswave) + row('Regional run', T3.regional) : row('Raalhu', G.raalhu) + row('GFS-Wave', G.gfswave)}
       ${days.length > 1 ? days.map(x => row(`${x.lead === 'day 1' ? 'First' : 'Second'} 24 h: Raalhu`, x.raalhu) + row(`${x.lead === 'day 1' ? 'First' : 'Second'} 24 h: GFS-Wave`, x.gfswave)).join('') : ''}</tbody></table>
-      <p class="sx-note">${esc(note || 'GFS-Wave: NOAA\'s global WAVEWATCH III run that supplies the waves at the edge of every atoll grid')}.</p>`;
+      <p class="sx-note">${esc(note || 'GFS-Wave: NOAA\'s global WAVEWATCH III run that supplies the waves at the edge of every atoll grid')}.${T3 ? ' Regional run: Raalhu\'s own 0.1° run of the whole Maldives, kept for calibration.' : ''}</p>`;
   }
 
   // ---------------------------------------------------------------- page
