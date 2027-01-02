@@ -112,3 +112,11 @@
 .rx-split th:first-child,.rx-split td:first-child{text-align:left}
 .rx-split td:first-child{color:var(--ink)}
 @media (max-width:860px){.rx-plothead{flex-direction:column-reverse;align-items:stretch;padding:16px 16px 0}.rx-view{align-self:flex-start}}
+
+/* reference models at the buoys (v5) */
+.rx-chart .ref{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rx-chart .ref.gfs{stroke:#5b6b8c;stroke-dasharray:6 4}
+.rx-chart .ref.mfwam{stroke:#2f9e8f;stroke-dasharray:2 4}
+.rx-key .k6::before{width:20px;border-top:2px dashed #5b6b8c}
+.rx-key .k7::before{width:20px;border-top:2px dotted #2f9e8f}
+.rx-refs{margin-top:-4px}
